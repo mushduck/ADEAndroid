@@ -15,17 +15,28 @@ export default {
   },
   computed: {
     notEmpty() {
-      return this.input !== "";
+      return this.input.trim().length > 0;
     },
   },
   methods: {
+    onInput(event) {
+      const value = event?.target ? event.target.value : (this.$refs.input?.value ?? "");
+      this.input = value;
+    },
+    onPaste() {
+      setTimeout(() => {
+        if (this.$refs.input) this.input = this.$refs.input.value;
+      }, 0);
+    },
     saveUsername() {
-      if (this.notEmpty) this.username = this.input;
-      if (this.notEmpty) player.username = this.username;
-      if (this.notEmpty) this.hasSeenModal = true;
+      if (!this.notEmpty) return;
+      const trimmed = this.input.trim();
+      this.username = trimmed;
+      player.username = trimmed;
+      this.hasSeenModal = true;
       this.input = "";
-      player.options.hasSeenUsernameModal = this.hasSeenModal;
-      if (player.options.hasSeenUsernameModal) player.introFrozen = false;
+      player.options.hasSeenUsernameModal = true;
+      player.introFrozen = false;
     },
   },
 };
@@ -51,9 +62,15 @@ export default {
     </div>
     <input
       ref="input"
-      v-model="input"
+      :value="input"
       type="text"
       class="c-modal-input c-modal-username__input"
+      @input="onInput"
+      @compositionupdate="onInput"
+      @compositionend="onInput"
+      @change="onInput"
+      @paste="onPaste"
+      @keyup="onInput"
       @keyup.esc="emitClose"
     >
     <div class="c-modal-username-info">

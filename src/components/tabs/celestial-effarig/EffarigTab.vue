@@ -173,24 +173,26 @@ export default {
         v-if="runUnlocked"
         class="l-effarig-run"
       >
-        <div class="c-effarig-run-description">
-          <span :class="{ 'o-pelle-disabled': isDoomed }">
-            Enter Effarig's Reality.
-          </span>
-        </div>
-        <div
-          :class="runButtonOuterClass"
-          @click="startRun"
-        >
-          <div
-            :class="runButtonInnerClass"
-            :button-symbol="symbol"
-          >
-            {{ symbol }}
+        <div class="c-mobile-effarig-run-card">
+          <div class="c-effarig-run-description">
+            <span :class="{ 'o-pelle-disabled': isDoomed }">
+              Enter Effarig's Reality.
+            </span>
           </div>
-        </div>
-        <div class="c-effarig-run-description">
-          {{ runDescription }}
+          <div
+            :class="runButtonOuterClass"
+            @click="startRun"
+          >
+            <div
+              :class="runButtonInnerClass"
+              :button-symbol="symbol"
+            >
+              {{ symbol }}
+            </div>
+          </div>
+          <div class="c-effarig-run-description">
+            {{ runDescription }}
+          </div>
         </div>
         <EffarigRunUnlockReward
           v-for="(runRewardUnlock, j) in runUnlocks"

@@ -45,7 +45,7 @@ class AchievementState extends GameMechanicState {
   }
 
   get isDisabled() {
-    return Pelle.isDisabled("achievements") && Pelle.disabledAchievements.includes(this.id);
+    return Pelle.isDisabled("achievements") && Pelle.disabledAchievementsSet.has(this.id);
   }
 
   get isEffectActive() {
@@ -98,6 +98,14 @@ class AchievementState extends GameMechanicState {
  */
 export const Achievement = AchievementState.createAccessor(GameDatabase.achievements.normal);
 
+function getRowMasks() {
+  if (!Achievements._rowFullMasks) {
+    Achievements._rowFullMasks = Achievements.allRows.map(row =>
+      row.reduce((mask, ach) => (ach ? mask | ach._bitmask : mask), 0));
+  }
+  return Achievements._rowFullMasks;
+}
+
 export const Achievements = {
   /**
    * @type {AchievementState[]}
@@ -108,47 +116,66 @@ export const Achievements = {
    * @type {AchievementState[]}
    */
   get preReality() {
-    return Achievements.all.filter(ach => ach.isPreReality);
+    if (!this._preReality) this._preReality = Achievements.all.filter(ach => ach.isPreReality);
+    return this._preReality;
   },
 
   /**
    * @type {AchievementState[]}
    */
   get prePelle() {
-    return Achievements.all.filter(ach => ach.isPrePelle);
+    if (!this._prePelle) this._prePelle = Achievements.all.filter(ach => ach.isPrePelle);
+    return this._prePelle;
   },
 
   get preEndgame() {
-    return Achievements.all.filter(ach => ach.isPreEndgame);
+    if (!this._preEndgame) this._preEndgame = Achievements.all.filter(ach => ach.isPreEndgame);
+    return this._preEndgame;
   },
 
   get postEndgame() {
-    return Achievements.all.filter(ach => ach.isPostEndgame);
+    if (!this._postEndgame) this._postEndgame = Achievements.all.filter(ach => ach.isPostEndgame);
+    return this._postEndgame;
   },
 
   get allRows() {
-    const count = Achievements.all.map(a => a.row).max();
-    return Achievements.rows(1, count);
+    if (!this._allRows) {
+      const count = Achievements.all.map(a => a.row).max();
+      this._allRows = Achievements.rows(1, count);
+    }
+    return this._allRows;
   },
 
   get preRealityRows() {
-    const count = Achievements.preReality.map(a => a.row).max();
-    return Achievements.rows(1, count);
+    if (!this._preRealityRows) {
+      const count = Achievements.preReality.map(a => a.row).max();
+      this._preRealityRows = Achievements.rows(1, count);
+    }
+    return this._preRealityRows;
   },
 
   get prePelleRows() {
-    const count = Achievements.prePelle.map(a => a.row).max();
-    return Achievements.rows(1, count);
+    if (!this._prePelleRows) {
+      const count = Achievements.prePelle.map(a => a.row).max();
+      this._prePelleRows = Achievements.rows(1, count);
+    }
+    return this._prePelleRows;
   },
 
   get preEndgameRows() {
-    const count = Achievements.preEndgame.map(a => a.row).max();
-    return Achievements.rows(1, count);
+    if (!this._preEndgameRows) {
+      const count = Achievements.preEndgame.map(a => a.row).max();
+      this._preEndgameRows = Achievements.rows(1, count);
+    }
+    return this._preEndgameRows;
   },
 
   get postEndgameRows() {
-    const count = Achievements.postEndgame.map(a => a.row).max();
-    return Achievements.rows(1, count);
+    if (!this._postEndgameRows) {
+      const count = Achievements.postEndgame.map(a => a.row).max();
+      this._postEndgameRows = Achievements.rows(1, count);
+    }
+    return this._postEndgameRows;
   },
 
   rows: (start, count) => Array.range(start, count).map(Achievements.row),
@@ -156,8 +183,17 @@ export const Achievements = {
   row: row => Array.range(row * 10 + 1, 8).map(Achievement),
 
   get effectiveCount() {
-    const unlockedAchievements = Achievements.all.countWhere(a => a.isUnlocked);
-    return unlockedAchievements;
+    const masks = getRowMasks();
+    const bits = player.achievementBits;
+    let count = 0;
+    for (let i = 0; i < masks.length; i++) {
+      let b = (bits[i] || 0) & masks[i];
+      while (b !== 0) {
+        count++;
+        b &= b - 1;
+      }
+    }
+    return count;
   },
 
   get period() {
@@ -191,9 +227,21 @@ export const Achievements = {
   },
 
   _power: new Lazy(() => {
-    const unlockedRows = Achievements.allRows
-      .countWhere(row => row.every(ach => ach.isUnlocked));
-    const basePower = Math.pow(1.35, unlockedRows) * Math.pow(1.05, Achievements.effectiveCount);
+    const masks = getRowMasks();
+    const bits = player.achievementBits;
+    let unlockedRows = 0;
+    let unlockedCount = 0;
+    for (let i = 0; i < masks.length; i++) {
+      const mask = masks[i];
+      const rowBits = (bits[i] || 0) & mask;
+      if (rowBits === mask) unlockedRows++;
+      let b = rowBits;
+      while (b !== 0) {
+        unlockedCount++;
+        b &= b - 1;
+      }
+    }
+    const basePower = Math.pow(1.35, unlockedRows) * Math.pow(1.05, unlockedCount);
     const exponent = getAdjustedGlyphEffect("effarigachievement") * Ra.unlocks.achievementPower.effectOrDefault(1) *
       Ra.unlocks.achievementMultPower.effectOrDefault(1) * Ra.unlocks.spaceTheoremAchPower.effectOrDefault(1);
     return Decimal.pow(basePower, exponent);

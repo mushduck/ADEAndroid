@@ -318,7 +318,7 @@ export const imaginaryUpgrades = [
     hasFailed: () => !Ra.isRunning || player.requirementChecks.reality.slowestBH > 1e-300,
     checkRequirement: () => Ra.isRunning && player.requirementChecks.reality.slowestBH <= 1e-300 &&
       player.galaxies.gte(13000),
-    checkEvent: GAME_EVENT.GAME_TICK_AFTER,
+    checkEvent: [GAME_EVENT.GAME_TICK_AFTER, GAME_EVENT.GALAXY_RESET_AFTER],
     canLock: true,
     // Three locking events: uninvert, discharge, and entering (but not auto-completing) EC12
     description: "Increase free Dimboost strength based on Singularity count",
@@ -375,12 +375,12 @@ export const imaginaryUpgrades = [
       player.celestials.ra.alchemy[4].amount > 0 ||
       player.celestials.ra.alchemy[5].amount > 0,
     checkRequirement: () => Pelle.isUnlocked && !Pelle.isDoomed &&
-      player.celestials.ra.alchemy[0].amount === 0 &&
-      player.celestials.ra.alchemy[1].amount === 0 &&
-      player.celestials.ra.alchemy[2].amount === 0 &&
-      player.celestials.ra.alchemy[3].amount === 0 &&
-      player.celestials.ra.alchemy[4].amount === 0 &&
-      player.celestials.ra.alchemy[5].amount === 0,
+      Decimal.eq(player.celestials.ra.alchemy[0].amount, 0) &&
+      Decimal.eq(player.celestials.ra.alchemy[1].amount, 0) &&
+      Decimal.eq(player.celestials.ra.alchemy[2].amount, 0) &&
+      Decimal.eq(player.celestials.ra.alchemy[3].amount, 0) &&
+      Decimal.eq(player.celestials.ra.alchemy[4].amount, 0) &&
+      Decimal.eq(player.celestials.ra.alchemy[5].amount, 0),
     checkEvent: GAME_EVENT.GAME_TICK_AFTER,
     description: () => `Unlock the 7th Dark Matter Dimension, raise Dark Matter cap to ${formatPostBreak("1e20000")}`,
   },

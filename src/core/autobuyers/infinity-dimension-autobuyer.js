@@ -45,7 +45,7 @@ export class InfinityDimensionAutobuyerState extends IntervaledAutobuyerState {
   }
 
   get canTick() {
-    return InfinityDimensions.canAutobuy() && this.dimension.isAvailableForPurchase && super.canTick;
+    return super.canTick && InfinityDimensions.canAutobuy() && this.dimension.isAvailableForPurchase;
   }
 
   tick() {

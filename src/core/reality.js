@@ -867,6 +867,24 @@ export function isInCelestialReality() {
   return Object.values(player.celestials).some(x => x.run);
 }
 
+/**
+ * Besides standard Celestials, Alpha, Slabdrill (cursed/core), and LHC Void temporarily
+ * lock post-reality content. Recompute disablePostReality from active states so exiting
+ * one mode never unlocks another concurrent locked mode.
+ */
+export function isInPostRealityLockedRun() {
+  return Boolean(
+    player.celestials.alpha.run ||
+    player.celestials.slabdrill.isCursed ||
+    player.celestials.slabdrill.core.isActive ||
+    (player.endgame.largeHadronCollider.void.isRunning && player.endgame.largeHadronCollider.void.mode === 0)
+  );
+}
+
+export function syncPostRealityLock() {
+  player.disablePostReality = isInPostRealityLockedRun();
+}
+
 function lockAchievementsOnReality() {
   if (Perk.achievementGroup5.isBought) return;
   for (const achievement of Achievements.preReality) {

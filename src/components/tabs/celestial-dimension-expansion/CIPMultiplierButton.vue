@@ -57,9 +57,8 @@ export default {
       @click="purchaseUpgrade"
     >
       <div>
-        Multiply Celestial Infinity Points from all sources by {{ formatX(2) }}
-        <br>
-        Currently: {{ formatX(multiplier, 2, 0) }}
+        <div>Multiply Celestial Infinity Points from all sources by {{ formatX(2) }}</div>
+        <div>Currently: {{ formatX(multiplier, 2, 0) }}</div>
       </div>
       <br>
       Cost: {{ quantify("Celestial Infinity Point", cost, 2, 0) }}

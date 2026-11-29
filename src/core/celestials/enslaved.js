@@ -59,12 +59,12 @@ export const Enslaved = {
   },
   get canModifyGameTimeStorage() {
     return Enslaved.isUnlocked && (!Pelle.isDoomed || PelleDestructionUpgrade.blackHole.canBeApplied) &&
-      !BlackHoles.arePaused && !EternityChallenge(12).isRunning && !Enslaved.isRunning && !Laitela.isRunning &&
-      !player.endgame.overcharge.isRunning && !player.compression.active &&
+      !Slabdrill.isCursed && !BlackHoles.arePaused && !EternityChallenge(12).isRunning && !Enslaved.isRunning &&
+      !Laitela.isRunning && !player.endgame.overcharge.isRunning && !player.compression.active &&
       !(player.universes.current >= 1 && (player.universes.current === 1 || player.universes.current % 2 === 0));
   },
   get canModifyRealTimeStorage() {
-    return Enslaved.isUnlocked && (!Pelle.isDoomed || PelleDestructionUpgrade.blackHole.canBeApplied);
+    return Enslaved.isUnlocked && !Slabdrill.isCursed && (!Pelle.isDoomed || PelleDestructionUpgrade.blackHole.canBeApplied);
   },
   get isStoredRealTimeCapped() {
     return player.celestials.enslaved.storedReal < this.storedRealTimeCap;
@@ -86,10 +86,11 @@ export const Enslaved = {
     return 1000 * 3600 * 8 + addedCap;
   },
   get isAutoReleasing() {
-    return player.celestials.enslaved.isAutoReleasing && !BlackHoles.areNegative && (!Pelle.isDoomed || PelleCelestialUpgrade.raNameless3.canBeApplied);
+    return player.celestials.enslaved.isAutoReleasing && !BlackHoles.areNegative && !Slabdrill.isCursed &&
+      (!Pelle.isDoomed || PelleCelestialUpgrade.raNameless3.canBeApplied);
   },
   storeRealTime() {
-    if (Pelle.isDoomed && !PelleDestructionUpgrade.blackHole.canBeApplied) return;
+    if ((Pelle.isDoomed && !PelleDestructionUpgrade.blackHole.canBeApplied) || Slabdrill.isCursed) return;
     const thisUpdate = Date.now();
     const diff = Math.max(thisUpdate - player.lastUpdate, 0);
     const efficiency = this.storedRealTimeEfficiency;
@@ -104,6 +105,7 @@ export const Enslaved = {
     player.lastUpdate = thisUpdate;
   },
   autoStoreRealTime(diffMs) {
+    if (Slabdrill.isCursed) return diffMs;
     const maxGain = this.storedRealTimeCap - player.celestials.enslaved.storedReal;
     const used = Math.min(diffMs, Math.max(0, maxGain / this.storedRealTimeEfficiency));
     player.celestials.enslaved.storedReal += used * this.storedRealTimeEfficiency;
@@ -111,8 +113,9 @@ export const Enslaved = {
     return diffMs - used;
   },
   canRelease(auto) {
-    return !Enslaved.isStoringRealTime && !EternityChallenge(12).isRunning && !Laitela.isRunning && !player.endgame.overcharge.isRunning &&
-      !player.compression.active && !(player.universes.current >= 1 && (player.universes.current === 1 || player.universes.current % 2 === 0)) &&
+    return !Enslaved.isStoringRealTime && !Slabdrill.isCursed && !EternityChallenge(12).isRunning &&
+      !Laitela.isRunning && !player.endgame.overcharge.isRunning && !player.compression.active &&
+      !(player.universes.current >= 1 && (player.universes.current === 1 || player.universes.current % 2 === 0)) &&
       !(Enslaved.isRunning && auto) && (!Pelle.isDoomed || PelleDestructionUpgrade.blackHole.canBeApplied);
   },
   // "autoRelease" should only be true when called with the Ra upgrade
@@ -191,7 +194,7 @@ export const Enslaved = {
       Math.max(1000, Time.thisRealityRealTime.totalMilliseconds.toNumber())));
   },
   get canAmplify() {
-    return this.realityBoostRatio > 1 && !Pelle.isDoomed && !isInCelestialReality();
+    return this.realityBoostRatio > 1 && !Pelle.isDoomed && !isInCelestialReality() && !Slabdrill.isCursed;
   },
   storedTimeInsideEnslaved(stored) {
     if (stored.lte(1e3)) return stored;

@@ -4,6 +4,7 @@ import { GameDatabase } from "../secret-formula/game-database";
 import { Quotes } from "./quotes";
 
 import { matchOnlyDeepmerge } from "@/utility/deepmerge";
+import { syncPostRealityLock } from "../reality";
 
 export const Slabdrill = {
   displayName: "Slabdrill",
@@ -60,6 +61,8 @@ export const Slabdrill = {
     chaosCores: () => player.dilation.active || !Slabdrill.isCursed ? DC.D1 : Slabdrill.power.div(1e15).add(1).log10().add(1).pow(7)
   },
   realityWarp() {
+    // Disallow entering Slabdrill's curse while Void is active so exiting Void cannot unlock Slabdrill's post-reality lock
+    if (player.endgame.largeHadronCollider.void.isRunning) return;
     player.disablePostReality = true;
     Endgame.resetNoReward();
     disChargeAllPerkUpgrades();
@@ -70,6 +73,8 @@ export const Slabdrill = {
     AutomatorBackend.stop();
     clearCelestialRuns();
     player.celestials.slabdrill.isCursed = true;
+    // Endgame.resetNoReward may reset disablePostReality; recompute lock from active run state
+    syncPostRealityLock();
     recalculateAllGlyphs();
     Tab.dimensions.antimatter.show(false);
   },
@@ -77,7 +82,7 @@ export const Slabdrill = {
     player.celestials.slabdrill.isCursed = false;
     player.celestials.slabdrill.isDestroyed = true;
     clearCelestialRuns();
-    player.disablePostReality = false;
+    syncPostRealityLock();
     player.celestials.slabdrill.core.chaosCores = 0;
     player.celestials.slabdrill.serpentinePower = DC.D0;
     for (let alch = 0; alch < 5; alch++) {
@@ -100,6 +105,13 @@ export const Slabdrill = {
   },
   enterCore(coreJump = false) {
     player.celestials.slabdrill.records = matchOnlyDeepmerge(player, player.celestials.slabdrill.records, "eternityChalls");
+    // Consistent with realityWarp / Alpha / Effarig: clear discharges and automator before entering Core
+    disChargeAllPerkUpgrades();
+    disChargeAll();
+    disChargeAllBreakUpgrades();
+    disChargeAllEternityUpgrades();
+    player.endgame.overcharge.allowComplex = false;
+    AutomatorBackend.stop();
     finishProcessReality({ reset: true });
     let cache = Object.keys(GameCache);
     for (let c = 0; c < cache.length; c++) {
@@ -107,6 +119,10 @@ export const Slabdrill = {
     }
     player.celestials.slabdrill.core.isActive = true;
     player.break = true;
+    // Disable Continuum inside Core (restored from snapshot on exit)
+    Laitela.setContinuum(false);
+    // Core locks post-reality content; recompute lock state
+    syncPostRealityLock();
     Tab.dimensions.antimatter.show(!coreJump);
   },
   exitCore() {

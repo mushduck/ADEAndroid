@@ -1,16 +1,19 @@
 <script>
 import AutosaveIntervalSlider from "./AutosaveIntervalSlider";
+import ExportLocationOption from "./ExportLocationOption";
 import OpenModalHotkeysButton from "@/components/OpenModalHotkeysButton";
 import OptionsButton from "@/components/OptionsButton";
 import PrimaryToggleButton from "@/components/PrimaryToggleButton";
 import SaveFileName from "./SaveFileName";
 
+import { FileExportConfig } from "@/core/storage/file-export";
 import { STEAM } from "@/env";
 
 export default {
   name: "OptionsSavingTab",
   components: {
     AutosaveIntervalSlider,
+    ExportLocationOption,
     OpenModalHotkeysButton,
     OptionsButton,
     PrimaryToggleButton,
@@ -34,6 +37,7 @@ export default {
       inSpeedrun: false,
       creditsClosed: false,
       canModifySeed: false,
+      exportMode: FileExportConfig.getMode(),
     };
   },
   computed: {
@@ -49,6 +53,9 @@ export default {
     },
     STEAM() {
       return STEAM;
+    },
+    exportModeLabel() {
+      return FileExportConfig.getModeLabel(this.exportMode);
     }
   },
   watch: {
@@ -108,6 +115,11 @@ export default {
         GameStorage.import(reader.result);
       };
       reader.readAsText(event.target.files[0]);
+      // eslint-disable-next-line no-param-reassign
+      event.target.value = "";
+    },
+    cycleExportMode() {
+      this.exportMode = FileExportConfig.cycleMode();
     },
     openSeedModal() {
       if (this.canModifySeed) {
@@ -197,7 +209,7 @@ export default {
           <input
             class="c-file-import"
             type="file"
-            accept=".txt"
+            accept=".txt,text/plain"
             @change="importAsFile"
           >
           <label for="file">Import save from file</label>
@@ -217,6 +229,17 @@ export default {
           Open Automatic Save Backup Menu
         </OptionsButton>
         <SaveFileName />
+      </div>
+      <div class="l-options-grid__row">
+        <OptionsButton
+          :class="{ 'o-pelle-disabled-pointer': creditsClosed }"
+          @click="cycleExportMode"
+        >
+          Export Location:
+          <br>
+          {{ exportModeLabel }}
+        </OptionsButton>
+        <ExportLocationOption :mode="exportMode" />
       </div>
       <div class="l-options-grid__row">
         <OptionsButton

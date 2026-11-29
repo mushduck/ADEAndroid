@@ -2,6 +2,7 @@ import { BitUpgradeState } from "../game-mechanics";
 import { GameDatabase } from "../secret-formula/game-database";
 
 import { Quotes } from "./quotes";
+import { syncPostRealityLock } from "../reality";
 
 export const Alpha = {
   displayName: "Alpha",
@@ -16,6 +17,8 @@ export const Alpha = {
     return this.currentStage >= 28;
   },
   initializeRun() {
+    // Do not stack into Alpha while Void / Slabdrill is running so exiting one cannot unlock the other's post-reality lock
+    if (player.endgame.largeHadronCollider.void.isRunning || player.celestials.slabdrill.isCursed) return;
     player.disablePostReality = true;
     Endgame.resetNoReward();
     disChargeAllPerkUpgrades();
@@ -26,6 +29,8 @@ export const Alpha = {
     AutomatorBackend.stop();
     clearCelestialRuns();
     player.celestials.alpha.run = true;
+    // Endgame.resetNoReward() resets disablePostReality in Effarig Endgame; recompute lock from active run state
+    syncPostRealityLock();
     recalculateAllGlyphs();
     Tab.dimensions.antimatter.show(false);
     if (this.currentStage === 0) Alpha.quotes.enter.show();
@@ -1048,7 +1053,7 @@ export const Alpha = {
     player.celestials.alpha.records.dilation.rebuyables[13] = player.dilation.rebuyables[13];
     player.celestials.alpha.records.dilation.lastEP = player.dilation.lastEP;
     clearCelestialRuns();
-    player.disablePostReality = false;
+    syncPostRealityLock();
     Endgame.resetNoReward();
     player.endgame.overcharge.allowComplex = true;
     recalculateAllGlyphs();

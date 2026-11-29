@@ -235,46 +235,33 @@ export default {
 
 <template>
   <div class="l-ra-alchemy-tab">
-    <div class="c-subtab-option-container">
-      <PrimaryButton
-        class="o-primary-btn--subtab-option"
-        @click="showAlchemyHowTo"
-      >
-        Click for alchemy info
-      </PrimaryButton>
-      <PrimaryButton
-        v-if="!isDoomed"
-        class="o-primary-btn--subtab-option"
-        @click="toggleAllReactions"
-      >
-        {{ allReactionsDisabled ? "Enable" : "Disable" }} all reactions
-      </PrimaryButton>
-      <PrimaryButton
-        v-if="realityCreationVisible"
-        :class="realityGlyphCreationClass"
-        @click="createRealityGlyph"
-      >
-        View Reality Glyph creation
-      </PrimaryButton>
-      <PrimaryButton
-        class="o-primary-btn--subtab-option"
-        @click="resetAlchemy"
-      >
-        Force-reset all Alchemy resources
-      </PrimaryButton>
+    <PrimaryButton
+      v-if="realityCreationVisible"
+      :class="realityGlyphCreationClass"
+      class="c-mobile-alchemy-reality-btn"
+      @click="createRealityGlyph"
+    >
+      View Reality Glyph creation
+    </PrimaryButton>
+    <div class="c-mobile-alchemy-disclaimer">
+      Glyphs can now be refined using your Glyph filter in the Glyphs tab.
+      When refining a Glyph, it will only give you resources up to a cap
+      of {{ formatX(capFactor) }} its highest refinement value.<br>
+      <span v-if="reactionsAvailable">
+        Reactions trigger once every time you Reality, unaffected by amplification from stored real time.
+      </span>
     </div>
     <AlchemyResourceInfo
       :key="infoResourceId"
       :resource="infoResource"
     />
-    <br>
-    Glyphs can now be refined using your Glyph filter in the Glyphs tab.
-    <br>
-    When refining a Glyph, it will only give you resources up to a cap
-    of {{ formatX(capFactor) }} its highest refinement value.
-    <span v-if="reactionsAvailable">
-      Reactions trigger once every time you Reality, unaffected by amplification from stored real time.
-    </span>
+    <PrimaryButton
+      v-if="!isDoomed"
+      class="o-primary-btn--subtab-option c-mobile-alchemy-toggle-all-btn"
+      @click="toggleAllReactions"
+    >
+      {{ allReactionsDisabled ? "Enable" : "Disable" }} all reactions
+    </PrimaryButton>
     <div
       class="l-alchemy-circle"
       :style="circleStyle"
@@ -319,6 +306,20 @@ export default {
           :class="reactionArrowClass(reactionArrow)"
         />
       </svg>
+    </div>
+    <div class="c-subtab-option-container c-mobile-alchemy-bottom-btns">
+      <PrimaryButton
+        class="o-primary-btn--subtab-option"
+        @click="showAlchemyHowTo"
+      >
+        Click for alchemy info
+      </PrimaryButton>
+      <PrimaryButton
+        class="o-primary-btn--subtab-option"
+        @click="resetAlchemy"
+      >
+        Force-reset all Alchemy resources
+      </PrimaryButton>
     </div>
   </div>
 </template>

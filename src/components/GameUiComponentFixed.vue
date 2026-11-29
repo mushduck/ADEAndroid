@@ -5,6 +5,7 @@ import CreditsContainer from "@/components/tabs/celestial-pelle/CreditsContainer
 import EndgameCreditsDisplay from "@/components/EndgameCreditsDisplay";
 import EndgameSkillShop from "@/components/tabs/endgame-masteries/es-shop/EndgameSkillShop";
 import FadeAway from "@/components/tabs/celestial-pelle/FadeAway";
+import FloatButtonGroup from "@/components/float-buttons/FloatButtonGroup";
 import HowToPlay from "@/components/HowToPlay";
 import ModalProgressBar from "@/components/modals/ModalProgressBar";
 import ModernSidebar from "@/components/ui-modes/modern/ModernSidebar";
@@ -38,7 +39,8 @@ export default {
     EndgameCreditsDisplay,
     SpectateGame,
     NewGame,
-    RestartEndgameUpdateDisplay
+    RestartEndgameUpdateDisplay,
+    FloatButtonGroup
   },
   data() {
     return {
@@ -55,9 +57,15 @@ export default {
     view() {
       return this.$viewModel;
     },
+    isFullscreenOverlay() {
+      return this.ending || this.intro || this.newCredits;
+    },
+    hideChrome() {
+      return this.isCursedCore || this.isFullscreenOverlay || ui.view.tabs.reality.automator.fullScreen;
+    },
     hideIfMatoFullscreen() {
       return {
-        visibility: this.isCursedCore || ui.view.tabs.reality.automator.fullScreen ? "hidden" : "visible"
+        visibility: this.hideChrome ? "hidden" : "visible"
       };
     }
   },
@@ -86,21 +94,37 @@ export default {
       id="notification-container"
       class="l-notification-container"
     />
-    <HowToPlay :style="hideIfMatoFullscreen" />
+    <HowToPlay
+      :class="{ 'l-fixed-chrome--hidden': hideChrome }"
+      :style="hideIfMatoFullscreen"
+    />
     <TimeTheoremShop
       v-if="view.subtab === 'studies'"
+      :class="{ 'l-fixed-chrome--hidden': hideChrome }"
       class="l-time-studies-tab__tt-shop"
     />
     <EndgameSkillShop
       v-if="view.subtab === 'masteries'"
+      :class="{ 'l-fixed-chrome--hidden': hideChrome }"
       class="l-endgame-masteries-tab__es-shop"
     />
     <ModernSidebar
       v-if="view.newUI && view.theme !== 'S12'"
+      :class="{ 'l-fixed-chrome--hidden': hideChrome }"
       :style="hideIfMatoFullscreen"
     />
-    <SaveTimer :style="hideIfMatoFullscreen" />
-    <SpeedrunStatus :style="hideIfMatoFullscreen" />
+    <FloatButtonGroup
+      :class="{ 'l-fixed-chrome--hidden': hideChrome }"
+      :style="hideIfMatoFullscreen"
+    />
+    <SaveTimer
+      :class="{ 'l-fixed-chrome--hidden': hideChrome }"
+      :style="hideIfMatoFullscreen"
+    />
+    <SpeedrunStatus
+      :class="{ 'l-fixed-chrome--hidden': hideChrome }"
+      :style="hideIfMatoFullscreen"
+    />
     <template v-if="view.theme !== 'S12'">
       <ModalProgressBar v-if="view.modal.progressBar" />
       <CelestialQuoteModal
@@ -143,5 +167,13 @@ export default {
 
 .t-s12 .c-game-ui--fixed {
   position: absolute;
+}
+
+#ui-fixed .l-fixed-chrome--hidden,
+#ui-fixed .l-fixed-chrome--hidden >>> .subtabs,
+#ui-fixed .l-fixed-chrome--hidden >>> .o-tab-btn .subtabs {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 </style>

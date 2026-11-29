@@ -2,10 +2,12 @@
 import HeaderCenterContainer from "./prestige-header/HeaderCenterContainer";
 import HeaderEternityContainer from "./prestige-header/HeaderEternityContainer";
 import HeaderInfinityContainer from "./prestige-header/HeaderInfinityContainer";
+import DivinityContainer from "./prestige-header/DivinityContainer";
 
 export default {
   name: "HeaderPrestigeGroup",
   components: {
+    DivinityContainer,
     HeaderCenterContainer,
     HeaderEternityContainer,
     HeaderInfinityContainer,
@@ -21,6 +23,7 @@ export default {
       antimatterPerSecAfterAlter: new Decimal(0),
       hasSeenAlterations: false,
       inCursedCore: false,
+      isMobile: false,
       isFlipped: false
     };
   },
@@ -32,6 +35,7 @@ export default {
   },
   methods: {
     update() {
+      this.isMobile = window.innerWidth <= 768;
       this.isDestroyed = Alpha.isDestroyedForDisplay;
       this.isDivine = DivinityMilestone.divineDimensions.isReached;
       this.hasRealityButton = PlayerProgress.realityUnlocked() || TimeStudy.reality.isBought;
@@ -71,27 +75,86 @@ export default {
 
 <template>
   <div>
-    <div :class="classObject()">
-      <HeaderEternityContainer v-if="!inCursedCore" class="l-game-header__eternity" />
+    <!-- Native Mobile 4-Row Matrix & Perfect Resource Hierarchy Stack -->
+    <div
+      v-if="isMobile"
+      class="c-mobile-prestige-matrix"
+    >
+      <!-- Row 1: Normal Infinity (L) + Normal Eternity (R) -->
+      <div class="c-mobile-matrix-row">
+        <HeaderInfinityContainer
+          mode="normal"
+          class="c-mobile-matrix-col"
+        />
+        <HeaderEternityContainer
+          mode="normal"
+          class="c-mobile-matrix-col"
+        />
+      </div>
+
+      <!-- Row 2: Reality Full Width -->
+      <div class="c-mobile-matrix-row-full">
+        <HeaderCenterContainer mode="reality" />
+      </div>
+
+      <!-- Row 3: Celestial Infinity (L) + Celestial Eternity (R) -->
+      <div class="c-mobile-matrix-row">
+        <HeaderInfinityContainer
+          mode="celestial"
+          class="c-mobile-matrix-col"
+        />
+        <HeaderEternityContainer
+          mode="celestial"
+          class="c-mobile-matrix-col"
+        />
+      </div>
+
+      <!-- Row 4: Condense (L) + Supernova (R) -->
+      <div class="c-mobile-matrix-row-full c-mobile-matrix-row-4">
+        <HeaderCenterContainer mode="divinity" />
+      </div>
+
+      <!-- Row 5: Exact Hierarchical Resource Stack Below Buttons -->
+      <div class="c-mobile-matrix-resources">
+        <HeaderCenterContainer mode="endgame-resources" />
+        <DivinityContainer mode="resources" />
+        <HeaderEternityContainer mode="celestial-resource" />
+        <HeaderInfinityContainer mode="celestial-resource" />
+        <HeaderCenterContainer mode="reality-machines" />
+        <HeaderEternityContainer mode="normal-resource" />
+        <HeaderInfinityContainer mode="normal-resource" />
+        <HeaderCenterContainer mode="antimatter" />
+      </div>
+    </div>
+
+    <!-- Desktop Original (100% Intact) -->
+    <div
+      v-else
+      :class="classObject()"
+    >
+      <HeaderEternityContainer
+        v-if="!inCursedCore"
+        class="l-game-header__eternity"
+      />
       <HeaderCenterContainer class="l-game-header__center" />
-      <HeaderInfinityContainer v-if="!inCursedCore" class="l-game-header__infinity" />
+      <HeaderInfinityContainer
+        v-if="!inCursedCore"
+        class="l-game-header__infinity"
+      />
     </div>
     <div
       v-if="hasRealityButton && !inCursedCore"
       class="c-production-text"
     >
-      <br>
-      You are getting {{ format(antimatterPerSec, 2) }} {{ isFlipped ? "matter" : "antimatter" }} per second.
-      <br>
-      You are getting {{ format(antimatterPerSecBeforeAlter, 2) }} {{ isFlipped ? "matter" : "antimatter" }}
-      per second {{ alterText }} Game Speed effects.
+      <span>You are getting {{ format(antimatterPerSec, 2) }} {{ isFlipped ? "matter" : "antimatter" }} per second.</span>
+      <span>You are getting {{ format(antimatterPerSecBeforeAlter, 2) }} {{ isFlipped ? "matter" : "antimatter" }} per second {{ alterText }} Game Speed effects.</span>
     </div>
     <div
       v-if="hasRealityButton && hasSeenAlterations && !inCursedCore"
       class="c-prevent-overflow"
     >
-      You are getting {{ format(antimatterPerSecAfterAlter, 2) }} {{ isFlipped ? "matter" : "antimatter" }} per second
-      after positive {{ isFlipped ? "matter" : "antimatter" }} production alterations, and before negative
+      You are getting {{ format(antimatterPerSecAfterAlter, 2) }} {{ isFlipped ? "matter" : "antimatter" }} per second.<br>
+      This is after positive {{ isFlipped ? "matter" : "antimatter" }} production alterations, and before negative
       {{ isFlipped ? "matter" : "antimatter" }} production alterations, any positive {{ isFlipped ? "matter" : "antimatter" }}
       production alterations that apply after certain negative ones, and Game Speed effects.
     </div>

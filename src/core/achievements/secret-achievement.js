@@ -57,8 +57,11 @@ export const SecretAchievements = {
   all: SecretAchievement.index.compact(),
 
   get allRows() {
-    const count = SecretAchievements.all.map(a => a.row).max();
-    return SecretAchievements.rows(1, count);
+    if (!this._allRows) {
+      const count = SecretAchievements.all.map(a => a.row).max();
+      this._allRows = SecretAchievements.rows(1, count);
+    }
+    return this._allRows;
   },
 
   rows: (start, count) => Array.range(start, count).map(SecretAchievements.row),

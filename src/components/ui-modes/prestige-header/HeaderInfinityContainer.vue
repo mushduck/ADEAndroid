@@ -4,6 +4,12 @@ import CelestialCrunchButton from "./CelestialCrunchButton";
 
 export default {
   name: "HeaderInfinityContainer",
+  props: {
+    mode: {
+      type: String,
+      default: "both"
+    }
+  },
   components: {
     BigCrunchButton,
     CelestialCrunchButton
@@ -41,10 +47,13 @@ export default {
 <template>
   <div>
     <div
-      v-if="showContainer"
+      v-if="showContainer && (mode === 'both' || mode === 'normal')"
       class="c-prestige-button-container"
     >
-      <div class="c-infinity-points">
+      <div
+        v-if="mode === 'both'"
+        class="c-infinity-points"
+      >
         You have
         <span class="c-game-header__ip-amount">{{ format(infinityPoints, 2) }}</span>
         {{ pluralize("Infinity Point", infinityPoints) }}.
@@ -56,15 +65,34 @@ export default {
       <BigCrunchButton />
     </div>
     <div
-      v-if="showContainer && hasCelestial"
+      v-if="showContainer && hasCelestial && (mode === 'both' || mode === 'celestial')"
       class="c-prestige-button-container"
     >
-      <div class="c-infinity-points">
+      <div
+        v-if="mode === 'both'"
+        class="c-infinity-points"
+      >
         You have
         <span class="c-game-header__cip-amount">{{ format(celInfinityPoints, 2) }}</span>
         {{ pluralize("Celestial Infinity Point", celInfinityPoints) }}.
       </div>
       <CelestialCrunchButton />
+    </div>
+    <div
+      v-if="showContainer && mode === 'celestial-resource'"
+      class="c-mobile-resource-item"
+    >
+      <div v-if="hasCelestial">
+        You have <span class="c-game-header__cip-amount">{{ format(celInfinityPoints, 2) }}</span> {{ pluralize("Celestial Infinity Point", celInfinityPoints) }}.
+      </div>
+    </div>
+    <div
+      v-if="showContainer && mode === 'normal-resource'"
+      class="c-mobile-resource-item"
+    >
+      <div>
+        You have <span class="c-game-header__ip-amount">{{ format(infinityPoints, 2) }}</span> {{ pluralize("Infinity Point", infinityPoints) }}.
+      </div>
     </div>
   </div>
 </template>

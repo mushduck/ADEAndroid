@@ -49,6 +49,12 @@ export default {
       return AutomatorData.MAX_ALLOWED_TOTAL_CHARACTERS;
     },
   },
+  activated() {
+    // Re-measure CodeMirror layout when returning from keep-alive cache
+    this.$nextTick(() => {
+      if (AutomatorTextUI.editor) AutomatorTextUI.editor.refresh();
+    });
+  },
   methods: {
     update() {
       this.automatorUnlocked = Player.automatorUnlocked;

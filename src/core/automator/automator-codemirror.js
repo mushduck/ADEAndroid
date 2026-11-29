@@ -20,7 +20,7 @@ CodeMirror.registerHelper("lint", "automato", (contents, _, editor) => {
     message: e.info,
     severity: "error",
     from: doc.posFromIndex(e.startOffset),
-    to: doc.posFromIndex(e.endOffset + 1),
+    to: doc.posFromIndex(Math.min(e.endOffset + 1, contents.length)),
   }));
 });
 
@@ -40,6 +40,8 @@ CodeMirror.registerHelper("hint", "anyword", editor => {
     if (s.ruleStack[1] === "badCommand") continue;
     walkSuggestion(s.nextTokenType, currentPrefix, suggestions);
   }
+  // Do not open an empty menu: it intercepts keystrokes during mobile IME composition
+  if (suggestions.size === 0) return undefined;
   return {
     list: Array.from(suggestions),
     from: CodeMirror.Pos(cursor.line, start),

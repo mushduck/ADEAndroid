@@ -287,6 +287,15 @@ export const Pelle = {
     return remainingAchs;
   },
 
+  get disabledAchievementsSet() {
+    const key = `${window._tickCounter || 0}|${window._logicEventVersion || 0}`;
+    if (this._dasTick !== key || !this._dasSet) {
+      this._dasSet = new Set(this.disabledAchievements);
+      this._dasTick = key;
+    }
+    return this._dasSet;
+  },
+
   get uselessInfinityUpgrades() {
     let remainingInfUpgs = [];
     if (!PelleDestructionUpgrade.passiveIPGen.canBeApplied) remainingInfUpgs.push("passiveGen");
@@ -312,6 +321,18 @@ export const Pelle = {
     if (!PelleDestructionUpgrade.timestudy192.canBeApplied) remainingTSs.push(192);
     if (!PelleDestructionUpgrade.timestudy213.canBeApplied) remainingTSs.push(213);
     return remainingTSs;
+  },
+
+  /**
+   * Cached Set per tick/event version: TimeStudyButton calls this on every update().
+   */
+  get uselessTimeStudiesSet() {
+    const key = `${window._tickCounter || 0}|${window._logicEventVersion || 0}`;
+    if (this._utsTick !== key || !this._utsSet) {
+      this._utsSet = new Set(this.uselessTimeStudies);
+      this._utsTick = key;
+    }
+    return this._utsSet;
   },
 
   get disabledRUPGs() {

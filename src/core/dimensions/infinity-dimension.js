@@ -172,6 +172,12 @@ class InfinityDimensionState extends DimensionState {
   }
 
   get multiplier() {
+    if (window._inSnap && this._mSnapId === window._snapId && this._mSnapVal !== undefined) return this._mSnapVal;
+    const res = this._calcMultiplier();
+    if (window._inSnap) { this._mSnapId = window._snapId; this._mSnapVal = res; }
+    return res;
+  }
+  _calcMultiplier() {
     const tier = this.tier;
     if (EternityChallenge(11).isRunning) return DC.D1;
     let mult = GameCache.infinityDimensionCommonMultiplier.value

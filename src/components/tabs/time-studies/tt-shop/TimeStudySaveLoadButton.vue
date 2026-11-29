@@ -177,6 +177,9 @@ export default {
 
 .l-tt-save-load-btn {
   min-width: 2rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .l-tt-save-load-btn__menu {

@@ -268,7 +268,14 @@ function totalEPMult() {
   return ep;
 }
 
+let _gepSnapId = -1, _gepSnapVal = null;
 export function gainedEternityPoints() {
+  if (window._inSnap && _gepSnapId === window._snapId && _gepSnapVal !== null) return _gepSnapVal;
+  const res = _gainedEternityPoints();
+  if (window._inSnap) { _gepSnapId = window._snapId; _gepSnapVal = res; }
+  return res;
+}
+function _gainedEternityPoints() {
   let positiveEPPowers = DC.D1;
   if (GlyphAlteration.isAdded("time")) positiveEPPowers = positiveEPPowers.times(getSecondaryGlyphEffect("timeEP"));
   if (EndgameMastery(142).isBought) positiveEPPowers = positiveEPPowers.timesEffectsOf(EndgameMastery(142));
@@ -724,6 +731,7 @@ export function realTimeMechanics(realDiff) {
   // When storing real time, skip everything else having to do with production once stats are updated
   if (Enslaved.isStoringRealTime) {
     player.records.realTimePlayed += realDiff;
+    window._autoClockMs = (window._autoClockMs || 0) + Math.min(Number(realDiff) || 0, 1e9);
     player.records.thisInfinity.realTime += realDiff;
     player.records.thisEternity.realTime += realDiff;
     player.records.thisReality.realTime += realDiff;
@@ -742,34 +750,50 @@ export function realTimeMechanics(realDiff) {
 // equal to the update rate, but may be much larger if the game was unfocused or the device went to sleep for some time.
 // eslint-disable-next-line complexity
 export function gameLoop(passedDiff, options = {}) {
+  if (typeof Decimal !== "undefined" && !Decimal.prototype._slogCached) {
+    Decimal.prototype._slogCached = true;
+    const origSlog = Decimal.prototype.slog;
+    const slogMap = new Map();
+    Decimal.prototype.slog = function(base = 10, iterations = 100, linear = false) {
+      if (this.layer <= 0 || iterations !== 100 || linear !== false) {
+        return origSlog.call(this, base, iterations, linear);
+      }
+      let baseKey;
+      if (base && typeof base === "object") {
+        baseKey = base.layer === 0
+          ? String(base.sign * base.mag)
+          : `${base.sign}|${base.layer}|${base.mag}`;
+      } else {
+        baseKey = String(base);
+      }
+      const key = `${this.sign}|${this.layer}|${this.mag}|${baseKey}`;
+      const cached = slogMap.get(key);
+      if (cached !== undefined) {
+        return Decimal.fromComponents_noNormalize(cached.s, cached.l, cached.m);
+      }
+      const res = origSlog.call(this, base, iterations, linear);
+      if (slogMap.size >= 4000) slogMap.delete(slogMap.keys().next().value);
+      slogMap.set(key, { s: res.sign, l: res.layer, m: res.mag });
+      return res;
+    };
+  }
+
+  window._tickCounter = (window._tickCounter || 0) + 1;
   PerformanceStats.start("Frame Time");
   PerformanceStats.start("Game Update");
 
   EventHub.dispatch(GAME_EVENT.GAME_TICK_BEFORE);
 
-  let currentGameState = localStorage.getItem("gameFileVersionState") ?? 0;
-  let gameState = 0;
-  /*if (currentGameState <= 0 && !PlayerProgress.celestialPlusUnlocked()) {
-    gameState = 0;
-  }
-  // Expanse checker will land here when it is time
-  else if (currentGameState <= 1 && PlayerProgress.celestialPlusUnlocked()) {
-    gameState = 1;
-  }*/
-  localStorage.setItem("gameFileVersionState", gameState);
-
-  let stateNumber = Number(localStorage.getItem("gameFileVersionState")) ?? 0;
-  let gameStateName = "";
-  if (stateNumber === 0) {
-    gameStateName = "Antimatter Dimensions: The Endgame Update";
-  }
-  else if (stateNumber === 1) {
-    gameStateName = "Antimatter Dimensions: The Celestial Plus Update";
-  }
-  localStorage.setItem("gameFileUpdateName", gameStateName);
-
-  if (localStorage.gameFileUpdateName) {
-    document.title = localStorage.gameFileUpdateName;
+  if (!window._titleSetOnce) {
+    window._titleSetOnce = true;
+    let gameState = 0;
+    localStorage.setItem("gameFileVersionState", gameState);
+    let stateNumber = Number(localStorage.getItem("gameFileVersionState")) ?? 0;
+    let gameStateName = stateNumber === 0
+      ? "Antimatter Dimensions: The Endgame Update"
+      : "Antimatter Dimensions: The Celestial Plus Update";
+    localStorage.setItem("gameFileUpdateName", gameStateName);
+    document.title = gameStateName;
   }
 
   const thisUpdate = Date.now();
@@ -1038,6 +1062,7 @@ export function gameLoop(passedDiff, options = {}) {
   if (!Achievement(188).isUnlocked || PlayerProgress.endgameUnlocked()) {
     player.records.realTimeDoomed += realDiff;
     player.records.realTimePlayed += realDiff;
+    window._autoClockMs = (window._autoClockMs || 0) + Math.min(Number(realDiff) || 0, 1e9);
     player.records.totalTimePlayed = player.records.totalTimePlayed.add(diff);
     player.records.thisInfinity.realTime += realDiff;
     player.records.thisInfinity.time = player.records.thisInfinity.time.add(diff);
@@ -1228,9 +1253,13 @@ export function gameLoop(passedDiff, options = {}) {
 
   EternityChallenge(12).tryFail();
   Achievements._power.invalidate();
+  GameCache.timeDimensionCommonMultiplier.invalidate();
+  GameCache.infinityDimensionCommonMultiplier.invalidate();
 
   TimeDimensions.tick(diff);
   InfinityDimensions.tick(diff);
+  GameCache.antimatterDimensionCommonMultiplier.invalidate();
+  GameCache.antimatterDimensionFinalMultipliers.invalidate();
   AntimatterDimensions.tick(diff, realDiff);
 
   const gain = Decimal.clampMin(FreeTickspeed.fromShards(Currency.timeShards.value).newAmount.sub(player.totalTickGained), 0);
@@ -1872,6 +1901,10 @@ function afterSimulation(seconds, playerBefore) {
   }
 
   GameUI.notify.showBlackHoles = true;
+  // Restore UI updates and perform one full flush
+  GameUI.suppressUpdates = false;
+  GameUI._forceNextFlush = true;
+  GameUI.update();
 }
 
 export function simulateTime(seconds, real, fast) {
@@ -1884,6 +1917,8 @@ export function simulateTime(seconds, real, fast) {
   if (seconds <= 0) return;
   let ticks = Math.floor(seconds * 20);
   GameUI.notify.showBlackHoles = false;
+  // Skip UI updates during simulation (only the progress bar needs updating)
+  GameUI.suppressUpdates = true;
 
   // Limit the tick count (this also applies if the black hole is unlocked)
   let maxTicks = GameStorage.maxOfflineTicks(1000 * seconds, GameStorage.offlineTicks ?? player.options.offlineTicks);
@@ -1921,7 +1956,10 @@ export function simulateTime(seconds, real, fast) {
   EventHub.dispatch(GAME_EVENT.OFFLINE_CURRENCY_GAINED);
 
   let remainingRealSeconds = seconds;
-  if (remainingRealSeconds <= 0) return;
+  if (remainingRealSeconds <= 0) {
+    GameUI.suppressUpdates = false;
+    return;
+  }
   // During async code the number of ticks remaining can go down suddenly
   // from "Speed up" which means tick length needs to go up, and thus
   // you can't just divide total time by total ticks to get tick length.
@@ -1961,11 +1999,14 @@ export function simulateTime(seconds, real, fast) {
     // Fast simulations are always 50 ticks. They're done in this weird countdown way because
     // we want to be able to call the same function that we call when using async code (to avoid
     // duplicating functions), and that function expects a parameter saying how many ticks are remaining.
-    for (let remaining = 50; remaining > 0; remaining--) {
-      loopFn(remaining);
+    try {
+      for (let remaining = 50; remaining > 0; remaining--) {
+        loopFn(remaining);
+      }
+      GameStorage.postLoadStuff();
+    } finally {
+      afterSimulation(seconds, playerStart);
     }
-    GameStorage.postLoadStuff();
-    afterSimulation(seconds, playerStart);
   } else {
     const progress = {};
     ui.view.modal.progressBar = {};
@@ -2027,7 +2068,12 @@ export function simulateTime(seconds, real, fast) {
           afterSimulation(seconds, playerStart);
         },
         progress
-      });
+      }).catch(err => {
+      GameUI.notify.showBlackHoles = true;
+      GameUI.suppressUpdates = false;
+      GameUI.update();
+      throw err;
+    });
   }
 }
 

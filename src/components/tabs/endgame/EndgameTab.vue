@@ -58,9 +58,9 @@ export default {
       </div>
       <br>
       <div>
-        You are currently playing Antimatter Dimensions: The {{ stage }} Update, Chapter {{ chapter }}.
+        You are currently playing Antimatter Dimensions: The {{ stage }} Update
         <br>
-        Percentage to next chapter: {{ formatPercents(percentage, 2, 2) }}
+        Chapter {{ chapter }}. Percentage to next chapter: {{ formatPercents(percentage, 2, 2) }}
       </div>
     </div>
     <br>

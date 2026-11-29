@@ -41,7 +41,7 @@ class BlackHoleUpgradeState {
   }
 
   purchase() {
-    if (!this.isAffordable || this.value === 0) return;
+    if (!this.isAffordable || Decimal.eq(this.value, 0)) return;
 
     // Keep the cycle phase consistent before and after purchase so that upgrading doesn't cause weird behavior
     // such as immediately activating it when inactive (or worse, skipping past the active segment entirely).
@@ -70,7 +70,7 @@ class BlackHoleUpgradeState {
   }
 
   bulkPurchase() {
-    if (!this.isAffordable || this.value === 0) return;
+    if (!this.isAffordable || Decimal.eq(this.value, 0)) return;
 
     // Keep the cycle phase consistent before and after purchase so that upgrading doesn't cause weird behavior
     // such as immediately activating it when inactive (or worse, skipping past the active segment entirely).
@@ -234,20 +234,20 @@ class BlackHoleState {
 
   // The logic to determine what state the black hole is in for displaying is nontrivial and used in multiple places
   get displayState() {
-    if (Pelle.isDisabled("blackhole") && !PelleDestructionUpgrade.blackHole.canBeApplied) return `<i class="fas fa-ban"></i> Disabled`;
+    if (Pelle.isDisabled("blackhole") && !PelleDestructionUpgrade.blackHole.canBeApplied) return `⊘ Disabled`;
     if (Pelle.isDoomed && PelleDestructionUpgrade.blackHole.canBeApplied) return `♅ Doomed`;
     if (Enslaved.isAutoReleasing) {
-      if (Enslaved.autoReleaseTick < 3) return `<i class="fas fa-compress-arrows-alt u-fa-padding"></i> Pulsing`;
-      return `<i class="fas fa-expand-arrows-alt u-fa-padding"></i> Pulsing`;
+      if (Enslaved.autoReleaseTick < 3) return `⇄ Pulsing`;
+      return `⇄ Pulsing`;
     }
-    if (Enslaved.isStoringGameTime) return `<i class="fas fa-compress-arrows-alt"></i> Charging`;
-    if (BlackHoles.areNegative) return `<i class="fas fa-caret-left"></i> Inverted`;
-    if (BlackHoles.arePaused) return `<i class="fas fa-pause"></i> Paused`;
-    if (this.isPermanent) return `<i class="fas fa-infinity"></i> Permanent`;
+    if (Enslaved.isStoringGameTime) return `⚡ Charging`;
+    if (BlackHoles.areNegative) return `◀ Inverted`;
+    if (BlackHoles.arePaused) return `‖ Paused`;
+    if (this.isPermanent) return `∞ Permanent`;
 
     const timeString = TimeSpan.fromSeconds(new Decimal(this.timeToNextStateChange)).toStringShort(true);
-    if (this.isActive) return `<i class="fas fa-play"></i> Active (${timeString})`;
-    return `<i class="fas fa-redo"></i> Inactive (${timeString})`;
+    if (this.isActive) return `▶ Active (${timeString})`;
+    return `↻ Inactive (${timeString})`;
   }
 
   get isActive() {
@@ -479,6 +479,18 @@ export const BlackHoles = {
     // I doubt that's possible but it seems worth handling just in case.
     if (numberOfTicks === 1) {
       return [totalRealTime, totalGameTime.div(totalRealTime)];
+    }
+    if (this.arePermanent && player.blackHoleAutoPauseMode === BLACK_HOLE_PAUSE_MODE.NO_PAUSE) {
+      return [totalRealTime / numberOfTicks, totalGameTime.div(totalRealTime)];
+    }
+    if (totalGameTime.layer >= 2 || totalGameTime.mag > 1e12) {
+      let realTickTime = totalRealTime / numberOfTicks;
+      const [willPause, timeToPause] = this.autoPauseData(totalRealTime);
+      if (willPause && timeToPause > 1e-6 && timeToPause < realTickTime) {
+        realTickTime = timeToPause;
+      }
+      const tickGameTime = this.calculateGameTimeFromRealTime(realTickTime, speedups);
+      return [realTickTime, tickGameTime.div(realTickTime)];
     }
     // We want calculateGameTimeFromRealTime(realTickTime, speedups) * numberOfTicks / totalGameTime to be roughly 1
     // (that is, the tick taking realTickTime real time has roughly average length in terms of game time).

@@ -1,5 +1,6 @@
 <script>
 import BigCrunchButton from "../BigCrunchButton";
+import CursedBackground from "@/components/ui-modes/CursedBackground";
 import DivinityButton from "../DivinityButton";
 import GameHeader from "../GameHeader";
 import NewsTicker from "../NewsTicker";
@@ -22,7 +23,8 @@ export default {
     EternityPointsHeader,
     BigCrunchButton,
     DivinityButton,
-    NullifyButton
+    NullifyButton,
+    CursedBackground
   },
   data() {
     return {
@@ -31,12 +33,13 @@ export default {
       nullified: false,
       smallCrunch: false,
       newGameKey: "",
+      inCursedCore: false,
     };
   },
   computed: {
     tab: () => Tabs.current,
     news() {
-      return this.$viewModel.news;
+      return this.$viewModel.news && !this.inCursedCore;
     }
   },
   methods: {
@@ -51,6 +54,7 @@ export default {
       // This only exists to force a key-swap after pressing the button to start a new game; the news ticker can break
       // if it isn't redrawn
       this.newGameKey = Pelle.isDoomed;
+      this.inCursedCore = player.celestials.slabdrill.core.isActive;
     }
   },
 };
@@ -67,21 +71,22 @@ export default {
       type="text/css"
       href="stylesheets/old-ui.css"
     >
-    <BigCrunchButton />
-    <DivinityButton />
-    <NullifyButton />
-    <template v-if="!bigCrunch && !divine && !nullified">
+    <BigCrunchButton v-if="!inCursedCore" />
+    <DivinityButton v-if="!inCursedCore" />
+    <NullifyButton v-if="!inCursedCore" />
+    <CursedBackground v-if="inCursedCore" />
+    <template v-if="(!bigCrunch && !divine && !nullified) || inCursedCore">
       <NewsTicker
         v-if="news"
         class="l-old-ui__news-bar"
       />
       <GameHeader class="l-old-ui__header" />
-      <ClassicTabBar />
+      <ClassicTabBar v-if="!inCursedCore" />
       <component
         :is="tab.config.before"
-        v-if="tab.config.before"
+        v-if="tab.config.before && !inCursedCore"
       />
-      <ClassicSubtabBar />
+      <ClassicSubtabBar v-if="!inCursedCore" />
       <div class="l-old-ui__page">
         <slot />
       </div>

@@ -177,6 +177,9 @@ export default {
 
 .l-es-save-load-btn {
   min-width: 2rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .l-es-save-load-btn__menu {

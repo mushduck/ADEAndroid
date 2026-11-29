@@ -48,38 +48,38 @@ export default {
 
 <template>
   <div class="l-universe-tab-container">
-    <div>
-      <br>
+    <div class="c-universe-info-group">
       <div class="c-ephemeral-text">
         You have <span class="c-universes-text--header">{{ format(ephemeralLight, 2, 2) }}</span> Ephemeral Light.
-        <br>
+      </div>
+      <div class="c-ephemeral-text">
         Ephemeral Light is currently providing a
         <span class="c-universes-text--header">{{ formatPow(formula1, 2, 3) }}</span>
-        to Galaxy Generator production, and a
-        <span class="c-universes-text--header">{{ formatPow(formula2, 2, 3) }}</span>
+        to Galaxy Generator production,
+      </div>
+      <div class="c-ephemeral-text">
+        and a <span class="c-universes-text--header">{{ formatPow(formula2, 2, 3) }}</span>
         to Tachyon Particles, Dilated Time, and Game Speed while outside Doom.
       </div>
-      <br>
       <div class="c-transient-universe-text">
         Your highest Antimatter reached in the Transient Universe is
         <span class="c-universes-text--header">{{ format(highestAntimatter, 2, 1) }}</span>.
       </div>
-      <br>
       <div class="c-transient-universe-text">
         You have
         <span class="c-universes-text--header">{{ format(relativisticParticles, 2, 2) }}</span>
         Relativistic Particles.
         <span class="c-universes-text--header">+{{ format(particlesPerSecond, 2, 2) }}/s</span>
-        <br>
+      </div>
+      <div class="c-transient-universe-text">
         Relativistic Particles are currently weaking the negative Dilation effects of Antimatter and Infinity Dimensions by
         <span class="c-universes-text--header">{{ formatDecimalPercents(particleBoost, 2, 2) }}</span>
         while inside the Transient Universe.
-        <br>
+      </div>
+      <div class="c-transient-universe-text">
         Relativistic Particles reset on exiting the Transient Universe.
       </div>
     </div>
-    <br>
-    <br>
     <button
       class="o-transient-universe-btn"
       @click="enterUniverse"

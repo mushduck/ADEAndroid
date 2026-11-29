@@ -66,6 +66,9 @@ export default {
       return this.layer.getRuns;
     },
     hasRealTime: () => PlayerProgress.seenAlteredSpeed(),
+    timeCols() {
+      return this.hasRealTime ? 3 : 2;
+    },
   },
   methods: {
     update() {
@@ -111,6 +114,29 @@ export default {
         return 0;
       };
       this.longestRow = this.runs.map(r => lastIndex(r)).max();
+    },
+    table1Col() {
+      return this.infoCol().slice(0, this.timeCols);
+    },
+    table2Col() {
+      return [this.infoCol()[0], this.infoCol()[this.timeCols], this.infoCol()[this.timeCols + 1]];
+    },
+    hasTable3() {
+      return this.infoCol().length > this.timeCols + 2;
+    },
+    table3Col() {
+      return [this.infoCol()[0], ...this.infoCol().slice(this.timeCols + 2)];
+    },
+    table1Array(run, index) {
+      return this.infoArray(run, index).slice(0, this.timeCols);
+    },
+    table2Array(run, index) {
+      const arr = this.infoArray(run, index);
+      return [arr[0], arr[this.timeCols], arr[this.timeCols + 1]];
+    },
+    table3Array(run, index) {
+      const arr = this.infoArray(run, index);
+      return [arr[0], ...arr.slice(this.timeCols + 2)];
     },
     clone(runs) {
       return runs.map(run =>
@@ -192,35 +218,6 @@ export default {
     },
     toggleShown() {
       player.shownRuns[this.singular] = !player.shownRuns[this.singular];
-    },
-    cellStyle(col, isHeader) {
-      let width;
-      switch (col) {
-        case 0:
-          // "X ago" is really short
-          width = "7rem";
-          break;
-        case 3:
-        case 4:
-          // Prestige currency is long, but the reality table can be shorter due to smaller numbers
-          width = this.layer.name === "Reality" ? "15rem" : "20rem";
-          break;
-        case 5:
-          // Challenges can potentially be very long, but this is glyph level in the reality table
-          width = this.layer.name === "Reality" ? "10rem" : "20rem";
-          break;
-        default:
-          width = "13rem";
-      }
-      return {
-        width,
-        border: "0.05rem solid #999999",
-        margin: "-0.05rem",
-        padding: "0.2rem 0",
-        "border-bottom-width": isHeader ? "0.3rem" : "0.1rem",
-        "font-weight": isHeader ? "bold" : null,
-        color: "var(--color-text)",
-      };
     }
   }
 };
@@ -242,16 +239,15 @@ export default {
     <div v-show="shown">
       <div class="c-row-container">
         <span
-          v-for="(entry, col) in infoCol()"
+          v-for="(entry, col) in table1Col()"
           :key="col"
-          :style="cellStyle(col, true)"
         >
           {{ entry }}
         </span>
       </div>
       <div
         v-for="(run, index) in runs"
-        :key="index"
+        :key="'t1-' + index"
       >
         <span
           v-if="run[0].gte(Number.MAX_VALUE)"
@@ -270,14 +266,89 @@ export default {
           class="c-row-container"
         >
           <span
-            v-for="(entry, col) in infoArray(run, index)"
-            :key="10 * index + col"
-            :style="cellStyle(col, false)"
+            v-for="(entry, col) in table1Array(run, index)"
+            :key="col"
           >
             {{ entry }}
           </span>
         </span>
       </div>
+      <br>
+      <div class="c-row-container">
+        <span
+          v-for="(entry, col) in table2Col()"
+          :key="col"
+        >
+          {{ entry }}
+        </span>
+      </div>
+      <div
+        v-for="(run, index) in runs"
+        :key="'t2-' + index"
+      >
+        <span
+          v-if="run[0].gte(Number.MAX_VALUE)"
+          class="c-empty-row"
+        >
+          <i v-if="index === 10">
+            An average cannot be calculated with no {{ plural }}.
+          </i>
+          <i v-else>
+            You have not done {{ formatInt(index + 1) }}
+            {{ index === 0 ? singular : plural }} yet.
+          </i>
+        </span>
+        <span
+          v-else
+          class="c-row-container"
+        >
+          <span
+            v-for="(entry, col) in table2Array(run, index)"
+            :key="col"
+          >
+            {{ entry }}
+          </span>
+        </span>
+      </div>
+      <template v-if="hasTable3()">
+        <br>
+        <div class="c-row-container">
+          <span
+            v-for="(entry, col) in table3Col()"
+            :key="col"
+          >
+            {{ entry }}
+          </span>
+        </div>
+        <div
+          v-for="(run, index) in runs"
+          :key="'t3-' + index"
+        >
+          <span
+            v-if="run[0].gte(Number.MAX_VALUE)"
+            class="c-empty-row"
+          >
+            <i v-if="index === 10">
+              An average cannot be calculated with no {{ plural }}.
+            </i>
+            <i v-else>
+              You have not done {{ formatInt(index + 1) }}
+              {{ index === 0 ? singular : plural }} yet.
+            </i>
+          </span>
+          <span
+            v-else
+            class="c-row-container"
+          >
+            <span
+              v-for="(entry, col) in table3Array(run, index)"
+              :key="col"
+            >
+              {{ entry }}
+            </span>
+          </span>
+        </div>
+      </template>
       <br>
     </div>
   </div>

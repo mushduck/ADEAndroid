@@ -11,7 +11,8 @@ export default {
   },
   methods: {
     update() {
-      this.shouldDisplay = !player.break && Player.canCrunch;
+      // Only overlay on the Dimensions main tab
+      this.shouldDisplay = !player.break && Player.canCrunch && ui.view.tab === "dimensions";
       if (!this.shouldDisplay) return;
       this.isModern = player.options.newUI;
       this.smallCrunch = Time.bestInfinityRealTime.totalMinutes.toNumber() <= 1;

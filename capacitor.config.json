@@ -1,0 +1,14 @@
+{
+  "appId": "com.antimatterdimensions.endgame",
+  "appName": "Antimatter Dimensions: Endgame",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "backgroundColor": "#0a0a0f"
+}

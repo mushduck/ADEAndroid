@@ -274,9 +274,9 @@ export default {
         </PrimaryButton>
         <div class="l-enslaved-top-container">
           <div class="l-enslaved-top-container__half">
-            While charging, game speed multipliers are {{ hasAutoRelease ? "decreased" : "disabled" }},
+            <div class="c-mobile-enslaved-half-desc">While charging, game speed multipliers are {{ hasAutoRelease ? "decreased" : "disabled" }},
             and the lost speed is converted into stored game time. Discharging the Black Hole allows you to skip
-            forward in time. Stored game time is also used to unlock certain upgrades.
+            forward in time. Stored game time is also used to unlock certain upgrades.</div>
             <button
               :class="storeGameTimeClass"
               @click="toggleStoreBlackHole"
@@ -302,9 +302,9 @@ export default {
             </button>
           </div>
           <div class="l-enslaved-top-container__half">
-            Storing real time completely halts all production, setting game speed to {{ formatInt(0) }}.
+            <div class="c-mobile-enslaved-half-desc">Storing real time completely halts all production, setting game speed to {{ formatInt(0) }}.
             You can use stored real time to "amplify" a Reality, simulating repeated runs of it.
-            Amplified Realities give all the rewards that normal Realities do.
+            Amplified Realities give all the rewards that normal Realities do.</div>
             <button
               :class="[storeRealTimeClass,
                        {'l-fixed-setting': hasReachedCurrentCap}]"

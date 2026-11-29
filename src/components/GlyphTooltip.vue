@@ -212,6 +212,11 @@ export default {
       // dragstart that we can intercept
       this.$parent.$emit("tooltip-touched");
     },
+    handleTooltipClick() {
+      if (GameUI.touchDevice || window.innerWidth <= 768) {
+        if (this.$parent && this.$parent.hideTooltip) this.$parent.hideTooltip();
+      }
+    },
     dragStart(ev) {
       // Prevent dragging by tooltip on mobile
       ev.preventDefault();
@@ -262,6 +267,7 @@ export default {
     class="l-glyph-tooltip c-glyph-tooltip"
     :style="glyphTooltipStyle"
     v-on="eventHandlers"
+    @click="handleTooltipClick"
   >
     <div
       class="c-glyph-tooltip__header"

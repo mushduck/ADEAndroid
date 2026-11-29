@@ -1,9 +1,9 @@
 function isEND() {
+  if (typeof player === "undefined" || !player.celestials || !player.celestials.pelle.doomed) return false;
   const threshold = GameEnd.endState > END_STATE_MARKERS.END_NUMBERS
     ? 1
     : (GameEnd.endState - END_STATE_MARKERS.FADE_AWAY) / 2;
-  // Using the Pelle.isDoomed getter here causes this to not update properly after a game restart
-  return player.celestials.pelle.doomed && Math.random() < threshold;
+  return Math.random() < threshold;
 }
 
 window.format = function format(value, places = 0, placesUnder1000 = 0) {

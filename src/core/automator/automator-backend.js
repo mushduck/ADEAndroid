@@ -349,12 +349,32 @@ export const AutomatorHighlighter = {
 
 // Manages line highlighting in a way which is agnostic to the current editor mode (line or block)
 export const AutomatorScroller = {
+  _scrollbarDragging: false,
+  _scrollbarHoldUntil: 0,
+  _lastAutoLine: -1,
+
+  setScrollbarActive(active) {
+    this._scrollbarDragging = active;
+    if (!active) this._scrollbarHoldUntil = Date.now() + 3000;
+  },
+
+  isScrollbarHoldActive() {
+    return this._scrollbarDragging || Date.now() < this._scrollbarHoldUntil;
+  },
+
+  clearScrollbarHold() {
+    this._scrollbarDragging = false;
+    this._scrollbarHoldUntil = 0;
+    this._lastAutoLine = -1;
+  },
+
   // Block editor counts lines differently due to modified loop structure; this method handles that internally
   scrollToRawLine(line) {
     const targetLine = player.reality.automator.type === AUTOMATOR_TYPE.TEXT
       ? line
       : AutomatorBackend.translateLineNumber(line);
     this.scrollToLine(targetLine);
+    this._lastAutoLine = line;
   },
 
   scrollToLine(line) {
@@ -375,7 +395,11 @@ export const AutomatorScroller = {
     // itself ends up loading up faster than the editor UI element)
     if (!editor) return;
 
-    const paddedHeight = editor.clientHeight - 40;
+    const bottomPad = player.reality.automator.type === AUTOMATOR_TYPE.TEXT
+      ? parseFloat(getComputedStyle(editor).paddingBottom) || 0
+      : 0;
+    const visibleHeight = Math.max(0, editor.clientHeight - bottomPad);
+    const paddedHeight = Math.max(textHeight, visibleHeight - 40);
     const newScrollPos = textHeight * (lineToScroll - 1);
     if (newScrollPos > editor.scrollTop + paddedHeight) editor.scrollTo(0, newScrollPos - paddedHeight);
     if (newScrollPos < editor.scrollTop) editor.scrollTo(0, newScrollPos);
@@ -938,15 +962,21 @@ export const AutomatorBackend = {
 
   toggleFollowExecution() {
     this.state.followExecution = !this.state.followExecution;
-    this.jumpToActiveLine();
+    if (this.state.followExecution) {
+      AutomatorScroller.clearScrollbarHold();
+    }
+    this.jumpToActiveLine(true);
   },
 
-  jumpToActiveLine() {
+  jumpToActiveLine(force = false) {
     const state = this.state;
     const focusedScript = state.topLevelScript === state.editorScript;
-    if (focusedScript && this.isRunning && state.followExecution) {
-      AutomatorScroller.scrollToRawLine(AutomatorBackend.stack.top.lineNumber);
+    if (!focusedScript || !this.isRunning || !state.followExecution || !AutomatorBackend.stack.top) return;
+    const activeLine = AutomatorBackend.stack.top.lineNumber;
+    if (!force && (AutomatorScroller.isScrollbarHoldActive() || activeLine === AutomatorScroller._lastAutoLine)) {
+      return;
     }
+    AutomatorScroller.scrollToRawLine(activeLine);
   },
 
   reset(commands) {
@@ -958,6 +988,7 @@ export const AutomatorBackend = {
     this.stack.clear();
     this.state.mode = AUTOMATOR_MODE.PAUSE;
     this.hasJustCompleted = true;
+    AutomatorScroller._lastAutoLine = -1;
     AutomatorHighlighter.clearAllHighlightedLines();
   },
 
@@ -965,7 +996,7 @@ export const AutomatorBackend = {
     this.state.mode = AUTOMATOR_MODE.PAUSE;
   },
 
-  start(scriptID = this.state.topLevelScript, initialMode = AUTOMATOR_MODE.RUN, compile = true) {
+  start(scriptID = this.state.topLevelScript, initialMode = AUTOMATOR_MODE.RUN, shouldCompile = true) {
     // Automator execution behaves oddly across new games, so we explicitly stop it from running if not unlocked
     if (!Player.automatorUnlocked) return;
     this.hasJustCompleted = false;
@@ -973,7 +1004,10 @@ export const AutomatorBackend = {
     player.reality.automator.execTimer = 0;
     const scriptObject = this.findScript(scriptID);
     if (!scriptObject) return;
-    if (compile) scriptObject.compile();
+    if (shouldCompile) {
+      scriptObject.compile();
+      AutomatorScroller._lastAutoLine = -1;
+    }
     if (scriptObject.commands) {
       this.reset(scriptObject.commands);
       this.state.mode = initialMode;
@@ -985,6 +1019,7 @@ export const AutomatorBackend = {
   restart() {
     // Sometimes this leads to start getting called twice in quick succession but it's close enough
     // that there's usually no command in between (possibly same tick).
+    AutomatorScroller.clearScrollbarHold();
     this.start(this.state.topLevelScript, AUTOMATOR_MODE.RUN);
     if (this.stack.isEmpty) return;
     this.reset(this.stack._data[0].commands);
@@ -1003,6 +1038,7 @@ export const AutomatorBackend = {
       AutomatorBackend.saveScript(scriptID, toConvert);
       player.reality.automator.type = AUTOMATOR_TYPE.BLOCK;
     }
+    AutomatorScroller._lastAutoLine = -1;
     AutomatorHighlighter.clearAllHighlightedLines();
     EventHub.ui.dispatch(GAME_EVENT.AUTOMATOR_TYPE_CHANGED);
   },

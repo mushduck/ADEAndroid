@@ -251,7 +251,7 @@ export const AutomatorCommands = [
     compile: ctx => {
       const on = Boolean(ctx.On);
       return () => {
-        if (on === BlackHoles.arePaused) BlackHoles.togglePause();
+        if (on === BlackHoles.arePaused) BlackHoles.togglePause(true);
         let blackHoleEvent;
         if (BlackHole(1).isUnlocked) {
           blackHoleEvent = `Black Holes toggled ${ctx.On ? "ON" : "OFF"}`;

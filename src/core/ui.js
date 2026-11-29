@@ -9,6 +9,50 @@ import { state } from "./ui.init";
 
 import GameUIComponent from "@/components/GameUIComponent";
 
+const UI_GATE_PERIODS = {
+  ModernAntimatterDimensionRow: 2,
+  ModernAntimatterDimensionsTab: 2,
+  ModernAntimatterGalaxyRow: 2,
+  ModernDimensionBoostRow: 2,
+  TickspeedRow: 2,
+  ModernInfinityDimensionRow: 2,
+  ModernTimeDimensionRow: 2,
+  ModernCelestialDimensionRow: 2,
+  ModernDivineDimensionRow: 2,
+  DarkMatterDimensionRow: 3,
+  HadronsPane: 4,
+  SingularityPane: 4,
+  HeaderPrestigeGroup: 2,
+  TimeStudyButton: 4,
+  EndgameMasteryButton: 4,
+  RealityButton: 3,
+  LaitelaTab: 4,
+  LaitelaAutobuyerPane: 4,
+  CelestialNavigationTab: 6,
+  SingularityMilestoneComponent: 6,
+  SingularityMilestonePane: 6,
+  NormalAchievement: 4,
+  SecretAchievement: 4,
+  PelleDestructionTab: 4,
+  DivinityUpgradesTab: 4,
+  MultiplierBreakdownEntry: 4,
+  PelleBarPanel: 3,
+  GlyphSetRecordsTab: 4,
+  EternityUpgradesTab: 3
+};
+const SYNC_UI_GATE_TAGS = new Set([
+  "ModernAntimatterDimensionRow",
+  "ModernAntimatterDimensionsTab",
+  "ModernInfinityDimensionRow",
+  "ModernTimeDimensionRow",
+  "ModernCelestialDimensionRow",
+  "ModernDivineDimensionRow",
+  "DarkMatterDimensionRow",
+  "TickspeedRow",
+  "ModernDimensionBoostRow",
+  "ModernAntimatterGalaxyRow"
+]);
+
 Vue.mixin({
   computed: {
     $viewModel() {
@@ -17,7 +61,12 @@ Vue.mixin({
   },
   created() {
     if (this.update) {
-      this.on$(GAME_EVENT.UPDATE, this.update);
+      // Gate UI updates to every 2 frames by default (30fps); set updateEveryTick = true if every-frame updates are needed.
+      this.on$(GAME_EVENT.UPDATE, () => {
+        // Skip updates for tabs cached in keep-alive while inactive
+        if (this._inactive) return;
+        if (this._defaultUpdateGate()) this.update();
+      });
       if (GameUI.initialized) {
         this.update();
       }
@@ -35,6 +84,17 @@ Vue.mixin({
     this.$recompute = key => recomputed[key] = !recomputed[key];
     Vue.observable(recomputed);
   },
+  activated() {
+    if (this.update && GameUI.initialized) {
+      const prevForce = window._forceUIGate;
+      window._forceUIGate = true;
+      try {
+        this.update();
+      } finally {
+        window._forceUIGate = prevForce;
+      }
+    }
+  },
   destroyed() {
     EventHub.ui.offAll(this);
   },
@@ -50,6 +110,40 @@ Vue.mixin({
     },
     on$(event, fn) {
       EventHub.ui.on(event, fn, this);
+    },
+    /**
+     * Periodic throttling: assigns each component instance a fixed phase so updates distribute across ticks
+     * rather than all running on tick % N === 0.
+     * @param {number} period Update once every N frames
+     * @returns {boolean} Whether this tick should run
+     */
+    /**
+     * Default update gate: every 2 frames unless _throttleUpdate is used.
+     */
+    _defaultUpdateGate() {
+      if (window._forceUIGate || this.updateEveryTick || this._usesOwnThrottle) return true;
+      if (this._gatePeriod === undefined) {
+        const tag = this.$options && this.$options.name;
+        this._gatePeriod = (tag && UI_GATE_PERIODS[tag]) || 2;
+        this._gatePhase = (tag && SYNC_UI_GATE_TAGS.has(tag)) ? 0 : ((this._uid || 0) % this._gatePeriod);
+      }
+      if (this._gatePeriod <= 1) return true;
+      if (((window._tickCounter || 0) + this._gatePhase) % this._gatePeriod !== 0 && this._gateRan) return false;
+      this._gateRan = true;
+      return true;
+    },
+    _throttleUpdate(period) {
+      this._usesOwnThrottle = true;
+      if (window._forceUIGate) {
+        this._hasUpdated = true;
+        return true;
+      }
+      if (this._updatePhase === undefined) {
+        this._updatePhase = (this._uid || 0) % period;
+      }
+      if (((window._tickCounter || 0) + this._updatePhase) % period !== 0 && this._hasUpdated) return false;
+      this._hasUpdated = true;
+      return true;
     },
     format(value, places, placesUnder1000) {
       return format(value, places, placesUnder1000);
@@ -134,19 +228,21 @@ export const GameUI = {
     window.navigator.maxTouchPoints > 0 || window.navigator.msMaxTouchPoints > 0 ||
     (window.DocumentTouch && document instanceof DocumentTouch)),
   dispatch(event, args) {
-    const index = this.events.indexOf(event);
-    if (index !== -1) {
-      this.events.splice(index, 1);
-    }
     if (event !== GAME_EVENT.UPDATE) {
+      const index = this.events.findIndex(e => e[0] === event);
+      if (index !== -1) {
+        this.events.splice(index, 1);
+      }
       this.events.push([event, args]);
     }
+    if (this.suppressUpdates) return;
     if (this.flushPromise) return;
     this.flushPromise = Promise.resolve()
       .then(this.flushEvents.bind(this));
   },
   flushEvents() {
     this.flushPromise = undefined;
+    if (this.suppressUpdates) return;
     if (DEV) {
       if (PerformanceStats.isOn && PerformanceStats.currentBlocks.length > 0) {
         Vue.nextTick(() => PerformanceStats.start("Vue Render"));
@@ -156,9 +252,22 @@ export const GameUI = {
     for (const event of this.events) {
       EventHub.ui.dispatch(event[0], event[1]);
     }
-    EventHub.ui.dispatch(GAME_EVENT.UPDATE);
+    const curTick = window._tickCounter || 0;
+    window._forceUIGate = Boolean(this._forceNextFlush) ||
+      (curTick === this._lastTickFlushed) ||
+      this.events.length > 0;
+    this._forceNextFlush = false;
+    this._lastTickFlushed = curTick;
+    window._snapId = (window._snapId || 0) + 1;
+    window._inSnap = true;
+    try {
+      EventHub.ui.dispatch(GAME_EVENT.UPDATE);
+    } finally {
+      window._inSnap = false;
+      window._forceUIGate = false;
+    }
     if (DEV) {
-      ReactivityComplainer.complain();
+      
       if (PerformanceStats.isOn && PerformanceStats.currentBlocks.length > 0) {
         PerformanceStats.end();
         Vue.nextTick(() => {
@@ -170,7 +279,10 @@ export const GameUI = {
     }
     this.events = [];
   },
+  // Set true during offline progress simulation to skip per-tick UI updates and flush once afterwards.
+  suppressUpdates: false,
   update() {
+    if (this.suppressUpdates) return;
     this.dispatch(GAME_EVENT.UPDATE);
   }
 };
@@ -261,3 +373,4 @@ export const ui = new Vue({
   },
   render: h => h(GameUIComponent)
 });
+

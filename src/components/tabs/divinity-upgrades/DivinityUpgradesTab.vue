@@ -109,10 +109,8 @@ export default {
 <template>
   <div class="l-divinity-upgrade-grid">
     <div v-if="hasBonus">
-      Power Grab is currently providing
-      a <span class="c-divinity-effects">{{ formatX(bonus1, 2) }}</span> to Divine Energy,
-      a <span class="c-divinity-effects">{{ formatPow(bonus2, 2, 3) }}</span> to all Divine Dimensions,
-      and a <span class="c-divinity-effects">{{ formatX(bonus3, 2) }}</span> to Divine Stars.
+      <div>Power Grab is currently providing a <span class="c-divinity-effects">{{ formatX(bonus1, 2) }}</span> to Divine Energy,</div>
+      <div>a <span class="c-divinity-effects">{{ formatPow(bonus2, 2, 3) }}</span> to all Divine Dimensions, and a <span class="c-divinity-effects">{{ formatX(bonus3, 2) }}</span> to Divine Stars.</div>
     </div>
     <div v-if="has1">
       <div class="c-divinity-header">

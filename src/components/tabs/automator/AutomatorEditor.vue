@@ -1,12 +1,14 @@
 <script>
 import AutomatorBlockEditor from "./AutomatorBlockEditor";
 import AutomatorControls from "./AutomatorControls";
+import AutomatorLeftScrollbar from "./AutomatorLeftScrollbar";
 import AutomatorTextEditor from "./AutomatorTextEditor";
 
 export default {
   name: "AutomatorEditor",
   components: {
     AutomatorBlockEditor,
+    AutomatorLeftScrollbar,
     AutomatorTextEditor,
     AutomatorControls,
   },
@@ -80,15 +82,38 @@ export default {
 <template>
   <div class="l-automator-pane">
     <AutomatorControls />
-    <AutomatorTextEditor
-      v-if="isTextAutomator"
-      :current-script-id="currentScriptID"
-    />
-    <AutomatorBlockEditor v-if="!isTextAutomator" />
+    <div class="l-automator-editor-with-scrollbar">
+      <AutomatorLeftScrollbar
+        :is-text-automator="isTextAutomator"
+        :current-script-id="currentScriptID"
+      />
+      <AutomatorTextEditor
+        v-if="isTextAutomator"
+        :current-script-id="currentScriptID"
+      />
+      <AutomatorBlockEditor v-if="!isTextAutomator" />
+    </div>
   </div>
 </template>
 
 <style scoped>
+.l-automator-editor-with-scrollbar {
+  display: flex;
+  flex-direction: row;
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.l-automator-editor-with-scrollbar > .l-automator-pane__content,
+.l-automator-editor-with-scrollbar > .c-automator-block-editor--container {
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
 .c-slider-toggle-button {
   display: flex;
   overflow: hidden;

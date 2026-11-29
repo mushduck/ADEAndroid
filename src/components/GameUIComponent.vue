@@ -40,6 +40,10 @@ export default {
     containerClass() {
       return this.view.newUI ? "new-ui" : "old-ui";
     },
+    // Cache heavy tabs (60+ node components + 100+ SVG lines) with keep-alive
+    keepAliveTabs() {
+      return ["TimeStudiesTab", "EndgameMasteriesTab", "GlyphsTab", "CelestialNavigationTab", "AutomatorTab"];
+    },
     page() {
       const subtab = Tabs.current[this.$viewModel.subtab];
       return subtab.config.component;
@@ -74,10 +78,12 @@ export default {
       :class="gameUI"
     >
       <component :is="uiLayout">
-        <component
-          :is="page"
-          class="c-game-tab"
-        />
+        <keep-alive :include="keepAliveTabs">
+          <component
+            :is="page"
+            class="c-game-tab"
+          />
+        </keep-alive>
       </component>
       <S12DesktopIcons v-if="isThemeS12" />
       <link

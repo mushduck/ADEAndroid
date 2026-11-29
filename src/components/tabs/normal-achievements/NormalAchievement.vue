@@ -50,8 +50,12 @@ export default {
       return this.achievement.config;
     },
     styleObject() {
+      if (this.isObscured) return { "background-position": "0% 0%" };
+      const x = ((this.achievement.column - 1) / 7) * 100;
+      const totalRows = this.isCancer ? 18 : 27;
+      const y = ((this.achievement.row - 1) / (totalRows - 1)) * 100;
       return {
-        "background-position": `-${(this.achievement.column - 1) * 104}px -${(this.achievement.row - 1) * 104}px`
+        "background-position": x + "% " + y + "%"
       };
     },
     classObject() {
@@ -123,7 +127,7 @@ export default {
     update() {
       this.nameplate = this.config.name;
       this.name = Array.isArray(this.nameplate) ? wordShift.wordCycle(this.nameplate) : this.nameplate;
-      this.isDisabled = Pelle.disabledAchievements.includes(this.id) && Pelle.isDoomed;
+      this.isDisabled = Pelle.isDoomed && Pelle.disabledAchievementsSet.has(this.id);
       this.isUnlocked = this.achievement.isUnlocked && !this.isDisabled;
       this.isCancer = Theme.current().name === "S4" || player.secretUnlocks.cancerAchievements;
       this.showUnlockState = player.options.showHintText.achievementUnlockStates;
@@ -143,10 +147,11 @@ export default {
         this.garbleKey = this.id;
       }
       if (player.speedrun.isActive) this.achievementTime = player.speedrun.achievementTimes[this.id];
-      this.achievementProgress.copyFrom(this.config.progress());
+      if (this.isMouseOver) this.achievementProgress.copyFrom(this.config.progress());
     },
     onMouseEnter() {
       clearTimeout(this.mouseOverInterval);
+      this.achievementProgress.copyFrom(this.config.progress());
       this.isMouseOver = true;
     },
     onMouseLeave() {

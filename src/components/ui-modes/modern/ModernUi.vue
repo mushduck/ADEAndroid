@@ -51,7 +51,8 @@ export default {
   },
   methods: {
     update() {
-      const crunchButtonVisible = !player.break && Player.canCrunch;
+      // Full-page Big Crunch overlay only applies on the Dimensions tab
+      const crunchButtonVisible = !player.break && Player.canCrunch && ui.view.tab === "dimensions";
       const divinityVisible = Pelle.isDoomed && player.antimatter.gte(DC.ENUMMAX);
       const nullifyVisible = player.endgame.largeHadronCollider.void.nullMatter.gte(DC.NUMMAX) &&
         !player.endgame.largeHadronCollider.void.nullified;

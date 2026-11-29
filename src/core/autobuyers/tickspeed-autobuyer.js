@@ -64,7 +64,7 @@ export class TickspeedAutobuyerState extends UpgradeableAutobuyerState {
   }
 
   get canTick() {
-    return Tickspeed.isAvailableForPurchase && Tickspeed.isAffordable && super.canTick;
+    return super.canTick && Tickspeed.isAvailableForPurchase && Tickspeed.isAffordable;
   }
 
   tick() {

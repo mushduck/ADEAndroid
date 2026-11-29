@@ -142,3 +142,21 @@
   border-bottom: var(--var-border-width, 0.2rem) solid var(--color-accent);
   margin-bottom: 0.8rem;
 }
+
+.btn-celestial-crunch {
+  z-index: 1;
+  font-family: Typewriter;
+  font-size: 5rem;
+  color: var(--color-celestials);
+  background-color: black;
+  border: var(--var-border-width, 0.2rem) solid var(--color-celestials);
+  border-radius: var(--var-border-radius, 0.5rem);
+  padding: 2rem;
+  transition-duration: 0.15s;
+  cursor: pointer;
+}
+
+.btn-celestial-crunch:hover {
+  color: black;
+  background-color: var(--color-celestials);
+}

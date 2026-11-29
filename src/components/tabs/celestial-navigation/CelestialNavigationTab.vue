@@ -84,17 +84,30 @@ export default {
   },
   mounted() {
     // eslint-disable-next-line no-unused-vars
+    const navigationSvg = this.$refs.celestialNavigationSVG;
     const panLimiter = function(oldPan, newPan) {
       // In the callback context, "this" is the svgPanZoom object.
       // eslint-disable-next-line no-invalid-this
       const sizes = this.getSizes();
-      const leftLimit = sizes.width - ((sizes.viewBox.x + sizes.viewBox.width) * sizes.realZoom);
+      // Canvas element is fixed 950x600; mobile viewports are narrower with right-side overflow clipped.
+      // Pan bounds must be computed against the actually visible area rather than the element box width.
+      const rect = navigationSvg.getBoundingClientRect();
+      const docWidth = document.documentElement.clientWidth || window.innerWidth;
+      const docHeight = window.innerHeight || document.documentElement.clientHeight;
+      const visibleWidth = Math.max(1, Math.min(rect.right, docWidth) - Math.max(rect.left, 0));
+      const visibleHeight = Math.max(1, Math.min(rect.bottom, docHeight) - Math.max(rect.top, 0));
+      const leftLimit = visibleWidth - ((sizes.viewBox.x + sizes.viewBox.width) * sizes.realZoom);
       const rightLimit = -sizes.viewBox.x * sizes.realZoom;
-      const topLimit = sizes.height - ((sizes.viewBox.y + sizes.viewBox.height) * sizes.realZoom);
+      const topLimit = visibleHeight - ((sizes.viewBox.y + sizes.viewBox.height) * sizes.realZoom);
       const bottomLimit = -sizes.viewBox.y * sizes.realZoom;
+      // When content is smaller than viewport (e.g. zoomed out to 0.4 on mobile), low > high;
+      // snap to high (top-left of visible region) so the full map stays inside the visible pane.
+      const clamp = (low, high, value) => (low > high
+        ? high
+        : Math.max(low, Math.min(high, value)));
       return {
-        x: Math.max(leftLimit, Math.min(rightLimit, newPan.x)),
-        y: Math.max(topLimit, Math.min(bottomLimit, newPan.y))
+        x: clamp(leftLimit, rightLimit, newPan.x),
+        y: clamp(topLimit, bottomLimit, newPan.y)
       };
     };
     this.panZoom = svgPanZoom(this.$refs.celestialNavigationSVG, {
@@ -103,14 +116,17 @@ export default {
       center: false,
       fit: false,
       zoomScaleSensitivity: 0.3,
-      minZoom: 0.64,
+      // Allow zooming out to 0.4 on narrow mobile screens so the 950x600 map fits inside viewport
+      minZoom: window.innerWidth <= 768 ? 0.4 : 0.64,
       maxZoom: 1.5,
       beforePan: panLimiter,
     });
     if (CelestialNavigationViewportCache.pan) this.panZoom.pan(CelestialNavigationViewportCache.pan);
     if (CelestialNavigationViewportCache.zoom) this.panZoom.zoom(CelestialNavigationViewportCache.zoom);
+    this.setupPinchZoom();
   },
   beforeDestroy() {
+    this.teardownPinchZoom();
     if (this.panZoom) {
       CelestialNavigationViewportCache.zoom = this.panZoom.getZoom();
       CelestialNavigationViewportCache.pan = this.panZoom.getPan();
@@ -118,14 +134,93 @@ export default {
       delete this.panZoom;
     }
   },
+  activated() {
+    // Re-measure dimensions when returning from keep-alive cache
+    this.$nextTick(() => {
+      if (this.panZoom) this.panZoom.resize();
+    });
+  },
   methods: {
+    /**
+     * Two-finger pinch zoom.
+     *
+     * svg-pan-zoom 3.6 only handles single-finger touch pan; capture 2-finger touch events
+     * on the parent element to zoom around the pinch midpoint and suppress single-finger drag.
+     */
+    setupPinchZoom() {
+      const svg = this.$refs.celestialNavigationSVG;
+      const host = svg?.parentNode;
+      if (!svg || !host) return;
+
+      const touchPoint = touches => {
+        const rect = svg.getBoundingClientRect();
+        const point = svg.createSVGPoint();
+        point.x = (touches[0].clientX + touches[1].clientX) / 2 - rect.left;
+        point.y = (touches[0].clientY + touches[1].clientY) / 2 - rect.top;
+        return point;
+      };
+      const touchDistance = touches => Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY
+      );
+
+      const pinch = { lastDistance: 0 };
+
+      const onTouchStart = event => {
+        if (event.touches.length !== 2) return;
+        pinch.lastDistance = touchDistance(event.touches);
+        event.stopPropagation();
+        if (event.cancelable) event.preventDefault();
+      };
+      const onTouchMove = event => {
+        if (event.touches.length !== 2 || !pinch.lastDistance) return;
+        event.stopPropagation();
+        if (event.cancelable) event.preventDefault();
+        const distance = touchDistance(event.touches);
+        if (distance <= 0) return;
+        const ratio = distance / pinch.lastDistance;
+        // Jitter filter: skip tiny deltas to avoid redundant CTM updates
+        if (Math.abs(ratio - 1) < 0.003) return;
+        pinch.lastDistance = distance;
+        // Pass relative zoom factor using zoomAtPointBy()
+        this.panZoom.zoomAtPointBy(ratio, touchPoint(event.touches));
+      };
+      const onTouchEnd = event => {
+        if (event.touches.length >= 2) return;
+        pinch.lastDistance = 0;
+        // Re-clamp pan position into bounds after pinch finishes
+        if (this.panZoom) this.panZoom.pan(this.panZoom.getPan());
+      };
+
+      host.addEventListener("touchstart", onTouchStart, { passive: false, capture: true });
+      host.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
+      host.addEventListener("touchend", onTouchEnd, { passive: true, capture: true });
+      host.addEventListener("touchcancel", onTouchEnd, { passive: true, capture: true });
+      this._pinch = { host, onTouchStart, onTouchMove, onTouchEnd };
+    },
+    teardownPinchZoom() {
+      const pinch = this._pinch;
+      if (!pinch) return;
+      pinch.host.removeEventListener("touchstart", pinch.onTouchStart, { capture: true });
+      pinch.host.removeEventListener("touchmove", pinch.onTouchMove, { capture: true });
+      pinch.host.removeEventListener("touchend", pinch.onTouchEnd, { capture: true });
+      pinch.host.removeEventListener("touchcancel", pinch.onTouchEnd, { capture: true });
+      this._pinch = null;
+    },
     update() {
+      // The GameUI code forces update() to be called upon its initialization, which may force this to be called
+      // before created() on this component is actually called; this suppresses any initial errors on-creation
+      if (!this.nodeState) return;
+      // Navigation state changes slowly; throttle SVG re-evaluation to every 10 frames
+      if (!this._throttleUpdate(10)) return;
       for (const key of Object.keys(this.db)) {
-        // The GameUI code forces update() to be called upon its initialization, which may force this to be called
-        // before created() on this component is actually called; this suppresses any initial errors on-creation
-        if (!this.nodeState) continue;
-        this.nodeState[key].visible = this.db[key].visible();
-        this.nodeState[key].complete = this.db[key].complete();
+        const state = this.nodeState[key];
+        if (!state) continue;
+        const visible = this.db[key].visible();
+        const complete = this.db[key].complete();
+        // Only assign when changed to avoid unnecessary Vue SVG re-renders
+        if (state.visible !== visible) state.visible = visible;
+        if (state.complete !== complete) state.complete = complete;
       }
     },
     vec(x, y) {
@@ -455,12 +550,12 @@ const CelestialNavigationViewportCache = {
       />
       <g
         v-for="(obj, index) in drawOrder"
-        :key="index"
+        :key="obj.nodeId + '-' + obj.drawOrder + '-' + (obj.config && obj.config.name ? obj.config.name : '')"
         :visibility="nodeVisibility(obj)"
       >
         <component
           :is="obj.is"
-          :complete="nodeState[obj.nodeId].complete"
+          :complete="Math.round(nodeState[obj.nodeId].complete * 200) / 200"
           v-bind="obj.config"
         />
       </g>

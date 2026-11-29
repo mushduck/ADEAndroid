@@ -45,16 +45,16 @@ export default {
     update() {
       // Technically not entirely accurate (you can still invert within Laitela), but it's cleaner to just hide it all
       // because Laitela disables everything else and it technically still displays as pulsing even if it isn't
-      this.canModifyBlackHoles = BlackHoles.areUnlocked && !Laitela.isRunning;
+      this.canModifyBlackHoles = BlackHoles.areUnlocked && !Laitela.isRunning && !Slabdrill.isCursed;
       this.displaySingle = BlackHoles.arePermanent;
       if (this.displaySingle) this.singleState = BlackHole(1).displayState;
       this.pauseText = this.pauseButtonText();
-      this.canCharge = Enslaved.isUnlocked;
+      this.canCharge = Enslaved.isUnlocked && !Slabdrill.isCursed;
       this.isCharging = Enslaved.isStoringGameTime;
       this.storedTime.copyFrom(player.celestials.enslaved.stored);
-      this.canAutoRelease = Ra.unlocks.autoPulseTime.canBeApplied && !player.disablePostReality;
+      this.canAutoRelease = Ra.unlocks.autoPulseTime.canBeApplied && !player.disablePostReality && !Slabdrill.isCursed;
       this.isAutoReleasing = player.celestials.enslaved.isAutoReleasing;
-      this.isEndgameUnlocked = PlayerProgress.endgameUnlocked();
+      this.isEndgameUnlocked = PlayerProgress.endgameUnlocked() && !Slabdrill.isCursed;
     },
     pauseButtonText() {
       if (BlackHoles.arePaused && player.blackHoleNegative < 1) return "Uninvert BH";

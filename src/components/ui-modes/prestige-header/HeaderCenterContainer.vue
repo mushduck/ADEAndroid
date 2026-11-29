@@ -15,6 +15,12 @@ import DivinityContainer from "./DivinityContainer";
 // removed once Reality is unlocked, to make room for the reality button
 export default {
   name: "HeaderCenterContainer",
+  props: {
+    mode: {
+      type: String,
+      default: "both"
+    }
+  },
   components: {
     HeaderTickspeedInfo,
     RealityCurrencyHeader,
@@ -68,42 +74,48 @@ export default {
     class="c-prestige-button-container"
   >
     <div
-      v-if="showEndgame && !inCursedCore"
+      v-if="(mode === 'both' || mode === 'endgame-resources') && showEndgame && !inCursedCore"
     >
       You have <span class="cp-text">{{ format(celestialPoints, 2) }}</span> {{ pluralize("Celestial Point", celestialPoints) }}.
       You have <span class="dp-text">{{ format(doomedParticles, 2) }}</span> {{ pluralize("Doomed Particle", doomedParticles) }}.
-    <br>
     </div>
-    <span>
+    <div v-if="(mode === 'both' || mode === 'reality-machines') && hasRealityButton && !inCursedCore">
+      <div class="c-mobile-rm-row">
+        <RealityCurrencyHeader />
+      </div>
+    </div>
+    <div
+      v-if="mode === 'both' || mode === 'antimatter'"
+      class="c-mobile-antimatter-row"
+    >
       You have
       <span class="c-game-header__antimatter">{{ format(antimatter, 2, 1) }}</span>
       {{ isFlipped ? "matter" : "antimatter" }}.
-    </span>
+    </div>
     <div
-      v-if="hasRealityButton && !inCursedCore"
+      v-if="(mode === 'both' || mode === 'reality') && hasRealityButton && !inCursedCore"
       class="c-reality-container"
     >
-      <RealityCurrencyHeader />
-      <ArmageddonButton
-        v-if="isDoomed && !hasGalaxyGenerator || !showEndgame && isDoomed"
+      <RealityButton
+        v-if="!isDoomed"
         :is-header="true"
       />
       <EndgameButton
         v-if="hasGalaxyGenerator && showEndgame"
         :is-header="true"
       />
-      <RealityButton
-        v-if="!isDoomed"
+      <ArmageddonButton
+        v-if="isDoomed && !hasGalaxyGenerator || !showEndgame && isDoomed"
         :is-header="true"
       />
     </div>
-    <div v-else-if="!inCursedCore">
+    <div v-else-if="(mode === 'both' || mode === 'reality') && !inCursedCore">
       You are getting {{ format(antimatterPerSec, 2) }} {{ isFlipped ? "matter" : "antimatter" }} per second.
       <br>
       <HeaderTickspeedInfo />
     </div>
-    <div v-if="showDivine && !inCursedCore">
-      <DivinityContainer />
+    <div v-if="(mode === 'both' || mode === 'divinity') && showDivine && !inCursedCore">
+      <DivinityContainer :mode="mode === 'both' ? 'both' : 'buttons'" />
     </div>
   </div>
 </template>

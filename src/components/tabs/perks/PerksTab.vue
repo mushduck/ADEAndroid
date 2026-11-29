@@ -21,7 +21,7 @@ export default {
     }
   },
   created() {
-    EventHub.ui.on(GAME_EVENT.PERK_BOUGHT, () => PerkNetwork.updatePerkColor());
+    this.on$(GAME_EVENT.PERK_BOUGHT, () => PerkNetwork.updatePerkColor());
   },
   mounted() {
     PerkNetwork.initialStabilization = false;
@@ -131,6 +131,10 @@ export const PerkLayouts = [
   }
 ];
 
+function isMobilePerksViewport() {
+  return window.matchMedia && window.matchMedia("(max-width: 768px), (pointer: coarse)").matches;
+}
+
 export const PerkNetwork = {
   container: undefined,
   network: undefined,
@@ -140,6 +144,8 @@ export const PerkNetwork = {
   lastPerkNotation: "",
   pulseTimer: 0,
   initialStabilization: false,
+  pausedPhysicsForPan: false,
+  lastUnlockCheck: 0,
   currentLayout: {},
   initializeIfNeeded() {
     const notation = Notations.current.name;
@@ -156,7 +162,7 @@ export const PerkNetwork = {
       this.updatePerkSize();
     });
 
-    this.network.on("dragStart", () => {
+    this.network.on("dragStart", params => {
       const tooltip = this.container.getElementsByClassName("vis-tooltip")[0];
       if (tooltip !== undefined) {
         tooltip.style.visibility = "hidden";
@@ -165,11 +171,33 @@ export const PerkNetwork = {
         this.setPhysics(player.options.perkPhysicsEnabled);
         this.initialStabilization = true;
       }
+      if (isMobilePerksViewport() && (!params.nodes || params.nodes.length === 0)) {
+        const physicsShouldRun = this.currentLayout.forcePhysics === undefined
+          ? player.options.perkPhysicsEnabled
+          : this.currentLayout.forcePhysics;
+        if (physicsShouldRun) {
+          this.pausedPhysicsForPan = true;
+          this.network.setOptions({ physics: { enabled: false } });
+        }
+      }
+    });
+
+    this.network.on("dragEnd", () => {
+      if (this.pausedPhysicsForPan) {
+        this.pausedPhysicsForPan = false;
+        this.setPhysics(player.options.perkPhysicsEnabled);
+      }
     });
 
     // Change node side while dragging on Cancer theme, but skip the method otherwise because it's mildly intensive
     this.network.on("dragging", () => {
-      SecretAchievement(45).tryUnlock();
+      if (!SecretAchievement(45).isUnlocked) {
+        const now = Date.now();
+        if (now - this.lastUnlockCheck > 250) {
+          this.lastUnlockCheck = now;
+          SecretAchievement(45).tryUnlock();
+        }
+      }
       if (Theme.current().name === "S4") PerkNetwork.updatePerkSize();
     });
 
@@ -233,12 +261,13 @@ export const PerkNetwork = {
       edges
     };
 
+    const isMobile = isMobilePerksViewport();
     const nodeOptions = {
       interaction: {
-        hover: true,
+        hover: !isMobile,
         hoverConnectedEdges: false,
         selectConnectedEdges: false,
-        tooltipDelay: 0,
+        tooltipDelay: isMobile ? 300 : 0,
       },
       nodes: {
         shape: "dot",
@@ -247,17 +276,25 @@ export const PerkNetwork = {
           size: 0
         },
         borderWidth: 2,
-        shadow: true
+        shadow: !isMobile
       },
       edges: {
         width: 4,
-        shadow: true,
+        shadow: !isMobile,
+        smooth: isMobile ? false : { enabled: true },
         hoverWidth: width => width,
         selectionWidth: width => width,
         color: {
           inherit: "both"
         },
         hidden: ui.view.theme === "S9"
+      },
+      physics: {
+        minVelocity: isMobile ? 2 : 0.75,
+        stabilization: {
+          enabled: true,
+          iterations: isMobile ? 100 : 500,
+        },
       },
     };
 
@@ -277,7 +314,8 @@ export const PerkNetwork = {
   },
   setEdgeCurve(state) {
     const newState = this.currentLayout.straightEdges === undefined ? state : !this.currentLayout.straightEdges;
-    this.network.setOptions({ edges: { smooth: { enabled: newState } } });
+    const useSmooth = newState && !isMobilePerksViewport();
+    this.network.setOptions({ edges: { smooth: useSmooth ? { enabled: true } : false } });
   },
   moveToDefaultLayoutPositions(layoutIndex) {
     // Things go wonky if we don't turn these off before moving

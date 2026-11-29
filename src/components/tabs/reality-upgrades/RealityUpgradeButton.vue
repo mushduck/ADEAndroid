@@ -32,6 +32,10 @@ export default {
       isAutobuyerOn: false,
       canBeLocked: false,
       hasRequirementLock: false,
+      longPressTimer: null,
+      longPressTriggered: false,
+      lastLongPressTime: 0,
+      touchStartPos: { x: 0, y: 0 },
     };
   },
   computed: {
@@ -64,6 +68,9 @@ export default {
       Autobuyer.realityUpgrade(this.upgrade.id).isActive = newValue;
     }
   },
+  beforeDestroy() {
+    this.clearLongPress();
+  },
   methods: {
     update() {
       const upgrade = this.upgrade;
@@ -81,6 +88,55 @@ export default {
     toggleLock(upgrade) {
       if (this.isRebuyable) return;
       upgrade.toggleMechanicLock();
+    },
+    handleClick() {
+      if (this.longPressTriggered) {
+        this.longPressTriggered = false;
+        return;
+      }
+      this.upgrade.purchase();
+    },
+    onBtnTouchStart(e) {
+      this.longPressTriggered = false;
+      if (e.touches.length !== 1) {
+        this.clearLongPress();
+        return;
+      }
+      this.touchStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      this.clearLongPress();
+      this.longPressTimer = setTimeout(() => {
+        this.longPressTimer = null;
+        this.longPressTriggered = true;
+        this.lastLongPressTime = Date.now();
+        this.toggleLock(this.upgrade);
+      }, 450);
+    },
+    onBtnTouchMove(e) {
+      if (!this.longPressTimer || e.touches.length !== 1) {
+        this.clearLongPress();
+        return;
+      }
+      const dx = e.touches[0].clientX - this.touchStartPos.x;
+      const dy = e.touches[0].clientY - this.touchStartPos.y;
+      if (Math.hypot(dx, dy) > 10) {
+        this.clearLongPress();
+      }
+    },
+    clearLongPress() {
+      if (this.longPressTimer) {
+        clearTimeout(this.longPressTimer);
+        this.longPressTimer = null;
+      }
+    },
+    onContextMenu() {
+      if (this.longPressTriggered || (Date.now() - this.lastLongPressTime < 800)) return;
+      const hadPendingTouch = this.longPressTimer !== null;
+      this.clearLongPress();
+      if (hadPendingTouch) {
+        this.longPressTriggered = true;
+      }
+      this.lastLongPressTime = Date.now();
+      this.toggleLock(this.upgrade);
     }
   }
 };
@@ -92,7 +148,12 @@ export default {
       :class="classObject"
       class="l-reality-upgrade-btn c-reality-upgrade-btn"
       @click.shift.exact="toggleLock(upgrade)"
-      @click.exact="upgrade.purchase()"
+      @contextmenu.prevent="onContextMenu"
+      @click.exact="handleClick"
+      @touchstart.passive="onBtnTouchStart"
+      @touchmove.passive="onBtnTouchMove"
+      @touchend="clearLongPress"
+      @touchcancel="clearLongPress"
     >
       <HintText
         type="realityUpgrades"
@@ -130,6 +191,7 @@ export default {
     <div
       v-if="canBeLocked"
       class="o-requirement-lock"
+      @click.stop="toggleLock(upgrade)"
     >
       <i
         v-if="hasRequirementLock"

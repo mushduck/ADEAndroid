@@ -82,6 +82,6 @@ export default {
 
 <style scoped>
 .l-high-index {
-  z-index: 12;
+  z-index: 1000;
 }
 </style>

@@ -81,8 +81,10 @@ export default {
         return this.$viewModel.tabs.reality.automator.editorScriptID;
       },
       set(value) {
+        // Only re-lint when the active script actually changes (prevents per-frame markText redraws breaking mobile IME)
+        const changed = this.$viewModel.tabs.reality.automator.editorScriptID !== value;
         this.$viewModel.tabs.reality.automator.editorScriptID = value;
-        if (AutomatorTextUI.editor) AutomatorTextUI.editor.performLint();
+        if (changed && AutomatorTextUI.editor) AutomatorTextUI.editor.performLint();
       }
     },
     currentScriptContent() {
@@ -137,7 +139,9 @@ export default {
       this.totalChars = AutomatorData.totalScriptCharacters();
       this.scriptCount = Object.keys(player.reality.automator.scripts).length;
       this.canMakeNewScript = this.scriptCount < this.maxScriptCount;
-      this.currentScriptID = player.reality.automator.state.editorScript;
+      // Only assign when script ID actually changed to avoid triggering the setter every frame
+      const editorScript = player.reality.automator.state.editorScript;
+      if (this.currentScriptID !== editorScript) this.currentScriptID = editorScript;
     },
     exportScript() {
       const toExport = AutomatorBackend.exportCurrentScriptContents();

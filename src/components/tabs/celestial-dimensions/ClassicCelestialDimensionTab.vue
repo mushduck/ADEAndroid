@@ -27,6 +27,12 @@ export default {
       showLockedDimCostNote: true,
       isEffectActive: false,
       isExpanded: false,
+      canCrunch: false,
+      isBroken: false,
+      hasInfinities: false,
+      infinityPoints: new Decimal(0),
+      hasEternities: false,
+      eternityPoints: new Decimal(0),
       isAnyAutobuyerUnlocked: false,
     };
   },
@@ -42,6 +48,12 @@ export default {
       this.creditsClosed = GameEnd.creditsEverClosed;
       this.isEffectActive = player.endgame.celestialMatterMultiplier.isActive;
       this.isExpanded = Achievement(221).isUnlocked;
+      this.canCrunch = Currency.celestialMatter.value.gte(DC.NUMMAX) && this.isExpanded;
+      this.isBroken = player.endgame.celDimExpansion.isBroken;
+      this.hasInfinities = PlayerProgress.celestialInfinityUnlocked();
+      this.infinityPoints.copyFrom(player.endgame.celDimExpansion.celestialInfinityPoints);
+      this.hasEternities = PlayerProgress.celestialEternityUnlocked();
+      this.eternityPoints.copyFrom(player.endgame.celDimExpansion.celestialEternityPoints);
       this.isAnyAutobuyerUnlocked = Autobuyer.celestialDimension(1).isUnlocked;
     },
     maxAll() {
@@ -52,6 +64,10 @@ export default {
     },
     toggleAllAutobuyers() {
       toggleAllCelDims();
+    },
+    celestialCrunch() {
+      if (PlayerProgress.celestialInfinityUnlocked()) celestialCrunchResetRequest();
+      else Modal.celestialCrunch.show();
     }
   }
 };
@@ -80,26 +96,51 @@ export default {
         Toggle all autobuyers
       </PrimaryButton>
     </div>
-    <div>
-      <p>
-        You have
-        <span class="c-celestial-dim-description__accent">{{ format(celestialMatter, 2, 1) }}</span>
-        Celestial Matter<span v-if="!isEffectActive"> (Disabled)</span>,
-        <br>
-        <span>
-          increased by
-          <span class="c-celestial-dim-description__accent">{{ formatPow(conversionExponent, 2, 3) }}</span>
-        </span>
-        to a
-        <span class="c-celestial-dim-description__accent">{{ formatX(dimMultiplier, 2, 1) }}</span>
-        multiplier to
-        <span>Game Speed.</span>
-      </p>
+    <div v-if="!canCrunch || isBroken">
+      <div>
+        <p>
+          <span v-if="hasEternities">
+            You have <span class="c-celestial-eternity-text">{{ format(eternityPoints, 2) }}</span>
+            {{ pluralize("Celestial Eternity Point", eternityPoints) }}.
+            <br>
+          </span>
+          <span v-if="hasInfinities">
+            You have <span class="c-celestial-infinity-text">{{ format(infinityPoints, 2) }}</span>
+            {{ pluralize("Celestial Infinity Point", infinityPoints) }}.
+            <br>
+          </span>
+          You have
+          <span class="c-celestial-dim-description__accent">{{ format(celestialMatter, 2, 1) }}</span>
+          Celestial Matter<span v-if="!isEffectActive"> (Disabled)</span>,
+          <br>
+          <span>
+            increased by
+            <span class="c-celestial-dim-description__accent">{{ formatPow(conversionExponent, 2, 3) }}</span>
+          </span>
+          to a
+          <span class="c-celestial-dim-description__accent">{{ formatX(dimMultiplier, 2, 1) }}</span>
+          multiplier to
+          <span>Game Speed.</span>
+        </p>
+      </div>
+      <div>
+        All Celestial Dimensions can be purchased until {{ format(totalDimCap, 2, 2) }} Celestial Points.
+      </div>
+      <div>You are getting {{ format(matterPerSecond, 2, 0) }} {{ incomeType }} per second.</div>
     </div>
-    <div>
-      All Celestial Dimensions can be purchased until {{ format(totalDimCap, 2, 2) }} Celestial Points.
+    <div v-if="canCrunch && !isBroken">
+      <br>
+      <button
+        :class="{
+          'btn-celestial-crunch': true
+        }"
+        @click="celestialCrunch"
+      >
+        Celestial Crunch
+      </button>
+      <br>
+      <br>
     </div>
-    <div>You are getting {{ format(matterPerSecond, 2, 0) }} {{ incomeType }} per second.</div>
     <CelestialTickspeedRow v-if="isExpanded"/>
     <div class="l-dimensions-container">
       <CelestialDimensionRow
@@ -115,3 +156,23 @@ export default {
     </div>
   </div>
 </template>
+
+<style scoped>
+.c-celestial-infinity-text {
+  font-size: 3.5rem;
+  font-weight: bold;
+  background: linear-gradient(var(--color-infinity), var(--color-celestials));
+  background-clip: text;
+
+  -webkit-text-fill-color: transparent;
+}
+
+.c-celestial-eternity-text {
+  font-size: 3.5rem;
+  font-weight: bold;
+  background: linear-gradient(var(--color-eternity), var(--color-celestials));
+  background-clip: text;
+
+  -webkit-text-fill-color: transparent;
+}
+</style>

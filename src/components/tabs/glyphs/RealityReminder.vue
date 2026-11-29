@@ -19,6 +19,7 @@ export default {
   },
   computed: {
     suggestions() {
+      if (!this.canReality) return [];
       const arr = [];
       if (this.purchasableTS > 0) {
         arr.push(`Purchase more Time Studies (${formatInt(this.purchasableTS)} available)`);

@@ -4,6 +4,12 @@ import SupernovaButton from "./SupernovaButton";
 
 export default {
   name: "DivinityContainer",
+  props: {
+    mode: {
+      type: String,
+      default: "both"
+    }
+  },
   components: {
     CondenseButton,
     SupernovaButton
@@ -29,27 +35,46 @@ export default {
 
 <template>
   <div class="c-prestige-row">
-    <div
-      v-if="showContainer"
-      class="c-prestige-button-container"
-    >
-      <div class="c-divine-stars">
-        You have
-        <span class="c-game-header__vs-amount">{{ format(divineStars, 2) }}</span>
-        {{ pluralize("Divine Star", divineStars) }}.
+    <template v-if="mode === 'both' || mode === 'buttons'">
+      <div
+        v-if="showContainer"
+        class="c-prestige-button-container"
+      >
+        <div
+          v-if="mode === 'both'"
+          class="c-divine-stars"
+        >
+          You have
+          <span class="c-game-header__vs-amount">{{ format(divineStars, 2) }}</span>
+          {{ pluralize("Divine Star", divineStars) }}.
+        </div>
+        <CondenseButton />
       </div>
-      <CondenseButton />
-    </div>
-    <div
-      v-if="showContainer && hasSupernova"
-      class="c-prestige-button-container"
-    >
-      <div class="c-divine-stars">
-        You have
-        <span class="c-game-header__neb-amount">{{ format(nebulae, 2) }}</span>
-        {{ pluralize("Nebula", nebulae) }}.
+      <div
+        v-if="showContainer && hasSupernova"
+        class="c-prestige-button-container"
+      >
+        <div
+          v-if="mode === 'both'"
+          class="c-divine-stars"
+        >
+          You have
+          <span class="c-game-header__neb-amount">{{ format(nebulae, 2) }}</span>
+          {{ pluralize("Nebula", nebulae) }}.
+        </div>
+        <SupernovaButton />
       </div>
-      <SupernovaButton />
+    </template>
+    <div
+      v-if="mode === 'resources'"
+      class="c-mobile-resource-item"
+    >
+      <div v-if="showContainer && hasSupernova">
+        You have <span class="c-game-header__neb-amount">{{ format(nebulae, 2) }}</span> {{ pluralize("Nebula", nebulae) }}.
+      </div>
+      <div v-if="showContainer">
+        You have <span class="c-game-header__vs-amount">{{ format(divineStars, 2) }}</span> {{ pluralize("Divine Star", divineStars) }}.
+      </div>
     </div>
   </div>
 </template>

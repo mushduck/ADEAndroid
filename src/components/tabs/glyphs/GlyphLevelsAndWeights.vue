@@ -114,6 +114,14 @@ export default {
   },
   methods: {
     update() {
+      // Re-measure slider track widths when panel opens from CLOSED state (prevents gap=0 bug)
+      const panelState = this.$parent && this.$parent.state ? this.$parent.state.name : "";
+      if (panelState !== this._lastPanelState) {
+        if (panelState === "OPEN" || panelState === "OPENING") {
+          this.$nextTick(() => this.refreshSliders());
+        }
+        this._lastPanelState = panelState;
+      }
       if (this.glyphWeightFields === undefined || this.$parent.state.name === "CLOSED") {
         return;
       }
@@ -146,6 +154,11 @@ export default {
       }
       this.showAutoAdjustWeights = Achievement(165).isUnlocked;
       this.isAutoAdjustWeightsOn = player.celestials.effarig.autoAdjustGlyphWeights;
+    },
+    refreshSliders() {
+      for (const child of this.$children) {
+        if (child && typeof child.refresh === "function") child.refresh();
+      }
     },
     rowStyle(factor) {
       const row = this.visibleRows.findIndex(r => r === factor) + 1;

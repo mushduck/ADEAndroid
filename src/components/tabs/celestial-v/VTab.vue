@@ -42,28 +42,22 @@ export default {
     },
     // If V is flipped, change the layout of the grid
     hexGrid() {
+      /* MOBILE_V_HEX_GRID */
       return this.isFlipped && this.wantsFlipped
         ? [
-          VRunUnlocks.all[6],
-          {},
-          {},
-          {},
           { isRunButton: true },
+          VRunUnlocks.all[6],
           VRunUnlocks.all[7],
-          VRunUnlocks.all[8],
-          {},
-          {}
+          VRunUnlocks.all[8]
         ]
         : [
+          { isRunButton: true },
           VRunUnlocks.all[0],
           VRunUnlocks.all[1],
-          {},
-          VRunUnlocks.all[5],
-          { isRunButton: true },
           VRunUnlocks.all[2],
           VRunUnlocks.all[4],
           VRunUnlocks.all[3],
-          {}
+          VRunUnlocks.all[5]
         ];
     },
     vUnlock: () => VUnlocks.vAchievementUnlock,
@@ -195,20 +189,22 @@ export default {
         v-if="isFlipped"
         class="c-v-info-text"
       >
-        <PrimaryButton
-          class="o-primary-btn--subtab-option"
-          @click="toggleFlipped"
-        >
-          <span v-if="wantsFlipped">Hide</span>
-          <span v-else>Show</span>
-          Hard V
-        </PrimaryButton>
-        <PrimaryButton
-          class="o-primary-btn--subtab-option l-cursed-glyph-creation"
-          @click="createCursedGlyph"
-        >
-          Create a Cursed Glyph
-        </PrimaryButton>
+        <div class="c-mobile-v-top-btns">
+          <PrimaryButton
+            class="o-primary-btn--subtab-option"
+            @click="toggleFlipped"
+          >
+            <span v-if="wantsFlipped">Hide</span>
+            <span v-else>Show</span>
+            Hard V
+          </PrimaryButton>
+          <PrimaryButton
+            class="o-primary-btn--subtab-option l-cursed-glyph-creation"
+            @click="createCursedGlyph"
+          >
+            Create a Cursed Glyph
+          </PrimaryButton>
+        </div>
         <br>
         Cursed Glyphs can be created here or in the Effarig tab.
         <br>

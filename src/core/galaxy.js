@@ -33,7 +33,10 @@ export class Galaxy {
   }
 
   static get requirement() {
-    return this.requirementAt(player.galaxies);
+    if (window._inSnap && this._reqSnapId === window._snapId && this._reqSnapVal !== undefined) return this._reqSnapVal;
+    const res = this.requirementAt(player.galaxies);
+    if (window._inSnap) { this._reqSnapId = window._snapId; this._reqSnapVal = res; }
+    return res;
   }
 
   /**
@@ -73,17 +76,18 @@ export class Galaxy {
         estimate = estimate.add(new Decimal(Decimal.log(currency.div(Galaxy.requirementAt(estimate).amount), Galaxy.remoteGalaxyStrength)));
         n++;
       }
+      estimate = estimate.floor();
       let x = 0;
       if (Galaxy.requirementAt(estimate).amount.lte(currency) && Galaxy.requirementAt(estimate.add(1)).amount.gt(currency)) return Decimal.max(estimate.add(1), currGal);
       if (Galaxy.requirementAt(estimate.add(1)).amount.lte(currency)) {
-        while (x < 50) {
+        while (x < 50 && Galaxy.requirementAt(estimate.add(1)).amount.lte(currency)) {
           estimate = estimate.add(1);
           x++;
         }
         return Decimal.max(estimate.add(1), currGal);
       }
       if (Galaxy.requirementAt(estimate).amount.gt(currency)) {
-        while (x < 50) {
+        while (x < 50 && Galaxy.requirementAt(estimate).amount.gt(currency)) {
           estimate = estimate.sub(1);
           x++;
         }
@@ -186,6 +190,7 @@ export class Galaxy {
 function galaxyReset() {
   EventHub.dispatch(GAME_EVENT.GALAXY_RESET_BEFORE);
   player.galaxies = player.galaxies.add(1);
+  window._snapId = (window._snapId || 0) + 1;
   if ((!Achievement(143).isUnlocked || ((Pelle.isDoomed && !PelleAchievementUpgrade.achievement143.canBeApplied) &&
     !PelleUpgrade.galaxyNoResetDimboost.canBeApplied)) || (player.disablePostReality && !(Alpha.isRunning && Alpha.currentStage >= 20) &&
     !(LHC.voidRunning && NullUpgrade.limerick2.isBought))) {
@@ -248,6 +253,7 @@ function maxBuyGalaxies(limit = DC.BEMAX) {
   const newGalaxies = Decimal.clampMax(
     Galaxy.buyableGalaxies(Decimal.round(dim.totalAmount)),
     limit);
+  if (newGalaxies.lte(player.galaxies)) return false;
   if (Notations.current === Notation.emoji) {
     player.requirementChecks.permanent.emojiGalaxies += newGalaxies.sub(player.galaxies).toNumber();
   }

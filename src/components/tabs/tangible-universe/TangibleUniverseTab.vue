@@ -46,36 +46,36 @@ export default {
 
 <template>
   <div class="l-universe-tab-container">
-    <div>
-      <br>
+    <div class="c-universe-info-group">
       <div class="c-stellar-text">
         You have <span class="c-universes-text--header">{{ format(stellarAugmenters, 2, 2) }}</span> Stellar Augmenters.
-        <br>
+      </div>
+      <div class="c-stellar-text">
         Stellar Augmenters are currently providing a
         <span class="c-universes-text--header">+{{ formatDecimalPercents(formula, 2, 2) }}</span>
         to Gray Star Effectiveness.
       </div>
-      <br>
       <div class="c-tangible-universe-text">
         Your highest Matter reached in the Tangible Universe is
         <span class="c-universes-text--header">{{ format(highestMatter, 2, 1) }}</span>.
       </div>
-      <br>
       <div class="c-tangible-universe-text">
         You have
         <span class="c-universes-text--header">{{ format(molecularMass, 2, 2) }}</span>
         Molecular Mass.
         <span class="c-universes-text--header">+{{ format(massPerSecond, 2, 2) }}/s</span>
-        <br>
-        Molecular Mass is currently adding to the final tetration of Matter generation by
-        <span class="c-universes-text--header">+{{ format(massBoost, 2, 4) }}</span>
+      </div>
+      <div class="c-tangible-universe-text">
+        Molecular Mass is currently adding to the final tetration of Matter generation
+      </div>
+      <div class="c-tangible-universe-text">
+        by <span class="c-universes-text--header">+{{ format(massBoost, 2, 4) }}</span>
         while inside the Tangible Universe.
-        <br>
+      </div>
+      <div class="c-tangible-universe-text">
         Molecular Mass resets on exiting the Tangible Universe.
       </div>
     </div>
-    <br>
-    <br>
     <button
       class="o-tangible-universe-btn"
       @click="enterUniverse"

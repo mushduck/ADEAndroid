@@ -33,7 +33,8 @@ export default {
       if (!this.headerTextColored || this.currentIP.lt(this.rateThreshold)) return {
         "transition-duration": "0s"
       };
-      if (this.hover) return {
+      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (this.hover && !isCoarsePointer) return {
         color: "black",
         "transition-duration": "0.2s"
       };

@@ -143,7 +143,12 @@ export const AutomatorTextUI = {
       // as it often evaluates to innocuous false positives which eat the keybinds
       if (editor.state.completionActive) return;
       if (event.ctrlKey || event.altKey || event.metaKey || !/^[a-zA-Z0-9 \t]$/u.test(key)) return;
-      CodeMirror.commands.autocomplete(editor, null, { completeSingle: false });
+      // Debounce autocomplete by 250ms so IME composition is not interrupted by opening the hint popup on every keystroke.
+      clearTimeout(this._hintTimer);
+      this._hintTimer = setTimeout(() => {
+        if (editor.state.completionActive || !editor.hasFocus()) return;
+        CodeMirror.commands.autocomplete(editor, null, { completeSingle: false });
+      }, 250);
     });
     this.editor.on("change", (editor, event) => {
       const scriptID = ui.view.tabs.reality.automator.editorScriptID;

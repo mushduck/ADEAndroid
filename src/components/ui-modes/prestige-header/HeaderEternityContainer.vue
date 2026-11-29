@@ -5,6 +5,12 @@ import UnlockInfinityDimButton from "./UnlockInfinityDimButton";
 
 export default {
   name: "HeaderEternityContainer",
+  props: {
+    mode: {
+      type: String,
+      default: "both"
+    }
+  },
   components: {
     CelestialEternityButton,
     EternityButton,
@@ -51,11 +57,11 @@ export default {
 <template>
   <div>
     <div
-      v-if="showContainer"
+      v-if="showContainer && (mode === 'both' || mode === 'normal')"
       class="c-prestige-button-container"
     >
       <div
-        v-if="showEP"
+        v-if="mode === 'both' && showEP"
         class="c-eternity-points"
       >
         You have
@@ -71,15 +77,34 @@ export default {
       <EternityButton />
     </div>
     <div
-      v-if="showContainer && hasCelestial"
+      v-if="showContainer && hasCelestial && (mode === 'both' || mode === 'celestial')"
       class="c-prestige-button-container"
     >
-      <div class="c-eternity-points">
+      <div
+        v-if="mode === 'both'"
+        class="c-eternity-points"
+      >
         You have
         <span class="c-game-header__cep-amount">{{ format(celEternityPoints, 2) }}</span>
         {{ pluralize("Celestial Eternity Point", celEternityPoints) }}.
       </div>
       <CelestialEternityButton />
+    </div>
+    <div
+      v-if="showContainer && mode === 'celestial-resource'"
+      class="c-mobile-resource-item"
+    >
+      <div v-if="hasCelestial">
+        You have <span class="c-game-header__cep-amount">{{ format(celEternityPoints, 2) }}</span> {{ pluralize("Celestial Eternity Point", celEternityPoints) }}.
+      </div>
+    </div>
+    <div
+      v-if="showContainer && mode === 'normal-resource'"
+      class="c-mobile-resource-item"
+    >
+      <div v-if="showEP">
+        You have <span class="c-game-header__ep-amount">{{ format(eternityPoints, 2) }}</span> {{ pluralize("Eternity Point", eternityPoints) }}.
+      </div>
     </div>
   </div>
 </template>

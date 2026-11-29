@@ -29,19 +29,30 @@ export default {
     parsedSettings() {
       if (!this.inputIsValid) return null;
 
-      const decoded = GameSaveSerializer.decodeText(this.input, "glyph filter");
+      // Imported string may be truncated/corrupted; guard against missing fields throwing TypeError
+      let decoded;
+      try {
+        decoded = GameSaveSerializer.decodeText(this.input, "glyph filter");
+      } catch {
+        return null;
+      }
       const parts = decoded.split("|");
+      if (parts.length < 3) return null;
       const typeInfo = {};
       let partIndex = 3;
       for (const type of ALCHEMY_BASIC_GLYPH_TYPES) {
         if (!type) continue;
-        const subparts = parts[partIndex].split(",");
+        const raw = parts[partIndex];
+        if (typeof raw !== "string") return null;
+        const subparts = raw.split(",");
+        if (subparts.length < 5) return null;
+        const scores = subparts[4].split("/").map(Number);
         typeInfo[type] = {
           rarity: Number(subparts[0]),
           score: Number(subparts[1]),
           effectCount: Number(subparts[2]),
           specifiedMask: Number(subparts[3]),
-          effectScores: subparts[4].split("/").map(s => Number(s)),
+          effectScores: scores,
         };
         partIndex++;
       }
@@ -77,7 +88,19 @@ export default {
     this.$refs.input.select();
   },
   methods: {
+    onInput(event) {
+      const value = event?.target ? event.target.value : (this.$refs.input?.value ?? "");
+      this.input = value;
+    },
+    onPaste() {
+      setTimeout(() => {
+        if (this.$refs.input) this.input = this.$refs.input.value;
+      }, 0);
+    },
     update() {
+      if (this.$refs.input && this.$refs.input.value !== this.input) {
+        this.input = this.$refs.input.value;
+      }
       this.currentSettings = JSON.parse(JSON.stringify(player.reality.glyphs.filter));
     },
     changedValue(oldVal, newVal, applyFn) {
@@ -106,10 +129,16 @@ export default {
     in all filter modes, not just the currently-selected one.
     <input
       ref="input"
-      v-model="input"
+      :value="input"
       type="text"
       class="c-modal-input c-modal-import__input"
-      @keyup.enter="importSave"
+      @input="onInput"
+      @compositionupdate="onInput"
+      @compositionend="onInput"
+      @change="onInput"
+      @paste="onPaste"
+      @keyup="onInput"
+      @keyup.enter="importFilter"
       @keyup.esc="emitClose"
     >
     <div class="c-modal-import__save-info">

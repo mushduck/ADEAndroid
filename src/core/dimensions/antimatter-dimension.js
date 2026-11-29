@@ -292,7 +292,7 @@ function onBuyDimension(tier) {
   if (NormalChallenge(2).isRunning) player.chall2Pow = 0;
   if (NormalChallenge(4).isRunning || InfinityChallenge(1).isRunning) {
     AntimatterDimensions.resetAmountUpToTier(tier - 1);
-    if (Slabdrill.isCursed) Currency.antinatter.reset();
+    if (Slabdrill.isCursed) Currency.antimatter.reset();
   }
 
   player.postC4Tier = tier;
@@ -918,6 +918,9 @@ export const AntimatterDimensions = {
   },
 
   tick(diff, realDiff) {
+    window._tickSnapId = (window._tickSnapId || 0) + 1;
+    window._inTickSnap = true;
+    try {
     // Stop producing antimatter at Big Crunch goal because all the game elements
     // are hidden when pre-break Big Crunch button is on screen.
     const hasBigCrunchGoal = !player.break || Player.isInAntimatterChallenge;
@@ -958,5 +961,9 @@ export const AntimatterDimensions = {
     }
     // Production may overshoot the goal on the final tick of the challenge
     if (hasBigCrunchGoal) Currency.antimatter.dropTo(Player.infinityGoal);
+    } finally {
+      window._inTickSnap = false;
+    }
   }
 };
+
