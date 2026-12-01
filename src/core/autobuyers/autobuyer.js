@@ -97,38 +97,11 @@ export class IntervaledAutobuyerState extends AutobuyerState {
   }
 
   get timeSinceLastTick() {
-    const loadGen = window._saveLoadGen || 0;
-    if (this._saveLoadGen !== loadGen) {
-      this._saveLoadGen = loadGen;
-      this._safeLastTick = undefined;
-      this._lastWrittenTick = undefined;
-    }
-    const rt = player.records.realTimePlayed;
-    const dt = rt - this.data.lastTick;
-    if (rt < 1e15 && this.data.lastTick <= rt) return dt;
-    const clock = window._autoClockMs || 0;
-    if (this._lastWrittenTick !== undefined && this.data.lastTick !== this._lastWrittenTick) {
-      this._safeLastTick = undefined;
-      this._lastWrittenTick = undefined;
-    }
-    if (this.data.lastTick === 0 || (this._safeLastTick !== undefined && this._safeLastTick > clock)) {
-      return Math.max(dt, this.interval || 0, 1e9);
-    }
-    if (this._safeLastTick === undefined) {
-      const clampedDt = Math.min(Math.max(dt, 0), 1e9);
-      this._safeLastTick = clock - clampedDt;
-      this._lastWrittenTick = this.data.lastTick;
-      return Math.max(dt, 0);
-    }
-    return Math.max(dt, clock - this._safeLastTick);
+    return player.records.realTimePlayed - this.data.lastTick;
   }
 
   tick() {
-    const rt = player.records.realTimePlayed;
-    this.data.lastTick = rt;
-    this._saveLoadGen = window._saveLoadGen || 0;
-    this._lastWrittenTick = rt;
-    this._safeLastTick = window._autoClockMs || 0;
+    this.data.lastTick = player.records.realTimePlayed;
   }
 
   /**
@@ -137,13 +110,9 @@ export class IntervaledAutobuyerState extends AutobuyerState {
   get resetTickOn() { return undefined; }
 
   resetTick(prestigeEvent) {
-    if (prestigeEvent >= this.resetTickOn) {
-      this.data.lastTick = 0;
-      this._saveLoadGen = window._saveLoadGen || 0;
-      this._lastWrittenTick = undefined;
-      this._safeLastTick = undefined;
-    }
+    if (prestigeEvent >= this.resetTickOn) this.data.lastTick = 0;
   }
+
   // eslint-disable-next-line no-empty-function
   reset() { }
 }

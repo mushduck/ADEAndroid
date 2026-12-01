@@ -114,7 +114,6 @@ export default {
   },
   methods: {
     update() {
-      // Re-measure slider track widths when panel opens from CLOSED state (prevents gap=0 bug)
       const panelState = this.$parent && this.$parent.state ? this.$parent.state.name : "";
       if (panelState !== this._lastPanelState) {
         if (panelState === "OPEN" || panelState === "OPENING") {

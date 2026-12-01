@@ -435,9 +435,6 @@ export const GameStorage = {
 
   loadPlayerObject(playerObject) {
     this.saved = 0;
-    window._saveLoadGen = (window._saveLoadGen || 0) + 1;
-    window._snapId = (window._snapId || 0) + 1;
-    window._logicEventVersion = (window._logicEventVersion || 0) + 1;
 
     const checkString = this.checkPlayerObject(playerObject);
     if (playerObject === Player.defaultStart || checkString !== "") {
@@ -479,15 +476,12 @@ export const GameStorage = {
 
     decimalMigration(player);
 
-    // Older saves only have 11 slots for these arrays, while there are 15 top-level tabs (ids 11-14)
     const opt = player.options;
     for (const key of ["hiddenSubtabBits", "lastOpenSubtab"]) {
       if (!Array.isArray(opt[key])) opt[key] = [];
       while (opt[key].length < 15) opt[key].push(0);
     }
 
-    // Fallback repair: non-finite (NaN) dimension values poison the multiplier chain
-    // Preserve Infinity (e.g. initial cost of 8th Infinity Dimension is Infinity).
     const nanFixed = [];
     for (const groupName of ["antimatter", "infinity", "time", "celestial", "divine"]) {
       const group = player.dimensions[groupName];
@@ -590,7 +584,6 @@ export const GameStorage = {
     }
 
     ui.view.news = player.options.news.enabled;
-    // Keep Modern UI enabled on mobile (old saves/migrations may set it to false)
     player.options.newUI = true;
     ui.view.newUI = player.options.newUI;
     ui.view.tutorialState = player.tutorialState;

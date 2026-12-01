@@ -63,21 +63,15 @@ class DivineDimensionState extends DimensionState {
    * @returns {Decimal}
    */
   get rateOfChange() {
-    const tick = window._tickCounter || 0;
-    if (this._rateTick === tick && this._cachedRate !== undefined) return this._cachedRate;
-    const now = performance.now();
-    const fallbackMs = Time.unscaledDeltaTime && Time.unscaledDeltaTime._ms !== undefined
-      ? new Decimal(Time.unscaledDeltaTime._ms).toNumber()
-      : 50;
-    const dtMs = this._prevAmountTime ? Math.max(1, now - this._prevAmountTime) : Math.max(1, fallbackMs);
-    const currentAmount = DivineDimension(this.tier).amount;
-    const gained = this.prevAmount.lte(0)
-      ? DC.D0
-      : currentAmount.div(this.prevAmount).pow(DC.E3.div(dtMs)).sub(1).times(100);
-    this.prevAmount = currentAmount;
-    this._prevAmountTime = now;
-    this._rateTick = tick;
-    this._cachedRate = gained;
+    /*const tier = this.tier;
+    if (tier === 8) {
+      return DC.D0;
+    }
+    const toGain = DivineDimension(tier + 1).productionPerSecond;
+    const current = Decimal.max(this.amount, 1);
+    return toGain.times(10).dividedBy(current);*/
+    let gained = this.prevAmount.lte(0) ? DC.D0 : DivineDimension(this.tier).amount.div(this.prevAmount).pow(DC.E3.div(Time.unscaledDeltaTime._ms)).sub(1).times(100);
+    this.prevAmount = DivineDimension(this.tier).amount;
     return gained;
   }
 
@@ -415,4 +409,3 @@ export function initializeResourcesAfterSupernova() {
 export function gainedSupernovae() {
   return DC.D1;
 }
-

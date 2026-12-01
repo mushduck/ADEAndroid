@@ -33,8 +33,6 @@ export default {
       respec: player.respec,
       layoutType: STUDY_TREE_LAYOUT_TYPE.NORMAL,
       vLevel: 0,
-      renderedStudyCount: 0,
-      renderedConnectionCount: 0,
       isEnslaved: false,
       delayTimer: 0,
       theoremAmount: new Decimal(0),
@@ -64,10 +62,14 @@ export default {
       pinchStartScale: 0.54,
       pinchTreeX: 0,
       pinchTreeY: 0,
+      pinchStartScrollLeft: 0,
+      pinchStartScrollTop: 0,
       panStartX: 0,
       panStartY: 0,
       pinchRafId: null,
-      pendingPinch: null
+      pendingPinch: null,
+      pinchLastState: null,
+      dragResetTimer: null
     };
   },
   computed: {
@@ -150,10 +152,6 @@ export default {
     }
   },
   created() {
-    // Render all nodes and connections at once to avoid progressive multi-frame SVG rebuild stalls on mobile.
-    this.renderedStudyCount = this.allStudies.length;
-    this.renderedConnectionCount = this.allConnections.length;
-
     // CSS controlling the fade in/out for the Enslaved study is an animation happening over the course of 1 second.
     // Removing it normally via key-switching ends up getting rid of it immediately without animating, which we do if it
     // wasn't purchased - otherwise it animates to the unbought state and then remove it after the animation finishes.
@@ -166,14 +164,31 @@ export default {
     document.body.scrollTop = 0;
   },
   mounted() {
+    document.body.classList.add("l-ts-tab-active");
     this.$nextTick(() => {
       this.centerTreeHorizontally();
     });
   },
+  activated() {
+    document.body.classList.add("l-ts-tab-active");
+  },
+  deactivated() {
+    document.body.classList.remove("l-ts-tab-active");
+  },
   beforeDestroy() {
+    document.body.classList.remove("l-ts-tab-active");
     if (this.pinchRafId !== null) {
       cancelAnimationFrame(this.pinchRafId);
       this.pinchRafId = null;
+    }
+    if (this.dragResetTimer !== null) {
+      clearTimeout(this.dragResetTimer);
+      this.dragResetTimer = null;
+    }
+    if (this.$refs.treeScaler) {
+      this.$refs.treeScaler.style.transform = "";
+      this.$refs.treeScaler.style.transformOrigin = "";
+      this.$refs.treeScaler.style.willChange = "";
     }
   },
   methods: {
@@ -264,14 +279,21 @@ export default {
     onTreeTouchStart(e) {
       const vp = this.$refs.treeViewport;
       if (!vp) return;
+      if (this.dragResetTimer !== null) {
+        clearTimeout(this.dragResetTimer);
+        this.dragResetTimer = null;
+      }
       if (e.touches.length === 2) {
         this.isPinching = true;
         this.pinchZoomUnlocked = false;
+        this.pinchLastState = null;
         window.__tsDragging = true;
         const t0 = e.touches[0];
         const t1 = e.touches[1];
         this.pinchStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
         this.pinchStartScale = this.treeScale;
+        this.pinchStartScrollLeft = vp.scrollLeft;
+        this.pinchStartScrollTop = vp.scrollTop;
         const rect = vp.getBoundingClientRect();
         const midX = (t0.clientX + t1.clientX) / 2;
         const midY = (t0.clientY + t1.clientY) / 2;
@@ -280,6 +302,7 @@ export default {
       } else if (e.touches.length === 1) {
         this.isPinching = false;
         this.pinchZoomUnlocked = false;
+        window.__tsDragging = false;
         this.panStartX = e.touches[0].clientX;
         this.panStartY = e.touches[0].clientY;
       }
@@ -294,38 +317,36 @@ export default {
         const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
         const midX = (t0.clientX + t1.clientX) / 2;
         const midY = (t0.clientY + t1.clientY) / 2;
-        if (!this.pinchZoomUnlocked && Math.abs(dist - this.pinchStartDist) > 14) {
+        if (!this.pinchZoomUnlocked && Math.abs(dist - this.pinchStartDist) > 8) {
           this.pinchZoomUnlocked = true;
           this.pinchStartDist = dist;
           this.pinchStartScale = this.treeScale;
+          this.pinchStartScrollLeft = vp.scrollLeft;
+          this.pinchStartScrollTop = vp.scrollTop;
           const rect = vp.getBoundingClientRect();
           this.pinchTreeX = (vp.scrollLeft + midX - rect.left) / this.treeScale;
           this.pinchTreeY = (vp.scrollTop + midY - rect.top) / this.treeScale;
         }
-        const newScale = this.pinchZoomUnlocked && this.pinchStartDist > 10
-          ? Math.min(1.15, Math.max(0.32, Math.round(this.pinchStartScale * (dist / this.pinchStartDist) * 100) / 100))
-          : this.treeScale;
-        this.pendingPinch = { newScale, midX, midY };
+        const targetScale = this.pinchZoomUnlocked && this.pinchStartDist > 10
+          ? Math.min(1.15, Math.max(0.32, this.pinchStartScale * (dist / this.pinchStartDist)))
+          : this.pinchStartScale;
+        this.pendingPinch = { targetScale, midX, midY };
+        this.pinchLastState = { targetScale, midX, midY };
         if (this.pinchRafId === null) {
           this.pinchRafId = requestAnimationFrame(() => {
             this.pinchRafId = null;
             const pinch = this.pendingPinch;
             this.pendingPinch = null;
-            if (!pinch || !this.$refs.treeViewport) return;
+            const scaler = this.$refs.treeScaler;
             const viewport = this.$refs.treeViewport;
+            if (!pinch || !scaler || !viewport) return;
             const rect = viewport.getBoundingClientRect();
-            const applyScroll = () => {
-              const maxLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-              const maxTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-              viewport.scrollLeft = Math.min(maxLeft, Math.max(0, this.pinchTreeX * pinch.newScale - (pinch.midX - rect.left)));
-              viewport.scrollTop = Math.min(maxTop, Math.max(0, this.pinchTreeY * pinch.newScale - (pinch.midY - rect.top)));
-            };
-            if (pinch.newScale === this.treeScale) {
-              applyScroll();
-            } else {
-              this.treeScale = pinch.newScale;
-              this.$nextTick(applyScroll);
-            }
+            const k = pinch.targetScale / this.pinchStartScale;
+            const tx = (pinch.midX - rect.left) + this.pinchStartScrollLeft - this.pinchTreeX * pinch.targetScale;
+            const ty = (pinch.midY - rect.top) + this.pinchStartScrollTop - this.pinchTreeY * pinch.targetScale;
+            scaler.style.transformOrigin = "top left";
+            scaler.style.willChange = "transform";
+            scaler.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
           });
         }
       } else if (e.touches.length === 1 && !this.isPinching) {
@@ -337,13 +358,39 @@ export default {
       }
     },
     onTreeTouchEnd(e) {
-      if (e.touches.length < 2) {
+      if (e.touches.length < 2 && this.isPinching) {
+        const finalState = this.pinchLastState;
         this.isPinching = false;
         this.pinchZoomUnlocked = false;
         this.pendingPinch = null;
+        this.pinchLastState = null;
         if (this.pinchRafId !== null) {
           cancelAnimationFrame(this.pinchRafId);
           this.pinchRafId = null;
+        }
+        const vp = this.$refs.treeViewport;
+        const scaler = this.$refs.treeScaler;
+        const clearTransformAndScroll = () => {
+          if (scaler) {
+            scaler.style.transform = "";
+            scaler.style.transformOrigin = "";
+            scaler.style.willChange = "";
+          }
+          if (vp && finalState) {
+            const rect = vp.getBoundingClientRect();
+            const maxLeft = Math.max(0, vp.scrollWidth - vp.clientWidth);
+            const maxTop = Math.max(0, vp.scrollHeight - vp.clientHeight);
+            const left = this.pinchTreeX * finalState.targetScale - (finalState.midX - rect.left);
+            const top = this.pinchTreeY * finalState.targetScale - (finalState.midY - rect.top);
+            vp.scrollLeft = Math.min(maxLeft, Math.max(0, left));
+            vp.scrollTop = Math.min(maxTop, Math.max(0, top));
+          }
+        };
+        if (finalState && finalState.targetScale !== this.treeScale) {
+          this.treeScale = finalState.targetScale;
+          this.$nextTick(clearTransformAndScroll);
+        } else {
+          clearTransformAndScroll();
         }
       }
       if (e.touches.length === 1) {
@@ -351,7 +398,8 @@ export default {
         this.panStartY = e.touches[0].clientY;
       }
       if (e.touches.length === 0) {
-        setTimeout(() => {
+        this.dragResetTimer = setTimeout(() => {
+          this.dragResetTimer = null;
           window.__tsDragging = false;
         }, 80);
       }
@@ -464,7 +512,7 @@ export default {
       <div class="c-mobile-ts-hint-text">
         <div>Tap to load a preset Time Study tree; hold to edit.</div>
         <div>You can hold down a Time Study to buy all studies before it.</div>
-        <div>Use two fingers to pan or zoom the tree; one finger scrolls the page.</div>
+        <div>Use one finger to pan the tree and two fingers to zoom.</div>
       </div>
 
       <div class="c-mobile-ts-zoom-row">
@@ -490,6 +538,7 @@ export default {
       @touchcancel.passive="onTreeTouchEnd"
     >
       <div
+        ref="treeScaler"
         class="c-mobile-study-tree-scaler"
         :style="treeScalerStyle"
       >

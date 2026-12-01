@@ -82,7 +82,7 @@ export class DimBoostAutobuyerState extends UpgradeableAutobuyerState {
   }
 
   get canTick() {
-    return super.canTick && DimBoost.canBeBought && DimBoost.requirement.isSatisfied;
+    return DimBoost.canBeBought && DimBoost.requirement.isSatisfied && super.canTick;
   }
 
   get resetTickOn() {

@@ -4,6 +4,7 @@ import DescriptionDisplay from "@/components/DescriptionDisplay";
 import EffectDisplay from "@/components/EffectDisplay";
 import HintText from "@/components/HintText";
 import PrimaryToggleButton from "@/components/PrimaryToggleButton";
+import { upgradeLongPressMixin } from "@/components/tabs/upgrade-long-press-mixin";
 
 export default {
   name: "DualityUpgradeButton",
@@ -14,6 +15,7 @@ export default {
     CostDisplay,
     HintText
   },
+  mixins: [upgradeLongPressMixin],
   props: {
     upgrade: {
       type: Object,
@@ -32,10 +34,6 @@ export default {
       etaText: "",
       canBeLocked: false,
       hasRequirementLock: false,
-      longPressTimer: null,
-      longPressTriggered: false,
-      lastLongPressTime: 0,
-      touchStartPos: { x: 0, y: 0 },
     };
   },
   computed: {
@@ -64,9 +62,6 @@ export default {
       Autobuyer.dualityUpgrade(this.upgrade.id).isActive = newValue;
     }
   },
-  beforeDestroy() {
-    this.clearLongPress();
-  },
   methods: {
     update() {
       const upgrade = this.upgrade;
@@ -93,55 +88,6 @@ export default {
     },
     attemptPurchase() {
       this.upgrade.purchase();
-    },
-    handleClick() {
-      if (this.longPressTriggered) {
-        this.longPressTriggered = false;
-        return;
-      }
-      this.attemptPurchase();
-    },
-    onBtnTouchStart(e) {
-      this.longPressTriggered = false;
-      if (e.touches.length !== 1) {
-        this.clearLongPress();
-        return;
-      }
-      this.touchStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      this.clearLongPress();
-      this.longPressTimer = setTimeout(() => {
-        this.longPressTimer = null;
-        this.longPressTriggered = true;
-        this.lastLongPressTime = Date.now();
-        this.toggleLock(this.upgrade);
-      }, 450);
-    },
-    onBtnTouchMove(e) {
-      if (!this.longPressTimer || e.touches.length !== 1) {
-        this.clearLongPress();
-        return;
-      }
-      const dx = e.touches[0].clientX - this.touchStartPos.x;
-      const dy = e.touches[0].clientY - this.touchStartPos.y;
-      if (Math.hypot(dx, dy) > 10) {
-        this.clearLongPress();
-      }
-    },
-    clearLongPress() {
-      if (this.longPressTimer) {
-        clearTimeout(this.longPressTimer);
-        this.longPressTimer = null;
-      }
-    },
-    onContextMenu() {
-      if (this.longPressTriggered || (Date.now() - this.lastLongPressTime < 800)) return;
-      const hadPendingTouch = this.longPressTimer !== null;
-      this.clearLongPress();
-      if (hadPendingTouch) {
-        this.longPressTriggered = true;
-      }
-      this.lastLongPressTime = Date.now();
-      this.toggleLock(this.upgrade);
     }
   }
 };
@@ -156,8 +102,8 @@ export default {
       :class="classObject"
       class="l-reality-upgrade-btn c-reality-upgrade-btn"
       @click.shift.exact="toggleLock(upgrade)"
-      @contextmenu.prevent="onContextMenu"
-      @click.exact="handleClick"
+      @contextmenu.prevent="onUpgradeContextMenu"
+      @click.exact="handleUpgradeClick"
       @touchstart.passive="onBtnTouchStart"
       @touchmove.passive="onBtnTouchMove"
       @touchend="clearLongPress"

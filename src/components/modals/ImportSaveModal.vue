@@ -119,15 +119,6 @@ export default {
     GameStorage.offlineTicks = undefined;
   },
   methods: {
-    onInput(event) {
-      const value = event?.target ? event.target.value : (this.$refs.input?.value ?? "");
-      this.input = value;
-    },
-    onPaste() {
-      setTimeout(() => {
-        if (this.$refs.input) this.input = this.$refs.input.value;
-      }, 0);
-    },
     changeOfflineSetting() {
       this.offlineImport = (this.offlineImport + 1) % 3;
     },
@@ -173,12 +164,8 @@ export default {
       :value="input"
       type="text"
       class="c-modal-input c-modal-import__input"
-      @input="onInput"
-      @compositionupdate="onInput"
-      @compositionend="onInput"
-      @change="onInput"
-      @paste="onPaste"
-      @keyup="onInput"
+      @input="input = $event.target.value"
+      @compositionend="input = $event.target.value"
       @keyup.enter="importSave"
       @keyup.esc="emitClose"
     >

@@ -1,5 +1,4 @@
 <script>
-// @ts-check
 import { cancelStickingKey, pressAKeyOnce, stickAKey, stuckKey } from "../../core/sticky-keys";
 
 export default {
@@ -16,6 +15,10 @@ export default {
     actionId: {
       type: String,
       required: true
+    },
+    stickable: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -43,18 +46,12 @@ export default {
     handlePointerDown(e) {
       if (e.button && e.button !== 0) return;
       e.preventDefault();
-      if (window.getSelection) {
-        const sel = window.getSelection();
-        if (sel && sel.removeAllRanges) sel.removeAllRanges();
-      }
+      window.getSelection()?.removeAllRanges();
       this.activePointerId = e.pointerId;
       this.didLongPress = false;
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture failures on synthetic or unsupported events
-      }
+      e.currentTarget.setPointerCapture?.(e.pointerId);
       clearTimeout(this.holdTimer);
+      if (!this.stickable) return;
       this.holdTimer = setTimeout(() => {
         this.didLongPress = true;
         stickAKey(this.actionId);
@@ -66,12 +63,8 @@ export default {
       clearTimeout(this.holdTimer);
       this.holdTimer = 0;
       this.activePointerId = null;
-      try {
-        if (e.currentTarget.hasPointerCapture && e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        // Ignore release failures
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
       }
       if (this.didLongPress) {
         this.didLongPress = false;

@@ -127,6 +127,9 @@ export default {
       this.scaleStart.copyFrom(DilationUpgradeScaling.PRIMARY_SCALING);
       this.viewSoftcap = this.maxDT.gte(this.softcapStart);
       this.softcapStart.copyFrom(DilationSoftcapStart.PRIMARY_THRESHOLD());
+    },
+    onHoverStart() {
+      if (!GameUI.touchDevice && window.innerWidth > 768) this.isHovering = true;
     }
   }
 };
@@ -140,7 +143,7 @@ export default {
       {{ pluralize("Tachyon Particle", tachyons) }}.
     </span>
     <div
-      @mouseover="isHovering = true"
+      @mouseover="onHoverStart"
       @mouseleave="isHovering = false"
     >
       <DilationButton />

@@ -58,6 +58,7 @@ export class GalaxyAutobuyerState extends UpgradeableAutobuyerState {
   }
 
   get canTick() {
+    // Check super.canTick first to short-circuit early
     return super.canTick && Galaxy.canBeBought && Galaxy.requirement.isSatisfied;
   }
 

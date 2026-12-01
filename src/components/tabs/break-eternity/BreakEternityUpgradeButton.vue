@@ -3,6 +3,7 @@ import CostDisplay from "@/components/CostDisplay";
 import DescriptionDisplay from "@/components/DescriptionDisplay";
 import EffectDisplay from "@/components/EffectDisplay";
 import HintText from "@/components/HintText";
+import { upgradeLongPressMixin } from "@/components/tabs/upgrade-long-press-mixin";
 
 export default {
   name: "BreakEternityUpgradeButton",
@@ -12,6 +13,7 @@ export default {
     CostDisplay,
     HintText
   },
+  mixins: [upgradeLongPressMixin],
   props: {
     upgrade: {
       type: Object,
@@ -55,7 +57,12 @@ export default {
       v-if="isAvailable"
       :class="classObject"
       class="l-break-eternity-upgrade-btn"
-      @click="upgrade.purchase()"
+      @click="handleUpgradeClick"
+      @contextmenu.prevent="onUpgradeContextMenu"
+      @touchstart.passive="onBtnTouchStart"
+      @touchmove.passive="onBtnTouchMove"
+      @touchend="clearLongPress"
+      @touchcancel="clearLongPress"
     >
       <HintText
         type="breakEternityUpgrades"

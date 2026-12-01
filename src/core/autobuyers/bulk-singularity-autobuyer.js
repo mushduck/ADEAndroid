@@ -50,6 +50,10 @@ export class BulkSingularityAutobuyerState extends AutobuyerState {
   }
 
   tick() {
+    // Bulk singularity autobuyer does not need to run every tick; every 10 ticks is enough
+    const cT = window._tickCounter || 0;
+    if (!GameUI.suppressUpdates && Math.abs(cT - (this._lastTick || 0)) < 10) return;
+    this._lastTick = cT;
     if (player.celestials.laitela.singularities.lte(10)) {
       player.celestials.laitela.singularityCapIncreases = DC.E1;
     }

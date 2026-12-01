@@ -349,24 +349,8 @@ export const AutomatorHighlighter = {
 
 // Manages line highlighting in a way which is agnostic to the current editor mode (line or block)
 export const AutomatorScroller = {
-  _scrollbarDragging: false,
-  _scrollbarHoldUntil: 0,
+  holdUntil: 0,
   _lastAutoLine: -1,
-
-  setScrollbarActive(active) {
-    this._scrollbarDragging = active;
-    if (!active) this._scrollbarHoldUntil = Date.now() + 3000;
-  },
-
-  isScrollbarHoldActive() {
-    return this._scrollbarDragging || Date.now() < this._scrollbarHoldUntil;
-  },
-
-  clearScrollbarHold() {
-    this._scrollbarDragging = false;
-    this._scrollbarHoldUntil = 0;
-    this._lastAutoLine = -1;
-  },
 
   // Block editor counts lines differently due to modified loop structure; this method handles that internally
   scrollToRawLine(line) {
@@ -963,7 +947,8 @@ export const AutomatorBackend = {
   toggleFollowExecution() {
     this.state.followExecution = !this.state.followExecution;
     if (this.state.followExecution) {
-      AutomatorScroller.clearScrollbarHold();
+      AutomatorScroller.holdUntil = 0;
+      AutomatorScroller._lastAutoLine = -1;
     }
     this.jumpToActiveLine(true);
   },
@@ -973,7 +958,7 @@ export const AutomatorBackend = {
     const focusedScript = state.topLevelScript === state.editorScript;
     if (!focusedScript || !this.isRunning || !state.followExecution || !AutomatorBackend.stack.top) return;
     const activeLine = AutomatorBackend.stack.top.lineNumber;
-    if (!force && (AutomatorScroller.isScrollbarHoldActive() || activeLine === AutomatorScroller._lastAutoLine)) {
+    if (!force && (Date.now() < AutomatorScroller.holdUntil || activeLine === AutomatorScroller._lastAutoLine)) {
       return;
     }
     AutomatorScroller.scrollToRawLine(activeLine);
@@ -1019,7 +1004,8 @@ export const AutomatorBackend = {
   restart() {
     // Sometimes this leads to start getting called twice in quick succession but it's close enough
     // that there's usually no command in between (possibly same tick).
-    AutomatorScroller.clearScrollbarHold();
+    AutomatorScroller.holdUntil = 0;
+    AutomatorScroller._lastAutoLine = -1;
     this.start(this.state.topLevelScript, AUTOMATOR_MODE.RUN);
     if (this.stack.isEmpty) return;
     this.reset(this.stack._data[0].commands);

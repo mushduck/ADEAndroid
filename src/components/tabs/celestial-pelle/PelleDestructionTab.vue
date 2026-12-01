@@ -148,56 +148,30 @@ export default {
   },
   methods: {
     update() {
-      const groups = [
-        [PelleAchievementUpgrade.all, "achievements", "boughtAchievements"],
-        [PelleDestructionUpgrade.all, "upgrades", "boughtUpgrades"],
-        [PelleRealityUpgrade.all, "realityUpgrades", "boughtRealityUpgrades"],
-        [PelleImaginaryUpgrade.all, "imaginaryUpgrades", "boughtImaginaryUpgrades"],
-        [PelleCelestialUpgrade.all, "celestialUpgrades", "boughtCelestialUpgrades"],
-        [PellePerkUpgrade.all, "perkUpgrades", "boughtPerkUpgrades"],
-        [PelleAlchemyUpgrade.all, "alchemyUpgrades", "boughtAlchemyUpgrades"],
-        [PelleStrikeUpgrade.all, "strikeUpgrades", "boughtStrikeUpgrades"],
-      ];
-      if (!this._prevBoughtStates) this._prevBoughtStates = groups.map(() => null);
-      for (let g = 0; g < groups.length; g++) {
-        const [all, unboughtKey, boughtKey] = groups[g];
-        let prev = this._prevBoughtStates[g];
-        let changed = prev === null || prev.length !== all.length;
-        if (!changed) {
-          for (let i = 0; i < all.length; i++) {
-            if (prev[i] !== all[i].isBought) {
-              changed = true;
-              break;
-            }
-          }
-        }
-        if (changed) {
-          if (!prev || prev.length !== all.length) {
-            prev = new Array(all.length);
-            this._prevBoughtStates[g] = prev;
-          }
-          const unbought = [];
-          const bought = [];
-          for (let i = 0; i < all.length; i++) {
-            const item = all[i];
-            const isBought = item.isBought;
-            prev[i] = isBought;
-            if (isBought) bought.push(item);
-            else unbought.push(item);
-          }
-          this[unboughtKey] = unbought;
-          this[boughtKey] = bought;
-        }
-      }
-      const collapsed = player.celestials.pelle.collapsed.destruction;
-      this.isCollapsed1 = collapsed[0];
-      this.isCollapsed2 = collapsed[1];
-      this.isCollapsed3 = collapsed[2];
-      this.isCollapsed4 = collapsed[3];
-      this.isCollapsed5 = collapsed[4];
-      this.isCollapsed6 = collapsed[5];
-      this.isCollapsed7 = collapsed[6];
-      this.isCollapsed8 = collapsed[7];
+      this.achievements = PelleAchievementUpgrade.all.filter(u => !u.isBought);
+      this.boughtAchievements = PelleAchievementUpgrade.all.filter(u => u.isBought);
+      this.upgrades = PelleDestructionUpgrade.all.filter(u => !u.isBought);
+      this.boughtUpgrades = PelleDestructionUpgrade.all.filter(u => u.isBought);
+      this.realityUpgrades = PelleRealityUpgrade.all.filter(u => !u.isBought);
+      this.boughtRealityUpgrades = PelleRealityUpgrade.all.filter(u => u.isBought);
+      this.imaginaryUpgrades = PelleImaginaryUpgrade.all.filter(u => !u.isBought);
+      this.boughtImaginaryUpgrades = PelleImaginaryUpgrade.all.filter(u => u.isBought);
+      this.celestialUpgrades = PelleCelestialUpgrade.all.filter(u => !u.isBought);
+      this.boughtCelestialUpgrades = PelleCelestialUpgrade.all.filter(u => u.isBought);
+      this.perkUpgrades = PellePerkUpgrade.all.filter(u => !u.isBought);
+      this.boughtPerkUpgrades = PellePerkUpgrade.all.filter(u => u.isBought);
+      this.alchemyUpgrades = PelleAlchemyUpgrade.all.filter(u => !u.isBought);
+      this.boughtAlchemyUpgrades = PelleAlchemyUpgrade.all.filter(u => u.isBought);
+      this.strikeUpgrades = PelleStrikeUpgrade.all.filter(u => !u.isBought);
+      this.boughtStrikeUpgrades = PelleStrikeUpgrade.all.filter(u => u.isBought);
+      this.isCollapsed1 = player.celestials.pelle.collapsed.destruction[0];
+      this.isCollapsed2 = player.celestials.pelle.collapsed.destruction[1];
+      this.isCollapsed3 = player.celestials.pelle.collapsed.destruction[2];
+      this.isCollapsed4 = player.celestials.pelle.collapsed.destruction[3];
+      this.isCollapsed5 = player.celestials.pelle.collapsed.destruction[4];
+      this.isCollapsed6 = player.celestials.pelle.collapsed.destruction[5];
+      this.isCollapsed7 = player.celestials.pelle.collapsed.destruction[6];
+      this.isCollapsed8 = player.celestials.pelle.collapsed.destruction[7];
     },
     toggleCollapse1() {
       player.celestials.pelle.collapsed.destruction[0] = !this.isCollapsed1;

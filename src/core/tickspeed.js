@@ -1,22 +1,4 @@
-let _ebgSnapId = -1, _ebgSnapVal = null, _ebgTickSnapId = -1, _ebgTickSnapVal = null;
 export function effectiveBaseGalaxies() {
-  if (window._inTickSnap) {
-    if (_ebgTickSnapId === window._tickSnapId && _ebgTickSnapVal !== null) return _ebgTickSnapVal;
-    const res = _effectiveBaseGalaxies();
-    _ebgTickSnapId = window._tickSnapId;
-    _ebgTickSnapVal = res;
-    return res;
-  }
-  if (window._inSnap) {
-    if (_ebgSnapId === window._snapId && _ebgSnapVal !== null) return _ebgSnapVal;
-    const res = _effectiveBaseGalaxies();
-    _ebgSnapId = window._snapId;
-    _ebgSnapVal = res;
-    return res;
-  }
-  return _effectiveBaseGalaxies();
-}
-function _effectiveBaseGalaxies() {
   let alternation = Decimal.max(0, Replicanti.amount.add(1).log10().div(1e6)).times(AlchemyResource.alternation.effectValue).add(1);
   let galaxies = player.galaxies;
   if (Slabdrill.isCursed && SlabdrillUnlocks.timeStudy181.isUnlocked) {
@@ -81,25 +63,8 @@ export function actualBaseGalaxiesWithoutGeneration() {
     : actualBaseGalaxies().sub(GalaxyGenerator.galaxies);
 }
 
-let _tsSnapId = -1, _tsSnapVal = null, _tsTickSnapId = -1, _tsTickSnapVal = null;
 export function getTickSpeedMultiplier() {
-  if (window._inTickSnap) {
-    if (_tsTickSnapId === window._tickSnapId && _tsTickSnapVal !== null) return _tsTickSnapVal;
-    const res = _getTickSpeedMultiplier();
-    _tsTickSnapId = window._tickSnapId;
-    _tsTickSnapVal = res;
-    return res;
-  }
-  if (window._inSnap) {
-    if (_tsSnapId === window._snapId && _tsSnapVal !== null) return _tsSnapVal;
-    const res = _getTickSpeedMultiplier();
-    _tsSnapId = window._snapId;
-    _tsSnapVal = res;
-    return res;
-  }
-  return _getTickSpeedMultiplier();
-}
-function _getTickSpeedMultiplier() {
+  if (!Tickspeed._inMultCache) return Tickspeed._multiplierCache.value;
   if (InfinityChallenge(3).isRunning) return DC.D1;
   if (Ra.isRunning) return DC.C1D1_1245;
   let galaxies = effectiveBaseGalaxies();
@@ -171,6 +136,7 @@ export function buyTickSpeed() {
   Tutorial.turnOffEffect(TUTORIAL_STATE.TICKSPEED);
   Currency.antimatter.subtract(Tickspeed.cost);
   player.totalTickBought = player.totalTickBought.add(1);
+  Tickspeed._currentCache.invalidate();
   player.records.thisInfinity.lastBuyTime = player.records.thisInfinity.time;
   player.requirementChecks.permanent.singleTickspeed++;
   if (NormalChallenge(2).isRunning) player.chall2Pow = 0;
@@ -204,6 +170,7 @@ export function buyMaxTickSpeed() {
   }
 
   if (boughtTickspeed) {
+    Tickspeed._currentCache.invalidate();
     player.records.thisInfinity.lastBuyTime = player.records.thisInfinity.time;
     if (NormalChallenge(2).isRunning) player.chall2Pow = 0;
   }
@@ -212,9 +179,41 @@ export function buyMaxTickSpeed() {
 export function resetTickspeed() {
   player.totalTickBought = DC.D0;
   player.chall9TickspeedCostBumps = DC.D0;
+  Tickspeed._currentCache.invalidate();
 }
 
 export const Tickspeed = {
+  // ADs read Tickspeed.current and effectiveBaseGalaxies() every tick; cache both with event invalidation
+  _inMultCache: false,
+  _multiplierCache: new Lazy(() => {
+    Tickspeed._inMultCache = true;
+    try { return getTickSpeedMultiplier(); } finally { Tickspeed._inMultCache = false; }
+  }).invalidateOn(
+    GAME_EVENT.GALAXY_RESET_AFTER,
+    GAME_EVENT.BIG_CRUNCH_AFTER,
+    GAME_EVENT.ETERNITY_RESET_AFTER,
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.GLYPHS_CHANGED,
+    GAME_EVENT.GAME_LOAD
+  ),
+  _inCurrentCache: false,
+  _currentCache: new Lazy(() => {
+    Tickspeed._inCurrentCache = true;
+    try {
+      return Tickspeed.current;
+    } finally {
+      Tickspeed._inCurrentCache = false;
+    }
+  }).invalidateOn(
+    GAME_EVENT.GALAXY_RESET_AFTER,
+    GAME_EVENT.BIG_CRUNCH_AFTER,
+    GAME_EVENT.ETERNITY_RESET_AFTER,
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.GLYPHS_CHANGED,
+    GAME_EVENT.GAME_LOAD
+  ),
 
   get isUnlocked() {
     return (AntimatterDimension(2).bought.gt(0) || EternityMilestone.unlockAllND.isReached ||
@@ -238,6 +237,7 @@ export const Tickspeed = {
   },
 
   get current() {
+    if (!this._inCurrentCache) return this._currentCache.value;
     let tickspeed = Effarig.isRunning
       ? Effarig.tickspeed
       : this.baseValue.powEffectOf(DilationUpgrade.tickspeedPower);

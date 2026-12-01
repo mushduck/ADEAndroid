@@ -143,7 +143,6 @@ export const AutomatorTextUI = {
       // as it often evaluates to innocuous false positives which eat the keybinds
       if (editor.state.completionActive) return;
       if (event.ctrlKey || event.altKey || event.metaKey || !/^[a-zA-Z0-9 \t]$/u.test(key)) return;
-      // Debounce autocomplete by 250ms so IME composition is not interrupted by opening the hint popup on every keystroke.
       clearTimeout(this._hintTimer);
       this._hintTimer = setTimeout(() => {
         if (editor.state.completionActive || !editor.hasFocus()) return;

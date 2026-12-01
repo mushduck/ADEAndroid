@@ -159,6 +159,18 @@ export default {
             @input="adjustSliderValueAutomatorLogSize($event)"
           />
         </div>
+        <OptionsButton
+          class="o-primary-btn--option"
+          onclick="Modal.h2p.show()"
+        >
+          How to Play
+        </OptionsButton>
+        <OptionsButton
+          class="o-primary-btn--option"
+          onclick="Modal.information.show()"
+        >
+          Information
+        </OptionsButton>
       </div>
       <OpenModalHotkeysButton />
     </div>

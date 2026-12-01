@@ -3,6 +3,7 @@ import CostDisplay from "@/components/CostDisplay";
 import CustomizeableTooltip from "@/components/CustomizeableTooltip";
 import DescriptionDisplay from "@/components/DescriptionDisplay";
 import EffectDisplay from "@/components/EffectDisplay";
+import { upgradeLongPressMixin } from "@/components/tabs/upgrade-long-press-mixin";
 
 export default {
   name: "CompressionUpgradeButton",
@@ -12,6 +13,7 @@ export default {
     CostDisplay,
     CustomizeableTooltip
   },
+  mixins: [upgradeLongPressMixin],
   props: {
     upgrade: {
       type: Object,
@@ -50,7 +52,8 @@ export default {
         "o-compression-upgrade--bought": this.isBought,
         "o-compression-upgrade--capped": this.isCapped,
       };
-    }
+    },
+    isTouchDevice: () => GameUI.touchDevice || window.innerWidth <= 768
   },
   methods: {
     update() {
@@ -69,6 +72,9 @@ export default {
       if (!this.isBought) {
         this.isAffordable = upgrade.isAffordable;
       }
+    },
+    onHoverStart() {
+      if (!this.isTouchDevice) this.isHovering = true;
     }
   }
 };
@@ -77,10 +83,15 @@ export default {
 <template>
   <div class="l-spoon-btn-group">
     <button
-      :ach-tooltip="timeEstimate"
+      :ach-tooltip="isTouchDevice ? null : timeEstimate"
       :class="classObject"
-      @click="upgrade.purchase()"
-      @mouseover="isHovering = true"
+      @click="handleUpgradeClick"
+      @contextmenu.prevent="onUpgradeContextMenu"
+      @touchstart.passive="onBtnTouchStart"
+      @touchmove.passive="onBtnTouchMove"
+      @touchend="clearLongPress"
+      @touchcancel="clearLongPress"
+      @mouseover="onHoverStart"
       @mouseleave="isHovering = false"
     >
       <CustomizeableTooltip

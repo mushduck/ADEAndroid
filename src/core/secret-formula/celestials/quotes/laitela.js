@@ -299,7 +299,6 @@ export const laitelaQuotes = {
     ]
   },
   gigaHadron: {
-    // Previously 18, which collided with massHadron and prevented this quote from triggering
     id: 20,
     requirement: () => Laitela.hadronizes >= 100,
     lines: [

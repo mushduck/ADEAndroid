@@ -86,6 +86,9 @@ export default {
     },
     numSpaces(curr) {
       return new Decimal(curr).lt(10) ? 3 : (new Decimal(curr).lt(100) ? 2 : 1);
+    },
+    onHoverStart() {
+      if (!GameUI.touchDevice && window.innerWidth > 768) this.isHovering = true;
     }
   }
 };
@@ -99,7 +102,7 @@ export default {
       {{ pluralize("Hawking Radiation", hawkingRadiation) }}.
     </span>
     <div
-      @mouseover="isHovering = true"
+      @mouseover="onHoverStart"
       @mouseleave="isHovering = false"
     >
       <CompressionButton />

@@ -33,8 +33,7 @@ export default {
       if (!this.headerTextColored || this.currentIP.lt(this.rateThreshold)) return {
         "transition-duration": "0s"
       };
-      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if (this.hover && !isCoarsePointer) return {
+      if (this.hover) return {
         color: "black",
         "transition-duration": "0.2s"
       };
@@ -136,12 +135,9 @@ export default {
         <span v-else> Infinity {{ pluralize("Point", gainedIP) }}</span>
       </b>
       <template v-if="showIPRate">
-        <br>
-        Current: {{ format(currentIPRate, 2) }} IP/min
-        <br>
-        Peak: {{ format(peakIPRate, 2) }} IP/min
-        <br>
-        at {{ format(peakIPRateVal, 2) }} IP
+        <div class="c-prestige-rate-line">Current: {{ format(currentIPRate, 2) }} IP/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakIPRate, 2) }} IP/min</div>
+        <div class="c-prestige-rate-line">at {{ format(peakIPRateVal, 2) }} IP</div>
       </template>
       <div v-else />
     </template>

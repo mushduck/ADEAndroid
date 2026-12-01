@@ -1142,9 +1142,7 @@ button:focus {
 #loading {
   width: 100%;
   height: 100%;
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: absolute;
   z-index: 999;
   background: url("../images/loading.png") no-repeat;
   background-color: black;
@@ -3051,9 +3049,7 @@ br {
 .t-dark .c-game-header__cip-amount,
 .t-s6 .c-game-header__cip-amount,
 .t-s10 .c-game-header__cip-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-infinity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0 0 0.7rem var(--color-infinity);
 
@@ -3061,18 +3057,14 @@ br {
 }
 
 .s-base--metro .c-game-header__cip-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-infinity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
 
   -webkit-text-fill-color: transparent;
 }
 
 .t-s1 .c-game-header__cip-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-infinity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0.1rem 0.1rem 0 black;
 
@@ -3090,9 +3082,7 @@ br {
 .t-dark .c-game-header__vs-amount,
 .t-s6 .c-game-header__vs-amount,
 .t-s10 .c-game-header__vs-amount {
-  display: inline-block;
   background: linear-gradient(red, yellow, cyan);
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0 0 0.7rem var(--color-pelle--base);
 
@@ -3100,18 +3090,14 @@ br {
 }
 
 .s-base--metro .c-game-header__vs-amount {
-  display: inline-block;
   background: linear-gradient(red, yellow, cyan);
-  -webkit-background-clip: text;
   background-clip: text;
 
   -webkit-text-fill-color: transparent;
 }
 
 .t-s1 .c-game-header__vs-amount {
-  display: inline-block;
   background: linear-gradient(red, yellow, cyan);
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0.1rem 0.1rem 0 black;
 
@@ -3189,9 +3175,7 @@ br {
 .t-dark .c-game-header__cep-amount,
 .t-s6 .c-game-header__cep-amount,
 .t-s10 .c-game-header__cep-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-eternity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0 0 0.7rem var(--color-eternity);
 
@@ -3199,18 +3183,14 @@ br {
 }
 
 .s-base--metro .c-game-header__cep-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-eternity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
 
   -webkit-text-fill-color: transparent;
 }
 
 .t-s1 .c-game-header__cep-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-eternity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0.1rem 0.1rem 0 black;
 
@@ -3233,9 +3213,7 @@ br {
 .t-dark .c-game-header__neb-amount,
 .t-s6 .c-game-header__neb-amount,
 .t-s10 .c-game-header__neb-amount {
-  display: inline-block;
   background: linear-gradient(cyan, blue, indigo, purple);
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0 0 0.7rem var(--color-pelle--base);
 
@@ -3243,18 +3221,14 @@ br {
 }
 
 .s-base--metro .c-game-header__neb-amount {
-  display: inline-block;
   background: linear-gradient(cyan, blue, indigo, purple);
-  -webkit-background-clip: text;
   background-clip: text;
 
   -webkit-text-fill-color: transparent;
 }
 
 .t-s1 .c-game-header__neb-amount {
-  display: inline-block;
   background: linear-gradient(cyan, blue, indigo, purple);
-  -webkit-background-clip: text;
   background-clip: text;
   text-shadow: 0.1rem 0.1rem 0 black;
 
@@ -13993,12 +13967,6 @@ input.o-automator-block-input {
   font-family: "Font Awesome 6 Free" !important;
 }
 
-.fas,
-.fa-solid {
-  font-weight: 900 !important;
-  font-style: normal !important;
-}
-
 @keyframes a-opacity {
   0% { opacity: 0; }
   50% { opacity: 0.4; }
@@ -14195,4 +14163,19 @@ input.o-automator-block-input {
 .l-fill-container {
   width: 100%;
   height: 100%;
+}
+
+/* Mobile & WebView fixes: FA6 solid weight + gradient text clipping */
+.fas,
+.fa-solid {
+  font-weight: 900 !important;
+  font-style: normal !important;
+}
+
+.c-game-header__cip-amount,
+.c-game-header__vs-amount,
+.c-game-header__cep-amount,
+.c-game-header__neb-amount {
+  display: inline-block;
+  -webkit-background-clip: text;
 }

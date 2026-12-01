@@ -30,8 +30,7 @@ export default {
       if (!this.headerTextColored || this.currentCIP.lt(this.rateThreshold)) return {
         "transition-duration": "0s"
       };
-      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if (this.hover && !isCoarsePointer) return {
+      if (this.hover) return {
         color: "black",
         "transition-duration": "0.2s"
       };
@@ -121,12 +120,9 @@ export default {
         <span v-else> Celestial {{ pluralize("Point", gainedCIP) }} of Infinity</span>
       </b>
       <template v-if="showCIPRate">
-        <br>
-        Current: {{ format(currentCIPRate, 2) }} CIP/min
-        <br>
-        Peak: {{ format(peakCIPRate, 2) }} CIP/min
-        <br>
-        at {{ format(peakCIPRateVal, 2) }} CIP
+        <div class="c-prestige-rate-line">Current: {{ format(currentCIPRate, 2) }} CIP/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakCIPRate, 2) }} CIP/min</div>
+        <div class="c-prestige-rate-line">at {{ format(peakCIPRateVal, 2) }} CIP</div>
       </template>
       <div v-else />
     </template>

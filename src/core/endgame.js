@@ -97,7 +97,6 @@ export const Endgame = {
       player.celestials.teresa.disCharge = false;
     }
     if (Effarig.isRunning && Effarig.currentStage === EFFARIG_STAGES.ENDGAME) {
-      // Recompute from active runs so exiting Effarig Endgame cannot overwrite another lock
       syncPostRealityLock();
       player.endgame.overcharge.allowComplex = true;
     }

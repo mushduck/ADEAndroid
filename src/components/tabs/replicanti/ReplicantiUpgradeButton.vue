@@ -1,6 +1,7 @@
 <script>
 import PrimaryButton from "@/components/PrimaryButton";
 import PrimaryToggleButton from "@/components/PrimaryToggleButton";
+import { upgradeLongPressMixin } from "@/components/tabs/upgrade-long-press-mixin";
 
 export default {
   name: "ReplicantiUpgradeButton",
@@ -8,6 +9,7 @@ export default {
     PrimaryButton,
     PrimaryToggleButton
   },
+  mixins: [upgradeLongPressMixin],
   props: {
     setup: {
       type: Object,
@@ -28,7 +30,8 @@ export default {
   computed: {
     upgrade() {
       return this.setup.upgrade;
-    }
+    },
+    isHoldRepeatable: () => true
   },
   watch: {
     isAutobuyerOn(newValue) {
@@ -67,7 +70,12 @@ export class ReplicantiUpgradeButtonSetup {
     <PrimaryButton
       :enabled="canBeBought"
       class="o-primary-btn--replicanti-upgrade"
-      @click="upgrade.purchase()"
+      @click="handleUpgradeClick"
+      @contextmenu.prevent="onUpgradeContextMenu"
+      @touchstart.passive="onBtnTouchStart"
+      @touchmove.passive="onBtnTouchMove"
+      @touchend="clearLongPress"
+      @touchcancel="clearLongPress"
     >
       <span v-html="description" />
       <template v-if="!isCapped">

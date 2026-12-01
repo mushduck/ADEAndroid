@@ -51,6 +51,29 @@ export default {
       this.shouldDisplay = player.break || !Player.canCrunch;
       if (!this.shouldDisplay) return;
 
+      this.inCursedCore = player.celestials.slabdrill.core.isActive;
+      if (this.mode === "antimatter") {
+        this.antimatter.copyFrom(Currency.antimatter);
+        this.isFlipped = player.universes.current === 2;
+        return;
+      }
+      if (this.mode === "endgame-resources") {
+        this.showEndgame = PlayerProgress.endgameUnlocked();
+        if (this.showEndgame && !this.inCursedCore) {
+          this.celestialPoints.copyFrom(Currency.celestialPoints);
+          this.doomedParticles.copyFrom(Currency.doomedParticles);
+        }
+        return;
+      }
+      if (this.mode === "reality-machines") {
+        this.hasRealityButton = PlayerProgress.realityUnlocked() || TimeStudy.reality.isBought;
+        return;
+      }
+      if (this.mode === "divinity") {
+        this.showDivine = DivinityMilestone.divineDimensions.isReached && !Slabdrill.isCursed;
+        return;
+      }
+
       this.isModern = player.options.newUI;
       this.isDoomed = Pelle.isDoomed;
       this.hasGalaxyGenerator = PelleRifts.recursion.milestones[2].canBeApplied || GalaxyGenerator.spentGalaxies.gt(0);
@@ -61,7 +84,6 @@ export default {
       this.doomedParticles.copyFrom(Currency.doomedParticles);
       this.showEndgame = PlayerProgress.endgameUnlocked();
       this.showDivine = DivinityMilestone.divineDimensions.isReached && !Slabdrill.isCursed;
-      this.inCursedCore = player.celestials.slabdrill.core.isActive;
       this.isFlipped = player.universes.current === 2;
     }
   },

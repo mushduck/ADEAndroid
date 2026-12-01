@@ -28,6 +28,19 @@ export default {
   methods: {
     update() {
       this.showContainer = player.break || PlayerProgress.infinityUnlocked();
+      if (!this.showContainer || this.mode === "normal") return;
+      if (this.mode === "normal-resource") {
+        this.infinityPoints.copyFrom(Currency.infinityPoints.value.floor());
+        return;
+      }
+      if (this.mode === "celestial" || this.mode === "celestial-resource") {
+        this.hasCelestial = PlayerProgress.celestialInfinityUnlocked() && !Slabdrill.isCursed;
+        if (this.mode === "celestial-resource" && this.hasCelestial) {
+          this.celInfinityPoints.copyFrom(Currency.celestialInfinityPoints.value.floor());
+        }
+        return;
+      }
+
       this.infinityPoints.copyFrom(Currency.infinityPoints.value.floor());
       this.isTesseractUnlocked = Enslaved.isCompleted && !player.disablePostReality;
       this.tesseractCost = Tesseracts.nextCost;

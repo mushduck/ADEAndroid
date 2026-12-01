@@ -17,7 +17,6 @@ export const Alpha = {
     return this.currentStage >= 28;
   },
   initializeRun() {
-    // Do not stack into Alpha while Void / Slabdrill is running so exiting one cannot unlock the other's post-reality lock
     if (player.endgame.largeHadronCollider.void.isRunning || player.celestials.slabdrill.isCursed) return;
     player.disablePostReality = true;
     Endgame.resetNoReward();
@@ -29,7 +28,6 @@ export const Alpha = {
     AutomatorBackend.stop();
     clearCelestialRuns();
     player.celestials.alpha.run = true;
-    // Endgame.resetNoReward() resets disablePostReality in Effarig Endgame; recompute lock from active run state
     syncPostRealityLock();
     recalculateAllGlyphs();
     Tab.dimensions.antimatter.show(false);

@@ -2,6 +2,7 @@
 import CostDisplay from "@/components/CostDisplay";
 import CustomizeableTooltip from "@/components/CustomizeableTooltip";
 import DescriptionDisplay from "@/components/DescriptionDisplay";
+import { upgradeLongPressMixin } from "@/components/tabs/upgrade-long-press-mixin";
 
 export default {
   name: "PelleUpgrade",
@@ -10,6 +11,7 @@ export default {
     CostDisplay,
     CustomizeableTooltip
   },
+  mixins: [upgradeLongPressMixin],
   props: {
     upgrade: {
       type: Object,
@@ -78,6 +80,9 @@ export default {
       if (this.projectedTimeEstimate.startsWith(">")) return this.projectedTimeEstimate;
       return `${this.currentTimeEstimate} ➜ ${this.projectedTimeEstimate}`;
     },
+    isHoldRepeatable() {
+      return this.galaxyGenerator;
+    },
   },
   methods: {
     update() {
@@ -130,7 +135,12 @@ export default {
       'c-pelle-upgrade--faded': faded,
       'c-pelle-upgrade--galaxyGenerator': galaxyGenerator
     }"
-    @click="attemptPurchase"
+    @click="handleUpgradeClick"
+    @contextmenu.prevent="onUpgradeContextMenu"
+    @touchstart.passive="onBtnTouchStart"
+    @touchmove.passive="onBtnTouchMove"
+    @touchend="clearLongPress"
+    @touchcancel="clearLongPress"
     @mouseover="hovering = true"
     @mouseleave="hovering = false"
   >

@@ -1,16 +1,16 @@
 function isEND() {
-  if (typeof player === "undefined" || !player.celestials || !player.celestials.pelle.doomed) return false;
   const threshold = GameEnd.endState > END_STATE_MARKERS.END_NUMBERS
     ? 1
     : (GameEnd.endState - END_STATE_MARKERS.FADE_AWAY) / 2;
-  return Math.random() < threshold;
+  // Using the Pelle.isDoomed getter here causes this to not update properly after a game restart
+  return player.celestials.pelle.doomed && Math.random() < threshold;
 }
 
 window.format = function format(value, places = 0, placesUnder1000 = 0) {
   if (isEND()) return "END";
   if (!(value instanceof Decimal)) value = new Decimal(value);
   if (!Decimal.isFinite(value)) return value.toString();
-  if (value.lt("e9e15")) return Notations.current.format(value, places, placesUnder1000, 3);
+  if (value.lt(DC.E9E15)) return Notations.current.format(value, places, placesUnder1000, 3);
   return LNotations.current.formatLDecimal(value, 3);
 };
 

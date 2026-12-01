@@ -132,7 +132,6 @@ export class Modal {
     if (!GameUI.initialized) return;
     this._uniqueID = nextModalID++;
     this._props = Object.assign({}, modalConfig || {});
-    EventHub.ui.offAll(this._component);
     if (this._closeEvent) this.applyCloseListeners(this._closeEvent);
     if (modalConfig?.closeEvent) this.applyCloseListeners(modalConfig.closeEvent);
 

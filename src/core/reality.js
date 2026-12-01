@@ -867,11 +867,6 @@ export function isInCelestialReality() {
   return Object.values(player.celestials).some(x => x.run);
 }
 
-/**
- * Besides standard Celestials, Alpha, Slabdrill (cursed/core), and LHC Void temporarily
- * lock post-reality content. Recompute disablePostReality from active states so exiting
- * one mode never unlocks another concurrent locked mode.
- */
 export function isInPostRealityLockedRun() {
   return Boolean(
     player.celestials.alpha.run ||

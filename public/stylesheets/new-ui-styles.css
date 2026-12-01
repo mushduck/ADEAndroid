@@ -1100,9 +1100,7 @@ body.t-s12 {
 }
 
 .c-game-header__cip-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-infinity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
 
   -webkit-text-fill-color: transparent;
@@ -1113,18 +1111,14 @@ body.t-s12 {
 }
 
 .c-game-header__cep-amount {
-  display: inline-block;
   background: linear-gradient(var(--color-eternity), var(--color-celestials));
-  -webkit-background-clip: text;
   background-clip: text;
 
   -webkit-text-fill-color: transparent;
 }
 
 .c-game-header__vs-amount {
-  display: inline-block;
   background: linear-gradient(red, yellow, cyan);
-  -webkit-background-clip: text;
   background-clip: text;
 
   -webkit-text-fill-color: transparent;
@@ -1642,6 +1636,24 @@ body.t-s12 {
   .c-reality-button__header {
     font-size: 0.95rem !important;
     font-weight: bold !important;
+  }
+
+  .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header {
+    display: block !important;
+    height: auto !important;
+    min-height: 3.8rem !important;
+    max-height: none !important;
+    padding: 0.45rem 0.5rem !important;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header .c-remnant-gain {
+    font-size: 0.98rem !important;
   }
 
   .c-production-text,
@@ -3087,7 +3099,7 @@ body.t-s12 {
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     align-items: center !important;
     text-align: center !important;
   }
@@ -3106,14 +3118,14 @@ body.t-s12 {
   }
   .c-challenge-box > span:nth-of-type(1) {
     width: 100% !important;
-    flex: 1 1 auto !important;
-    min-height: 3.4rem !important;
+    flex: 0 0 auto !important;
+    min-height: 5.6rem !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 0.75rem !important;
+    font-size: 0.72rem !important;
     font-weight: 500 !important;
-    line-height: 1.3 !important;
+    line-height: 1.25 !important;
     text-align: center !important;
     color: #ffffff !important;
     margin: 0 !important;
@@ -4025,6 +4037,22 @@ body.t-s12 {
     white-space: nowrap !important;
     box-sizing: border-box !important;
   }
+  .o-dilation-upgrade--available:hover,
+  .t-dark .o-dilation-upgrade--available:hover,
+  .t-s6 .o-dilation-upgrade--available:hover,
+  .t-s10 .o-dilation-upgrade--available:hover,
+  .o-dilation-btn--unlocked:hover,
+  .t-dark .o-dilation-btn--unlocked:hover,
+  .t-s6 .o-dilation-btn--unlocked:hover,
+  .t-s10 .o-dilation-btn--unlocked:hover,
+  .o-compression-upgrade--available:hover {
+    background-color: black !important;
+  }
+  .o-dilation-upgrade--unavailable:hover,
+  .o-compression-upgrade--unavailable:hover {
+    background-color: #5f5f5f !important;
+    color: #181818 !important;
+  }
 }
 
 /* === MOBILE REALITY & IMAGINARY UPGRADES TAB ADAPTATION === */
@@ -4909,6 +4937,26 @@ body.t-s12 {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
     white-space: nowrap !important;
     pointer-events: none !important;
+  }
+
+  .l-time-studies-tab > .c-mobile-ts-control-panel,
+  .l-endgame-masteries-tab > .c-mobile-ts-control-panel {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    background: rgba(20, 20, 28, 0.98) !important;
+  }
+
+  .l-time-studies-tab > .c-mobile-study-tree-viewport,
+  .l-endgame-masteries-tab > .c-mobile-study-tree-viewport {
+    height: 62vh !important;
+    height: 62dvh !important;
+    max-height: 68dvh !important;
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior: contain !important;
+    will-change: scroll-position !important;
   }
 }
 
@@ -6944,14 +6992,20 @@ body.t-s12 {
     color: var(--color-dilation) !important;
   }
   .c-mobile-prestige-matrix .o-celestial-infinity-button:hover,
-  .c-mobile-prestige-matrix .o-celestial-infinity-button:hover span,
+  .c-mobile-prestige-matrix .o-celestial-infinity-button:hover span {
+    color: var(--color-celestials) !important;
+  }
   .c-mobile-prestige-matrix .o-celestial-eternity-button:hover,
-  .c-mobile-prestige-matrix .o-celestial-eternity-button:hover span,
+  .c-mobile-prestige-matrix .o-celestial-eternity-button:hover span {
+    color: #8051ec !important;
+  }
   .c-mobile-prestige-matrix .o-condense-button:hover,
-  .c-mobile-prestige-matrix .o-condense-button:hover span,
+  .c-mobile-prestige-matrix .o-condense-button:hover span {
+    color: var(--color-pelle--base) !important;
+  }
   .c-mobile-prestige-matrix .o-supernova-button:hover,
   .c-mobile-prestige-matrix .o-supernova-button:hover span {
-    color: inherit !important;
+    color: #a000ff !important;
   }
   .c-mobile-prestige-matrix .o-eternity-button br, .c-mobile-prestige-matrix .o-celestial-eternity-button br, .c-mobile-prestige-matrix .o-prestige-button br, .c-mobile-prestige-matrix .btn-big-crunch br {
     display: none !important;
@@ -6960,6 +7014,10 @@ body.t-s12 {
     white-space: normal !important;
     font-size: 0.8rem !important;
     line-height: 1.25 !important;
+  }
+  .c-mobile-prestige-matrix .o-prestige-button > .c-prestige-rate-line {
+    flex-basis: 100%;
+    width: 100%;
   }
   .c-reality-button {
     border-width: 0.15rem !important;
@@ -8434,6 +8492,29 @@ body.t-s12 {
     font-size: 1.1rem !important;
     top: 0.4rem !important;
     right: 0.4rem !important;
+  }
+  .c-reality-glyph-creation {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0.25rem 0.4rem !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+  .c-reality-glyph-creation > div:first-child {
+    text-align: left !important;
+    line-height: 1.45 !important;
+  }
+  .c-reality-glyph-creation .o-primary-btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 2.8rem !important;
+    white-space: normal !important;
+    line-height: 1.3 !important;
+    padding: 0.4rem 0.6rem !important;
+    box-sizing: border-box !important;
   }
   .c-info {
     width: 100% !important;
@@ -12136,6 +12217,17 @@ body.t-s5 .c-modern-sidebar .subtabs {
     height: 100% !important;
     overflow-y: auto !important;
   }
+
+  body.l-ts-tab-active #page,
+  body.l-ts-tab-active #ui,
+  body.l-ts-tab-active #ui-container,
+  body.l-ts-tab-active .game-container,
+  body.l-ts-tab-active .tab-container,
+  .c-game-tab.l-time-studies-tab,
+  .c-game-tab.l-endgame-masteries-tab {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
 }
 
 @media (max-width: 768px) and (orientation: portrait) {
@@ -12201,7 +12293,6 @@ body.t-s5 .c-modern-sidebar .subtabs {
 }
 
 
-/* === ZERO-TEMPLATE-INTRUSION OVERRIDES FOR SLABDRILL, EU, AND LHC === */
 @media (max-width: 768px) and (orientation: portrait) {
   .l-slabdrill-unlocks__row:nth-child(odd of .l-slabdrill-unlocks__row):nth-last-child(1 of .l-slabdrill-unlocks__row) > .l-slabdrill-celestial-tab:nth-child(odd):last-child,
   .l-slabdrill-unlocks__row:nth-child(even of .l-slabdrill-unlocks__row):nth-last-child(1 of .l-slabdrill-unlocks__row) > .l-slabdrill-celestial-tab:nth-child(even):last-child {
@@ -12618,5 +12709,273 @@ body.t-s5 .c-modern-sidebar .subtabs {
 @media (max-width: 768px) and (orientation: portrait) {
   body.l-float-bar-open .tab-container {
     padding-bottom: 5.5rem !important;
+  }
+
+  button,
+  button * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+}
+
+/* === MOBILE EARLY-GAME OPTIONS & DIMENSIONS BALANCE === */
+@media (max-width: 768px) and (orientation: portrait) {
+  .tab-container:has(> .l-options-tab) {
+    min-height: calc(100dvh - 8.2rem) !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+  }
+
+  .tab-container > .l-options-tab {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 0.75rem 0.45rem 4rem 0.45rem !important;
+    margin-top: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .l-options-tab .l-options-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0.45rem !important;
+    padding: 0.75rem 0.5rem !important;
+    border-radius: 10px !important;
+    background: color-mix(in srgb, var(--color-base, #1d1b22) 68%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--color-text, #ffffff) 16%, transparent) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+    box-sizing: border-box !important;
+  }
+
+  .l-options-tab .l-options-grid__row {
+    gap: 0.4rem !important;
+  }
+
+  .l-options-tab .o-primary-btn--option,
+  .l-options-tab .o-primary-btn--option-wide,
+  .l-options-tab .l-options-grid__button,
+  .l-options-tab .c-options-grid__notations,
+  .l-options-tab .l-options-grid__notations-header {
+    min-height: 4.1rem !important;
+    padding: 0.4rem 0.25rem !important;
+    font-size: 0.76rem !important;
+    line-height: 1.28 !important;
+    border-radius: 7px !important;
+  }
+
+  .l-options-tab .c-options-tab__hotkeys-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.25rem !important;
+    margin: 0.35rem auto 0 auto !important;
+    padding: 0.38rem 0.9rem !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--color-text, #ffffff) 8%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--color-text, #ffffff) 16%, transparent) !important;
+    font-size: 0.72rem !important;
+  }
+}
+
+/* === MOBILE OFFICIAL-STYLE DIMENSIONS & REPLICANTI POLISH === */
+@media (max-width: 768px) and (orientation: portrait) {
+  .l-antimatter-dim-tab {
+    justify-content: flex-start !important;
+    flex-grow: 0 !important;
+    padding: 0.2rem 0 0.4rem 0 !important;
+    margin: 0 !important;
+  }
+  .l-antimatter-dim-tab > .l-tickspeed-container {
+    padding: 0.2rem 0.3rem 0.05rem 0.3rem !important;
+  }
+  .l-antimatter-dim-tab .tickspeed-buttons .tickspeed-btn,
+  .l-antimatter-dim-tab .tickspeed-buttons .tickspeed-max-btn {
+    height: 1.95rem !important;
+    min-height: 1.95rem !important;
+    border-radius: 4px !important;
+    font-size: 0.72rem !important;
+  }
+  .l-antimatter-dim-tab > .modes-container {
+    padding: 0.1rem 0.4rem !important;
+    gap: 0.22rem 0.3rem !important;
+  }
+  .l-antimatter-dim-tab > .modes-container > .l-button-container,
+  .l-antimatter-dim-tab > .modes-container > .o-primary-btn--sacrifice {
+    height: 1.95rem !important;
+    min-height: 1.95rem !important;
+    border-radius: 4px !important;
+    font-size: 0.72rem !important;
+  }
+  .l-antimatter-dim-tab .l-dimensions-container {
+    margin: 0.05rem 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+  }
+  .l-antimatter-dim-tab .l-dimension-single-row,
+  .l-antimatter-dim-tab .c-dimension-row {
+    min-height: 2.55rem !important;
+    padding: 0.12rem 0.35rem !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text, #ffffff) 8%, transparent) !important;
+  }
+  .l-antimatter-dim-tab .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button {
+    height: 2.15rem !important;
+    border-radius: 4px !important;
+  }
+  .l-antimatter-dim-tab .reset-container {
+    padding: 0.15rem 0.1rem !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  .l-antimatter-dim-tab .reset-container button,
+  .l-antimatter-dim-tab .reset-container button.o-primary-btn--dimension-reset {
+    flex: 0 0 2.75rem !important;
+    height: 2.75rem !important;
+    min-height: 2.75rem !important;
+    max-height: 2.75rem !important;
+    border-radius: 4px !important;
+    font-size: 0.69rem !important;
+    padding: 0.2rem 0.3rem !important;
+  }
+  .l-antimatter-dim-tab .c-progress-bar {
+    width: 96% !important;
+    height: 1.55rem !important;
+    line-height: 1.55rem !important;
+    border-radius: 4px !important;
+    font-size: 0.75rem !important;
+  }
+  .l-antimatter-dim-tab .c-progress-bar span,
+  .l-antimatter-dim-tab .c-progress-bar div {
+    font-size: 0.75rem !important;
+    line-height: 1.55rem !important;
+  }
+
+  .l-replicanti-tab {
+    padding: 0.25rem 0.25rem 1rem 0.25rem !important;
+    box-sizing: border-box !important;
+  }
+  .l-replicanti-tab br {
+    display: inline !important;
+  }
+  .l-replicanti-tab > br {
+    display: none !important;
+  }
+  .l-replicanti-tab .c-replicanti-description {
+    font-size: 0.84rem !important;
+    line-height: 1.45 !important;
+    margin: 0.2rem 0 0.15rem 0 !important;
+    color: var(--color-text, #e0e0ea) !important;
+  }
+  .l-replicanti-tab .c-replicanti-description__accent,
+  .l-replicanti-tab .max-accent {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    margin: 0 0.12rem !important;
+  }
+  .l-replicanti-tab .l-replicanti-upgrade-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    column-gap: 0.26rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0.35rem 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .l-replicanti-tab .l-replicanti-upgrade-button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    gap: 0.22rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .l-replicanti-tab .o-primary-btn--replicanti-upgrade {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 4.1rem !important;
+    padding: 0.28rem 0.2rem !important;
+    margin: 0 !important;
+    font-size: 0.68rem !important;
+    line-height: 1.24 !important;
+    border-width: 1px !important;
+    border-radius: 5px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    box-sizing: border-box !important;
+  }
+  .l-replicanti-tab .o-primary-btn--replicanti-upgrade span {
+    font-size: 0.68rem !important;
+    line-height: 1.22 !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+  .l-replicanti-tab .l-replicanti-upgrade-button .o-primary-btn--replicanti-upgrade-toggle {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 1.65rem !important;
+    min-height: 1.65rem !important;
+    line-height: 1.65rem !important;
+    margin: 0 !important;
+    padding: 0 0.15rem !important;
+    font-size: 0.7rem !important;
+    border-width: 1px !important;
+    border-radius: 4px !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+  }
+  .l-replicanti-tab > div:not([class]),
+  .l-replicanti-tab .contingency-text,
+  .l-replicanti-tab p:not(.c-replicanti-description) {
+    font-size: 0.72rem !important;
+    line-height: 1.38 !important;
+    margin: 0.22rem 0.2rem !important;
+  }
+  .l-replicanti-tab > .l-spoon-btn-group {
+    width: 100% !important;
+    margin: 0.35rem auto 0.2rem auto !important;
+    gap: 0.22rem !important;
+  }
+  .l-replicanti-tab .o-primary-btn--replicanti-galaxy,
+  .l-replicanti-tab .o-primary-btn--replicanti-galaxy-toggle {
+    width: 66% !important;
+    max-width: 16.5rem !important;
+    margin: 0 auto !important;
+    border-width: 1px !important;
+    border-radius: 5px !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+  .l-replicanti-tab .o-primary-btn--replicanti-galaxy {
+    min-height: 3.1rem !important;
+    font-size: 0.74rem !important;
+    line-height: 1.3 !important;
+    padding: 0.35rem 0.55rem !important;
+  }
+  .l-replicanti-tab .o-primary-btn--replicanti-galaxy-toggle {
+    height: 1.8rem !important;
+    min-height: 1.8rem !important;
+    line-height: 1.8rem !important;
+    font-size: 0.72rem !important;
+    padding: 0 0.4rem !important;
   }
 }

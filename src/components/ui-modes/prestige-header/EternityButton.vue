@@ -43,8 +43,7 @@ export default {
       if (!this.headerTextColored || this.currentEP.lt(this.rateThreshold)) return {
         "transition-duration": "0s"
       };
-      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if (this.hover && !isCoarsePointer) return {
+      if (this.hover) return {
         color: "black",
         "transition-duration": "0.2s"
       };
@@ -219,11 +218,9 @@ const EP_BUTTON_DISPLAY_TYPE = {
       <span v-else> Eternity {{ pluralize("Point", gainedEP) }}</span>
       <br>
       <template v-if="showEPRate">
-        Current: {{ format(currentEPRate, 2, 2) }} EP/min
-        <br>
-        Peak: {{ format(peakEPRate, 2, 2) }} EP/min
-        <br>
-        at {{ format(peakEPRateVal, 2, 2) }} EP
+        <div class="c-prestige-rate-line">Current: {{ format(currentEPRate, 2, 2) }} EP/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakEPRate, 2, 2) }} EP/min</div>
+        <div class="c-prestige-rate-line">at {{ format(peakEPRateVal, 2, 2) }} EP</div>
       </template>
     </template>
 

@@ -9,49 +9,16 @@ import { state } from "./ui.init";
 
 import GameUIComponent from "@/components/GameUIComponent";
 
-const UI_GATE_PERIODS = {
-  ModernAntimatterDimensionRow: 2,
-  ModernAntimatterDimensionsTab: 2,
-  ModernAntimatterGalaxyRow: 2,
-  ModernDimensionBoostRow: 2,
-  TickspeedRow: 2,
-  ModernInfinityDimensionRow: 2,
-  ModernTimeDimensionRow: 2,
-  ModernCelestialDimensionRow: 2,
-  ModernDivineDimensionRow: 2,
-  DarkMatterDimensionRow: 3,
-  HadronsPane: 4,
-  SingularityPane: 4,
-  HeaderPrestigeGroup: 2,
-  TimeStudyButton: 4,
-  EndgameMasteryButton: 4,
-  RealityButton: 3,
-  LaitelaTab: 4,
-  LaitelaAutobuyerPane: 4,
-  CelestialNavigationTab: 6,
-  SingularityMilestoneComponent: 6,
-  SingularityMilestonePane: 6,
-  NormalAchievement: 4,
-  SecretAchievement: 4,
-  PelleDestructionTab: 4,
-  DivinityUpgradesTab: 4,
-  MultiplierBreakdownEntry: 4,
-  PelleBarPanel: 3,
-  GlyphSetRecordsTab: 4,
-  EternityUpgradesTab: 3
+const DEFAULT_UPDATE_PERIODS = {
+  ModernAntimatterDimensionRow: 1, ModernAntimatterDimensionsTab: 1,
+  ModernAntimatterGalaxyRow: 1, ModernDimensionBoostRow: 1, TickspeedRow: 1,
+  ModernInfinityDimensionRow: 1, ModernTimeDimensionRow: 1,
+  ModernCelestialDimensionRow: 1, ModernDivineDimensionRow: 1,
+  DarkMatterDimensionRow: 2, HadronsPane: 4, SingularityPane: 4,
+  HeaderPrestigeGroup: 4, TimeStudyButton: 8, EndgameMasteryButton: 8,
+  RealityButton: 6, LaitelaTab: 3, LaitelaAutobuyerPane: 3,
+  CelestialNavigationTab: 10, SingularityMilestoneComponent: 12, SingularityMilestonePane: 6
 };
-const SYNC_UI_GATE_TAGS = new Set([
-  "ModernAntimatterDimensionRow",
-  "ModernAntimatterDimensionsTab",
-  "ModernInfinityDimensionRow",
-  "ModernTimeDimensionRow",
-  "ModernCelestialDimensionRow",
-  "ModernDivineDimensionRow",
-  "DarkMatterDimensionRow",
-  "TickspeedRow",
-  "ModernDimensionBoostRow",
-  "ModernAntimatterGalaxyRow"
-]);
 
 Vue.mixin({
   computed: {
@@ -61,9 +28,9 @@ Vue.mixin({
   },
   created() {
     if (this.update) {
-      // Gate UI updates to every 2 frames by default (30fps); set updateEveryTick = true if every-frame updates are needed.
+      // Running Vue component update() every frame causes severe lag; gate updates and skip inactive keep-alive tabs
       this.on$(GAME_EVENT.UPDATE, () => {
-        // Skip updates for tabs cached in keep-alive while inactive
+        // Skip inactive keep-alive tabs
         if (this._inactive) return;
         if (this._defaultUpdateGate()) this.update();
       });
@@ -84,17 +51,6 @@ Vue.mixin({
     this.$recompute = key => recomputed[key] = !recomputed[key];
     Vue.observable(recomputed);
   },
-  activated() {
-    if (this.update && GameUI.initialized) {
-      const prevForce = window._forceUIGate;
-      window._forceUIGate = true;
-      try {
-        this.update();
-      } finally {
-        window._forceUIGate = prevForce;
-      }
-    }
-  },
   destroyed() {
     EventHub.ui.offAll(this);
   },
@@ -111,37 +67,22 @@ Vue.mixin({
     on$(event, fn) {
       EventHub.ui.on(event, fn, this);
     },
-    /**
-     * Periodic throttling: assigns each component instance a fixed phase so updates distribute across ticks
-     * rather than all running on tick % N === 0.
-     * @param {number} period Update once every N frames
-     * @returns {boolean} Whether this tick should run
-     */
-    /**
-     * Default update gate: every 2 frames unless _throttleUpdate is used.
-     */
     _defaultUpdateGate() {
-      if (window._forceUIGate || this.updateEveryTick || this._usesOwnThrottle) return true;
-      if (this._gatePeriod === undefined) {
-        const tag = this.$options && this.$options.name;
-        this._gatePeriod = (tag && UI_GATE_PERIODS[tag]) || 2;
-        this._gatePhase = (tag && SYNC_UI_GATE_TAGS.has(tag)) ? 0 : ((this._uid || 0) % this._gatePeriod);
-      }
-      if (this._gatePeriod <= 1) return true;
-      if (((window._tickCounter || 0) + this._gatePhase) % this._gatePeriod !== 0 && this._gateRan) return false;
+      if (this.updateEveryTick || this._usesOwnThrottle) return true;
+      const tag = this.$options && this.$options.name;
+      const period = (tag && DEFAULT_UPDATE_PERIODS[tag]) || 2;
+      if (period <= 1) return true;
+      if (this._gatePhase === undefined) this._gatePhase = (this._uid || 0) % period;
+      if (((window._uiTick || 0) + this._gatePhase) % period !== 0 && this._gateRan) return false;
       this._gateRan = true;
       return true;
     },
     _throttleUpdate(period) {
       this._usesOwnThrottle = true;
-      if (window._forceUIGate) {
-        this._hasUpdated = true;
-        return true;
-      }
       if (this._updatePhase === undefined) {
         this._updatePhase = (this._uid || 0) % period;
       }
-      if (((window._tickCounter || 0) + this._updatePhase) % period !== 0 && this._hasUpdated) return false;
+      if (((window._uiTick || 0) + this._updatePhase) % period !== 0 && this._hasUpdated) return false;
       this._hasUpdated = true;
       return true;
     },
@@ -252,20 +193,8 @@ export const GameUI = {
     for (const event of this.events) {
       EventHub.ui.dispatch(event[0], event[1]);
     }
-    const curTick = window._tickCounter || 0;
-    window._forceUIGate = Boolean(this._forceNextFlush) ||
-      (curTick === this._lastTickFlushed) ||
-      this.events.length > 0;
-    this._forceNextFlush = false;
-    this._lastTickFlushed = curTick;
-    window._snapId = (window._snapId || 0) + 1;
-    window._inSnap = true;
-    try {
-      EventHub.ui.dispatch(GAME_EVENT.UPDATE);
-    } finally {
-      window._inSnap = false;
-      window._forceUIGate = false;
-    }
+    window._uiTick = (window._uiTick || 0) + 1;
+    EventHub.ui.dispatch(GAME_EVENT.UPDATE);
     if (DEV) {
       
       if (PerformanceStats.isOn && PerformanceStats.currentBlocks.length > 0) {
@@ -279,7 +208,6 @@ export const GameUI = {
     }
     this.events = [];
   },
-  // Set true during offline progress simulation to skip per-tick UI updates and flush once afterwards.
   suppressUpdates: false,
   update() {
     if (this.suppressUpdates) return;
@@ -318,6 +246,14 @@ useRepeatingClick(Vue);
 Vue.use(VueGtag, {
   config: { id: "UA-77268961-1" }
 });
+
+Vue.config.errorHandler = (err, vm, info) => {
+  // eslint-disable-next-line no-console
+  console.error("[Vue error]", err, info);
+  if (window.GlobalErrorHandler) {
+    GlobalErrorHandler.onerror(err);
+  }
+};
 
 export const ui = new Vue({
   el: "#ui",

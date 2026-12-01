@@ -29,7 +29,6 @@ export default {
     parsedSettings() {
       if (!this.inputIsValid) return null;
 
-      // Imported string may be truncated/corrupted; guard against missing fields throwing TypeError
       let decoded;
       try {
         decoded = GameSaveSerializer.decodeText(this.input, "glyph filter");
@@ -88,19 +87,7 @@ export default {
     this.$refs.input.select();
   },
   methods: {
-    onInput(event) {
-      const value = event?.target ? event.target.value : (this.$refs.input?.value ?? "");
-      this.input = value;
-    },
-    onPaste() {
-      setTimeout(() => {
-        if (this.$refs.input) this.input = this.$refs.input.value;
-      }, 0);
-    },
     update() {
-      if (this.$refs.input && this.$refs.input.value !== this.input) {
-        this.input = this.$refs.input.value;
-      }
       this.currentSettings = JSON.parse(JSON.stringify(player.reality.glyphs.filter));
     },
     changedValue(oldVal, newVal, applyFn) {
@@ -132,12 +119,8 @@ export default {
       :value="input"
       type="text"
       class="c-modal-input c-modal-import__input"
-      @input="onInput"
-      @compositionupdate="onInput"
-      @compositionend="onInput"
-      @change="onInput"
-      @paste="onPaste"
-      @keyup="onInput"
+      @input="input = $event.target.value"
+      @compositionend="input = $event.target.value"
       @keyup.enter="importFilter"
       @keyup.esc="emitClose"
     >

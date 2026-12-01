@@ -201,4 +201,79 @@ export default {
 .l-upgrade-list {
   font-size: 1.3rem;
 }
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .l-header {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    margin-bottom: 0.75rem;
+  }
+
+  .l-automator-points-list-container {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .l-automator-points-list-side-col,
+  .l-automator-points-list-center-col {
+    width: 100%;
+    gap: 0.75rem;
+  }
+
+  .c-automator-points-list-cell {
+    height: auto;
+    min-height: 6rem;
+    padding: 0.85rem 1rem;
+    overflow: hidden;
+  }
+
+  .c-automator-points-list-symbol {
+    font-size: 6rem;
+    opacity: 0.12;
+  }
+
+  .l-large-text {
+    display: block;
+    padding-right: 8.5rem;
+    font-size: 1.35rem;
+    line-height: 1.35;
+    text-align: left;
+    word-break: break-word;
+  }
+
+  .c-automator-points-list-ap--large {
+    top: 0.85rem;
+    right: 0.85rem;
+    font-size: 1.15rem;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+
+  .c-automator-points-list-single-entry {
+    padding: 0.3rem 7.5rem 0.3rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+    font-size: 1rem;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .c-automator-points-list-single-entry:last-child {
+    border-bottom: none;
+  }
+
+  .c-automator-points-list-ap {
+    top: 0.3rem;
+    right: 0;
+    font-size: 0.95rem;
+    opacity: 0.9;
+    white-space: nowrap;
+  }
+
+  .l-upgrade-list {
+    font-size: 1rem;
+    text-align: left;
+  }
+}
 </style>

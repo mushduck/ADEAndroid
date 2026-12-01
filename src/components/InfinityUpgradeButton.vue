@@ -2,6 +2,7 @@
 import CostDisplay from "@/components/CostDisplay";
 import DescriptionDisplay from "@/components/DescriptionDisplay";
 import EffectDisplay from "@/components/EffectDisplay";
+import { upgradeLongPressMixin } from "@/components/tabs/upgrade-long-press-mixin";
 
 export default {
   name: "InfinityUpgradeButton",
@@ -10,6 +11,7 @@ export default {
     EffectDisplay,
     CostDisplay,
   },
+  mixins: [upgradeLongPressMixin],
   props: {
     upgrade: {
       type: Object,
@@ -64,6 +66,9 @@ export default {
     },
     isImprovedByTS31() {
       return this.hasTS31 && this.isBasedOnInfinities && !this.showChargedEffect;
+    },
+    isHoldRepeatable() {
+      return Boolean(this.upgrade.isRebuyable || this.upgrade.id === "ipMult");
     }
   },
   methods: {
@@ -106,7 +111,12 @@ export default {
     :class="classObject"
     @mouseenter="showingCharged = canBeCharged"
     @mouseleave="showingCharged = false"
-    @click="upgrade.purchase()"
+    @click="handleUpgradeClick"
+    @contextmenu.prevent="onUpgradeContextMenu"
+    @touchstart.passive="onBtnTouchStart"
+    @touchmove.passive="onBtnTouchMove"
+    @touchend="clearLongPress"
+    @touchcancel="clearLongPress"
   >
     <span :class="{ 'o-pelle-disabled': isUseless }">
       <DescriptionDisplay

@@ -19,15 +19,6 @@ export default {
     },
   },
   methods: {
-    onInput(event) {
-      const value = event?.target ? event.target.value : (this.$refs.input?.value ?? "");
-      this.input = value;
-    },
-    onPaste() {
-      setTimeout(() => {
-        if (this.$refs.input) this.input = this.$refs.input.value;
-      }, 0);
-    },
     saveUsername() {
       if (!this.notEmpty) return;
       const trimmed = this.input.trim();
@@ -65,12 +56,8 @@ export default {
       :value="input"
       type="text"
       class="c-modal-input c-modal-username__input"
-      @input="onInput"
-      @compositionupdate="onInput"
-      @compositionend="onInput"
-      @change="onInput"
-      @paste="onPaste"
-      @keyup="onInput"
+      @input="input = $event.target.value"
+      @compositionend="input = $event.target.value"
       @keyup.esc="emitClose"
     >
     <div class="c-modal-username-info">

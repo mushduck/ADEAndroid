@@ -30,8 +30,7 @@ export default {
       if (!this.headerTextColored || this.currentVS.lt(this.rateThreshold)) return {
         "transition-duration": "0s"
       };
-      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if (this.hover && !isCoarsePointer) return {
+      if (this.hover) return {
         color: "black",
         "transition-duration": "0.2s"
       };
@@ -120,12 +119,9 @@ export default {
         <span v-else> Divine {{ pluralize("Star", gainedVS) }}</span>
       </b>
       <template v-if="showVSRate">
-        <br>
-        Current: {{ format(currentVSRate, 2) }} VS/min
-        <br>
-        Peak: {{ format(peakVSRate, 2) }} VS/min
-        <br>
-        at {{ format(peakVSRateVal, 2) }} VS
+        <div class="c-prestige-rate-line">Current: {{ format(currentVSRate, 2) }} VS/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakVSRate, 2) }} VS/min</div>
+        <div class="c-prestige-rate-line">at {{ format(peakVSRateVal, 2) }} VS</div>
       </template>
       <div v-else />
     </template>

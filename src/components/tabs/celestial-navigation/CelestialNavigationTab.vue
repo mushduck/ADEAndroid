@@ -89,8 +89,6 @@ export default {
       // In the callback context, "this" is the svgPanZoom object.
       // eslint-disable-next-line no-invalid-this
       const sizes = this.getSizes();
-      // Canvas element is fixed 950x600; mobile viewports are narrower with right-side overflow clipped.
-      // Pan bounds must be computed against the actually visible area rather than the element box width.
       const rect = navigationSvg.getBoundingClientRect();
       const docWidth = document.documentElement.clientWidth || window.innerWidth;
       const docHeight = window.innerHeight || document.documentElement.clientHeight;
@@ -100,8 +98,6 @@ export default {
       const rightLimit = -sizes.viewBox.x * sizes.realZoom;
       const topLimit = visibleHeight - ((sizes.viewBox.y + sizes.viewBox.height) * sizes.realZoom);
       const bottomLimit = -sizes.viewBox.y * sizes.realZoom;
-      // When content is smaller than viewport (e.g. zoomed out to 0.4 on mobile), low > high;
-      // snap to high (top-left of visible region) so the full map stays inside the visible pane.
       const clamp = (low, high, value) => (low > high
         ? high
         : Math.max(low, Math.min(high, value)));
@@ -116,7 +112,6 @@ export default {
       center: false,
       fit: false,
       zoomScaleSensitivity: 0.3,
-      // Allow zooming out to 0.4 on narrow mobile screens so the 950x600 map fits inside viewport
       minZoom: window.innerWidth <= 768 ? 0.4 : 0.64,
       maxZoom: 1.5,
       beforePan: panLimiter,
@@ -135,18 +130,11 @@ export default {
     }
   },
   activated() {
-    // Re-measure dimensions when returning from keep-alive cache
     this.$nextTick(() => {
       if (this.panZoom) this.panZoom.resize();
     });
   },
   methods: {
-    /**
-     * Two-finger pinch zoom.
-     *
-     * svg-pan-zoom 3.6 only handles single-finger touch pan; capture 2-finger touch events
-     * on the parent element to zoom around the pinch midpoint and suppress single-finger drag.
-     */
     setupPinchZoom() {
       const svg = this.$refs.celestialNavigationSVG;
       const host = svg?.parentNode;
@@ -179,16 +167,13 @@ export default {
         const distance = touchDistance(event.touches);
         if (distance <= 0) return;
         const ratio = distance / pinch.lastDistance;
-        // Jitter filter: skip tiny deltas to avoid redundant CTM updates
         if (Math.abs(ratio - 1) < 0.003) return;
         pinch.lastDistance = distance;
-        // Pass relative zoom factor using zoomAtPointBy()
         this.panZoom.zoomAtPointBy(ratio, touchPoint(event.touches));
       };
       const onTouchEnd = event => {
         if (event.touches.length >= 2) return;
         pinch.lastDistance = 0;
-        // Re-clamp pan position into bounds after pinch finishes
         if (this.panZoom) this.panZoom.pan(this.panZoom.getPan());
       };
 
@@ -211,14 +196,12 @@ export default {
       // The GameUI code forces update() to be called upon its initialization, which may force this to be called
       // before created() on this component is actually called; this suppresses any initial errors on-creation
       if (!this.nodeState) return;
-      // Navigation state changes slowly; throttle SVG re-evaluation to every 10 frames
       if (!this._throttleUpdate(10)) return;
       for (const key of Object.keys(this.db)) {
         const state = this.nodeState[key];
         if (!state) continue;
         const visible = this.db[key].visible();
         const complete = this.db[key].complete();
-        // Only assign when changed to avoid unnecessary Vue SVG re-renders
         if (state.visible !== visible) state.visible = visible;
         if (state.complete !== complete) state.complete = complete;
       }

@@ -1,10 +1,3 @@
-const TICK_EVENTS = new Set([
-  "GAME_TICK_BEFORE",
-  "GAME_TICK_AFTER",
-  "REPLICANTI_TICK_BEFORE",
-  "REPLICANTI_TICK_AFTER",
-]);
-
 window.EventHub = class EventHub {
   constructor() {
     this._handlers = {};
@@ -35,14 +28,8 @@ window.EventHub = class EventHub {
   }
 
   static dispatch(event, ...args) {
-    if (!TICK_EVENTS.has(event)) {
-      window._logicEventVersion = (window._logicEventVersion || 0) + 1;
-      window._snapId = (window._snapId || 0) + 1;
-    }
     EventHub.logic.dispatch(event, args);
-    if (!TICK_EVENTS.has(event)) {
-      GameUI.dispatch(event, args);
-    }
+    GameUI.dispatch(event, args);
   }
 
   static get stats() {

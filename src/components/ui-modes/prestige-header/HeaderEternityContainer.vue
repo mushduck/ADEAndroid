@@ -33,6 +33,21 @@ export default {
   methods: {
     update() {
       this.showContainer = player.break || PlayerProgress.eternityUnlocked();
+      if (!this.showContainer || this.mode === "normal") return;
+      if (this.mode === "normal-resource") {
+        this.showEP = PlayerProgress.eternityUnlocked();
+        if (this.showEP) this.eternityPoints.copyFrom(Currency.eternityPoints.value.floor());
+        return;
+      }
+      if (this.mode === "celestial" || this.mode === "celestial-resource") {
+        this.hasCelestial = (PlayerProgress.celestialEternityUnlocked() ||
+          player.endgame.celDimExpansion.celestialInfinityPoints.gte(DC.NUMMAX)) && !Slabdrill.isCursed;
+        if (this.mode === "celestial-resource" && this.hasCelestial) {
+          this.celEternityPoints.copyFrom(Currency.celestialEternityPoints.value.floor());
+        }
+        return;
+      }
+
       this.showEP = PlayerProgress.eternityUnlocked();
       this.eternityPoints.copyFrom(Currency.eternityPoints.value.floor());
       this.showNextEP = Player.canEternity && player.records.thisReality.maxEP.lt(100) &&

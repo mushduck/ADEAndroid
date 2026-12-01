@@ -10,5 +10,12 @@
     "captureInput": true,
     "webContentsDebuggingEnabled": true
   },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "hidden": true,
+      "style": "DARK"
+    }
+  },
   "backgroundColor": "#0a0a0f"
 }

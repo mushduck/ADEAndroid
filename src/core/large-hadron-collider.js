@@ -338,7 +338,6 @@ export function enterTheVoid() {
   AutomatorBackend.stop();
   clearCelestialRuns();
   player.endgame.largeHadronCollider.void.isRunning = true;
-  // resetNoReward may reset disablePostReality; recompute lock from active run state
   syncPostRealityLock();
   recalculateAllGlyphs();
   Tab.dimensions.antimatter.show(false);
@@ -374,7 +373,6 @@ export function exitTheVoid() {
   Endgame.resetNoReward();
   player.endgame.overcharge.allowComplex = true;
   player.endgame.largeHadronCollider.void.isRunning = false;
-  // Recompute lock only after all state updates have settled
   syncPostRealityLock();
 };
 

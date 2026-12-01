@@ -40,7 +40,6 @@ export default {
     containerClass() {
       return this.view.newUI ? "new-ui" : "old-ui";
     },
-    // Cache heavy tabs (60+ node components + 100+ SVG lines) with keep-alive
     keepAliveTabs() {
       return ["TimeStudiesTab", "EndgameMasteriesTab", "GlyphsTab", "CelestialNavigationTab", "AutomatorTab"];
     },

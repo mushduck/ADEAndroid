@@ -461,12 +461,13 @@ export default {
         mouseenter: this.mouseEnter,
         "&mousemove": this.mouseMove,
         mouseleave: this.mouseLeave,
-        mousedown: this.mouseDown,
-        touchstart: this.touchStart,
-        touchend: this.touchEnd
+        mousedown: this.mouseDown
       } : {};
       if (this.hasTooltip || this.draggable) {
+        handlers.touchstart = this.touchStart;
         handlers.touchmove = this.touchMove;
+        handlers.touchend = this.touchEnd;
+        handlers.touchcancel = this.touchCancel;
       }
       return handlers;
     },
@@ -600,6 +601,7 @@ export default {
     setTimeout(() => this.tooltipEnabled = true, 10);
   },
   beforeDestroy() {
+    this._cleanupTouchDrag();
     if (this.isCurrentTooltip) this.hideTooltip();
     if (this.$viewModel.draggingUIID === this.componentID) this.$viewModel.draggingUIID = -1;
   },
@@ -778,10 +780,36 @@ export default {
         this.$viewModel.scrollWindow = 0;
       }
     },
-    touchStart() {
+    touchStart(e) {
       this.isTouched = true;
+      if (!this.draggable || !e.touches || e.touches.length !== 1) return;
+      e.stopPropagation();
+      this._dragStartX = e.touches[0].clientX;
+      this._dragStartY = e.touches[0].clientY;
+      this._touchDragging = false;
     },
     touchEnd(e) {
+      if (this.draggable) {
+        e.stopPropagation();
+        const wasDragging = this._touchDragging;
+        if (wasDragging) {
+          if (e.cancelable) e.preventDefault();
+          const t = e.changedTouches && e.changedTouches[0];
+          const dropTarget = t ? document.elementFromPoint(t.clientX, t.clientY) : this._dragLastTarget;
+          if (this._dragLastTarget && this._dragLastTarget !== dropTarget) {
+            this._dispatchTouchDragEvent(this._dragLastTarget, "dragleave");
+          }
+          if (dropTarget) {
+            this._dispatchTouchDragEvent(dropTarget, "drop");
+          }
+          this._cleanupTouchDrag();
+          this.dragEnd();
+        }
+        this._touchDragging = false;
+        this.isTouched = false;
+        this.suppressTooltip = false;
+        return;
+      }
       if (GameUI.touchDevice || window.innerWidth <= 768) {
         this.isTouched = false;
         return;
@@ -797,16 +825,112 @@ export default {
       this.suppressTooltip = false;
       this.isTouched = false;
     },
+    touchCancel(e) {
+      if (this.draggable) e.stopPropagation();
+      if (this._touchDragging) {
+        this._cleanupTouchDrag();
+        this.dragEnd();
+      }
+      this._touchDragging = false;
+      this.isTouched = false;
+      this.suppressTooltip = false;
+    },
     touchMove(e) {
-      const t = e.changedTouches[0];
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      if (this.draggable) {
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+        if (!this._touchDragging) {
+          if (Math.hypot(t.clientX - this._dragStartX, t.clientY - this._dragStartY) <= 6) return;
+          this._startTouchDrag(t);
+        }
+        this._pendingTouchDrag = { x: t.clientX, y: t.clientY };
+        if (!this._dragRafId) {
+          this._dragRafId = requestAnimationFrame(() => this._flushTouchDrag());
+        }
+        return;
+      }
       const r = this.$refs.over.getBoundingClientRect();
       if (t.clientX < r.left || t.clientY < r.top || t.clientX > r.left + r.width || t.clientY > r.top + r.height) {
         this.suppressTooltip = true;
       }
-      if (this.isDragging) {
-        // DragDropTouch doesn't seem to send drag events.
-        this.drag(t);
+    },
+    _startTouchDrag(t) {
+      this._touchDragging = true;
+      this.hideTooltip();
+      this.isDragging = true;
+      this.suppressTooltip = true;
+      this.$viewModel.draggingUIID = this.componentID;
+      const dragInfo = this.$viewModel.tabs.reality.draggingGlyphInfo;
+      dragInfo.id = this.glyph.id;
+      dragInfo.type = this.glyph.type;
+      dragInfo.sacrificeValue = GlyphSacrificeHandler.glyphSacrificeGain(this.glyph);
+      const rect = this.$refs.over.getBoundingClientRect();
+      const w = Math.max(24, rect.width);
+      const h = Math.max(24, rect.height);
+      this._dragHalfW = w / 2;
+      this._dragHalfH = h / 2;
+      const ghost = document.createElement("div");
+      ghost.textContent = this.symbol;
+      ghost.style.cssText =
+        `position:fixed;left:0;top:0;width:${w}px;height:${h}px;` +
+        `display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:999999;` +
+        `border-radius:${this.circular ? "50%" : "4px"};border:2px solid ${this.borderColor};` +
+        `background:${this.bgColor};color:${this.symbolColor};font-family:Typewriter,serif;` +
+        `font-size:${Math.max(14, h * 0.55)}px;opacity:0.88;will-change:transform;` +
+        `transform:translate3d(${Math.round(t.clientX - this._dragHalfW)}px,${Math.round(t.clientY - this._dragHalfH)}px,0);`;
+      document.body.appendChild(ghost);
+      this._dragGhost = ghost;
+      this._dragLastTarget = null;
+      this._dragDataTransfer = {
+        types: [GLYPH_MIME_TYPE],
+        dropEffect: "move",
+        getData: type => (type === GLYPH_MIME_TYPE ? String(this.glyph.id) : "")
+      };
+    },
+    _flushTouchDrag() {
+      this._dragRafId = null;
+      const pt = this._pendingTouchDrag;
+      this._pendingTouchDrag = null;
+      if (!pt || !this._touchDragging || !this._dragGhost) return;
+      this._dragGhost.style.transform =
+        `translate3d(${Math.round(pt.x - this._dragHalfW)}px,${Math.round(pt.y - this._dragHalfH)}px,0)`;
+      const target = document.elementFromPoint(pt.x, pt.y);
+      if (target !== this._dragLastTarget) {
+        if (this._dragLastTarget) this._dispatchTouchDragEvent(this._dragLastTarget, "dragleave");
+        if (target) this._dispatchTouchDragEvent(target, "dragenter");
+        this._dragLastTarget = target;
       }
+      if (target) this._dispatchTouchDragEvent(target, "dragover");
+      let dy = 0;
+      if (pt.y < 80) dy = -10;
+      else if (pt.y > window.innerHeight - 80) dy = 10;
+      if (dy !== 0) {
+        if (document.body.scrollHeight > document.body.clientHeight) document.body.scrollTop += dy;
+        else window.scrollBy(0, dy);
+      }
+    },
+    _dispatchTouchDragEvent(target, type) {
+      const evt = new Event(type, { bubbles: true, cancelable: true });
+      evt.dataTransfer = this._dragDataTransfer;
+      target.dispatchEvent(evt);
+    },
+    _cleanupTouchDrag() {
+      if (this._dragRafId) {
+        cancelAnimationFrame(this._dragRafId);
+        this._dragRafId = null;
+      }
+      this._pendingTouchDrag = null;
+      if (this._dragLastTarget) {
+        this._dispatchTouchDragEvent(this._dragLastTarget, "dragleave");
+        this._dragLastTarget = null;
+      }
+      if (this._dragGhost && this._dragGhost.parentElement) {
+        this._dragGhost.parentElement.removeChild(this._dragGhost);
+      }
+      this._dragGhost = null;
+      this._dragDataTransfer = null;
     },
     // Translates 0...3 into equally-spaced coordinates around a circle 90deg apart (0...6 and 45deg for effarig)
     effectIconPos(id) {

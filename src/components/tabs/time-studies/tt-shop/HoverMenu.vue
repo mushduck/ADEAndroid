@@ -48,24 +48,19 @@ export default {
   },
   beforeDestroy() {
     this.stopTimers();
-    this.stopTouchHoldTimer();
-    if (this._outsideDismissHandler) {
-      document.removeEventListener("touchstart", this._outsideDismissHandler);
-      document.removeEventListener("mousedown", this._outsideDismissHandler);
-      this._outsideDismissHandler = null;
-    }
+    clearTimeout(this.touchHoldTimer);
+    document.removeEventListener("touchstart", this._outsideDismissHandler);
+    document.removeEventListener("mousedown", this._outsideDismissHandler);
   },
   methods: {
     onTouchStart(e) {
       this.lastTouchTime = Date.now();
       this.touchLongPressed = false;
-      if (e.target && e.target.closest &&
-        (e.target.closest(".l-tt-save-load-btn__menu") || e.target.closest(".l-es-save-load-btn__menu"))) {
-        return;
-      }
+      if (e.target?.closest?.(".l-tt-save-load-btn__menu, .l-es-save-load-btn__menu")) return;
       this.stopTimers();
-      this.stopTouchHoldTimer();
-      if (e.touches && e.touches.length === 1) {
+      clearTimeout(this.touchHoldTimer);
+      this.touchHoldTimer = null;
+      if (e.touches?.length === 1) {
         this.touchStartX = e.touches[0].clientX;
         this.touchStartY = e.touches[0].clientY;
         this.touchHoldTimer = setTimeout(() => {
@@ -76,16 +71,16 @@ export default {
       }
     },
     onTouchMove(e) {
-      if (!this.touchHoldTimer || !e.touches || e.touches.length === 0) return;
-      const dx = e.touches[0].clientX - this.touchStartX;
-      const dy = e.touches[0].clientY - this.touchStartY;
-      if (Math.hypot(dx, dy) > 10) {
-        this.stopTouchHoldTimer();
+      if (!this.touchHoldTimer || !e.touches?.length) return;
+      if (Math.hypot(e.touches[0].clientX - this.touchStartX, e.touches[0].clientY - this.touchStartY) > 10) {
+        clearTimeout(this.touchHoldTimer);
+        this.touchHoldTimer = null;
       }
     },
     onTouchEnd() {
       this.lastTouchTime = Date.now();
-      this.stopTouchHoldTimer();
+      clearTimeout(this.touchHoldTimer);
+      this.touchHoldTimer = null;
     },
     onClickCapture(e) {
       if (this.touchLongPressed) {
@@ -107,7 +102,8 @@ export default {
       this.startHideTimer();
     },
     startShowTimer() {
-      this.stopHideTimer();
+      clearTimeout(this.contextMenuHideTimer);
+      this.contextMenuHideTimer = null;
       if (this.contextMenuIsVisible || this.contextMenuShowTimer) return;
       this.contextMenuShowTimer = setTimeout(() => {
         this.contextMenuShowTimer = null;
@@ -119,7 +115,8 @@ export default {
       this.$viewModel.currentContextMenu = this.componentID;
     },
     startHideTimer() {
-      this.stopShowTimer();
+      clearTimeout(this.contextMenuShowTimer);
+      this.contextMenuShowTimer = null;
       if (!this.contextMenuIsVisible || this.contextMenuHideTimer) return;
       this.contextMenuHideTimer = setTimeout(() => {
         this.contextMenuHideTimer = null;
@@ -137,26 +134,10 @@ export default {
       else this.showContextMenu();
     },
     stopTimers() {
-      this.stopHideTimer();
-      this.stopShowTimer();
-    },
-    stopTouchHoldTimer() {
-      if (this.touchHoldTimer) {
-        clearTimeout(this.touchHoldTimer);
-        this.touchHoldTimer = null;
-      }
-    },
-    stopHideTimer() {
-      if (this.contextMenuHideTimer) {
-        clearTimeout(this.contextMenuHideTimer);
-        this.contextMenuHideTimer = null;
-      }
-    },
-    stopShowTimer() {
-      if (this.contextMenuShowTimer) {
-        clearTimeout(this.contextMenuShowTimer);
-        this.contextMenuShowTimer = null;
-      }
+      clearTimeout(this.contextMenuHideTimer);
+      clearTimeout(this.contextMenuShowTimer);
+      this.contextMenuHideTimer = null;
+      this.contextMenuShowTimer = null;
     },
   },
 };

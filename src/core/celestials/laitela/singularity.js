@@ -73,7 +73,20 @@ class SingularityMilestoneState extends GameMechanicState {
   }
 
   get completions() {
-    return Decimal.min(Decimal.floor(this.nerfCompletions(this.rawCompletions)), this.limit);
+    // Currency.singularities.value stays unchanged within normal frames until condensation; memoize to avoid recalculating effectValue per milestone
+    const s = Currency.singularities.value;
+    const unl = this.isUnlocked;
+    if (this._compCache && this._compUnl === unl &&
+      this._compSign === s.sign && this._compLayer === s.layer && this._compMag === s.mag) {
+      return this._compCache;
+    }
+    const res = Decimal.min(Decimal.floor(this.nerfCompletions(this.rawCompletions)), this.limit);
+    this._compUnl = unl;
+    this._compSign = s.sign;
+    this._compLayer = s.layer;
+    this._compMag = s.mag;
+    this._compCache = res;
+    return res;
   }
 
   get remainingSingularities() {
@@ -237,12 +250,6 @@ export const Singularity = {
   },
 
   get singularitiesGained() {
-    if (window._inSnap && this._sgSnapId === window._snapId && this._sgSnapVal !== undefined) return this._sgSnapVal;
-    const res = this._calcSingularitiesGained();
-    if (window._inSnap) { this._sgSnapId = window._snapId; this._sgSnapVal = res; }
-    return res;
-  },
-  _calcSingularitiesGained() {
     const entropicCondensing = (EndgameMastery(131).isBought && !player.disablePostReality)
       ? Decimal.pow(new Decimal(ImaginaryUpgrade(10).effectOrDefault(1)).add(1), Decimal.max(new Decimal(ImaginaryUpgrade(10).effectOrDefault(1)), 1))
       : new Decimal(ImaginaryUpgrade(10).effectOrDefault(0)).add(1);

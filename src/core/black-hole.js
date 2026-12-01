@@ -480,6 +480,7 @@ export const BlackHoles = {
     if (numberOfTicks === 1) {
       return [totalRealTime, totalGameTime.div(totalRealTime)];
     }
+    // Skip binary search when no pause is needed
     if (this.arePermanent && player.blackHoleAutoPauseMode === BLACK_HOLE_PAUSE_MODE.NO_PAUSE) {
       return [totalRealTime / numberOfTicks, totalGameTime.div(totalRealTime)];
     }

@@ -1,5 +1,5 @@
-// @ts-check
 import {
+  Autobuyers,
   bigCrunchResetRequest,
   CelestialDimensions,
   celestialEternityResetRequest,
@@ -26,7 +26,6 @@ export const cancelStickingKey = () => {
 };
 
 export const pressAKeyOnce = actionID => {
-  window._inSnap = false;
   switch (actionID) {
     case "max":
       maxAll();
@@ -61,6 +60,13 @@ export const pressAKeyOnce = actionID => {
       }
       resetForDivineStars();
       break;
+    case "toggle-autobuyers": {
+      const allDisabled = Autobuyers.unlocked.every(autobuyer => !autobuyer.isActive);
+      for (const autobuyer of Autobuyers.unlocked) {
+        autobuyer.isActive = allDisabled;
+      }
+      break;
+    }
     default:
       stuckKey.actionID = "";
       break;

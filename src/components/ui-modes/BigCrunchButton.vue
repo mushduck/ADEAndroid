@@ -11,7 +11,6 @@ export default {
   },
   methods: {
     update() {
-      // Only overlay on the Dimensions main tab
       this.shouldDisplay = !player.break && Player.canCrunch && ui.view.tab === "dimensions";
       if (!this.shouldDisplay) return;
       this.isModern = player.options.newUI;

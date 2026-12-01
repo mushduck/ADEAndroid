@@ -22,7 +22,6 @@ export function matchOnlyDeepmerge(firstObject, secondObject, ignoreKey = "") {
     }
     if (key in firstObject) {
       if (secondObject[key] instanceof Decimal) {
-        // Missing or corrupted snapshot fields construct NaN and can poison the multiplier chain
         const restored = new Decimal(firstObject[key]);
         acc[key] = Number.isNaN(restored.mag) ? new Decimal(secondObject[key]) : restored;
       } else if (secondObject[key] instanceof Set) {

@@ -50,7 +50,6 @@ export default {
     },
   },
   activated() {
-    // Re-measure CodeMirror layout when returning from keep-alive cache
     this.$nextTick(() => {
       if (AutomatorTextUI.editor) AutomatorTextUI.editor.refresh();
     });

@@ -32,8 +32,7 @@ export default {
       if (!this.headerTextColored || this.currentCEP.lt(this.rateThreshold)) return {
         "transition-duration": "0s"
       };
-      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if (this.hover && !isCoarsePointer) return {
+      if (this.hover) return {
         color: "black",
         "transition-duration": "0.2s"
       };
@@ -146,11 +145,9 @@ const CEP_BUTTON_DISPLAY_TYPE = {
       <span v-else> Celestial Eternity {{ pluralize("Point", gainedCEP) }}</span>
       <br>
       <template v-if="showCEPRate">
-        Current: {{ format(currentCEPRate, 2, 2) }} CEP/min
-        <br>
-        Peak: {{ format(peakCEPRate, 2, 2) }} CEP/min
-        <br>
-        at {{ format(peakCEPRateVal, 2, 2) }} CEP
+        <div class="c-prestige-rate-line">Current: {{ format(currentCEPRate, 2, 2) }} CEP/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakCEPRate, 2, 2) }} CEP/min</div>
+        <div class="c-prestige-rate-line">at {{ format(peakCEPRateVal, 2, 2) }} CEP</div>
       </template>
     </template>
 

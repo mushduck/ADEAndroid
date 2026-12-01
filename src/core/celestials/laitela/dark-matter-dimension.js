@@ -20,7 +20,6 @@ export const POWER_DE_PER_ASCENSION = new Decimal(500);
 
 const COST_MULT_PER_TIER = 1200;
 
-let _cdmSnapId = -1, _cdmSnapVal = null;
 export class DarkMatterDimensionState extends DimensionState {
   constructor(tier) {
     super(() => player.celestials.laitela.dimensions, tier);
@@ -49,12 +48,6 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get rawInterval() {
-    if (window._inSnap && this._riSnapId === window._snapId && this._riSnapVal !== undefined) return this._riSnapVal;
-    const res = this._calcRawInterval();
-    if (window._inSnap) { this._riSnapId = window._snapId; this._riSnapVal = res; }
-    return res;
-  }
-  _calcRawInterval() {
     const perUpgrade = INTERVAL_PER_UPGRADE;
     const tierFactor = Decimal.pow(4, this.tier - 1);
     const intervalReduction = (ExpansionPack.laitelaPack.isBought && !player.disablePostReality) ? 200 : 0;
@@ -68,12 +61,7 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get commonDarkMult() {
-    if (window._inSnap && _cdmSnapId === window._snapId && _cdmSnapVal !== null) return _cdmSnapVal;
-    const res = this._calcCommonDarkMult();
-    if (window._inSnap) { _cdmSnapId = window._snapId; _cdmSnapVal = res; }
-    return res;
-  }
-  _calcCommonDarkMult() {
+    if (!DarkMatterDimensions._inCommonDarkMultCache) return DarkMatterDimensions._commonDarkMultCache.value;
     return DC.D1.timesEffectsOf(
       SingularityMilestone.darkFromTesseracts,
       SingularityMilestone.darkFromGlyphLevel,
@@ -95,12 +83,6 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get powerDM() {
-    if (window._inSnap && this._pdmSnapId === window._snapId && this._pdmSnapVal !== undefined) return this._pdmSnapVal;
-    const res = this._calcPowerDM();
-    if (window._inSnap) { this._pdmSnapId = window._snapId; this._pdmSnapVal = res; }
-    return res;
-  }
-  _calcPowerDM() {
     if (!this.isUnlocked) return DC.D0;
     let multi = Decimal.pow(1.15, this.data.powerDMUpgrades).mul(2).add(1)
       .times(Laitela.realityReward)
@@ -116,12 +98,6 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get powerDE() {
-    if (window._inSnap && this._pdeSnapId === window._snapId && this._pdeSnapVal !== undefined) return this._pdeSnapVal;
-    const res = this._calcPowerDE();
-    if (window._inSnap) { this._pdeSnapId = window._snapId; this._pdeSnapVal = res; }
-    return res;
-  }
-  _calcPowerDE() {
     if (!this.isUnlocked || (Pelle.isDoomed && !PelleDestructionUpgrade.singularityMilestones.canBeApplied)) return DC.D0;
     const supertier = [1, 1, 1, 1, 1, 5, 12, 54, 252];
     const tierFactor = Decimal.pow(15, (this.tier - 1) * supertier[this.tier]);
@@ -151,24 +127,12 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get adjustedStartingCost() {
-    if (window._inSnap && this._ascSnapId === window._snapId && this._ascSnapVal !== undefined) return this._ascSnapVal;
-    const res = this._calcAdjustedStartingCost();
-    if (window._inSnap) { this._ascSnapId = window._snapId; this._ascSnapVal = res; }
-    return res;
-  }
-  _calcAdjustedStartingCost() {
     const tiers = [null, 0, 2, 5, 13, 108, 360, 1800, 9000];
     return Decimal.pow(COST_MULT_PER_TIER, tiers[this.tier]).times(10).times(
       SingularityMilestone.darkDimensionCostReduction.effectOrDefault(1));
   }
 
   get rawIntervalCost() {
-    if (window._inSnap && this._ricSnapId === window._snapId && this._ricSnapVal !== undefined) return this._ricSnapVal;
-    const res = this._calcRawIntervalCost();
-    if (window._inSnap) { this._ricSnapId = window._snapId; this._ricSnapVal = res; }
-    return res;
-  }
-  _calcRawIntervalCost() {
     return Decimal.pow(this.intervalCostIncrease, this.data.intervalUpgrades)
       .times(this.adjustedStartingCost).times(INTERVAL_START_COST);
   }
@@ -179,22 +143,10 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get intervalCostIncrease() {
-    if (window._inSnap && this._iciSnapId === window._snapId && this._iciSnapVal !== undefined) return this._iciSnapVal;
-    const res = this._calcIntervalCostIncrease();
-    if (window._inSnap) { this._iciSnapId = window._snapId; this._iciSnapVal = res; }
-    return res;
-  }
-  _calcIntervalCostIncrease() {
     return Decimal.pow(INTERVAL_COST_MULT, SingularityMilestone.intervalCostScalingReduction.effectOrDefault(1));
   }
 
   get rawPowerDMCost() {
-    if (window._inSnap && this._rpdmSnapId === window._snapId && this._rpdmSnapVal !== undefined) return this._rpdmSnapVal;
-    const res = this._calcRawPowerDMCost();
-    if (window._inSnap) { this._rpdmSnapId = window._snapId; this._rpdmSnapVal = res; }
-    return res;
-  }
-  _calcRawPowerDMCost() {
     return Decimal.pow(this.powerDMCostIncrease, this.data.powerDMUpgrades)
       .times(this.adjustedStartingCost).times(POWER_DM_START_COST);
   }
@@ -209,12 +161,6 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get rawPowerDECost() {
-    if (window._inSnap && this._rpdeSnapId === window._snapId && this._rpdeSnapVal !== undefined) return this._rpdeSnapVal;
-    const res = this._calcRawPowerDECost();
-    if (window._inSnap) { this._rpdeSnapId = window._snapId; this._rpdeSnapVal = res; }
-    return res;
-  }
-  _calcRawPowerDECost() {
     return Decimal.pow(this.powerDECostIncrease, this.data.powerDEUpgrades)
       .times(this.adjustedStartingCost).times(POWER_DE_START_COST);
   }
@@ -264,7 +210,6 @@ export class DarkMatterDimensionState extends DimensionState {
     if (Currency.darkMatter.gte(cost)) {
       Currency.unnerfedDarkMatter.purchase(cost);
       this.data.intervalUpgrades = this.data.intervalUpgrades.add(gained);
-      window._snapId = (window._snapId || 0) + 1;
     }
   }
 
@@ -279,7 +224,6 @@ export class DarkMatterDimensionState extends DimensionState {
     if (Currency.darkMatter.gte(cost)) {
       Currency.unnerfedDarkMatter.purchase(cost);
       this.data.powerDMUpgrades = this.data.powerDMUpgrades.add(gained);
-      window._snapId = (window._snapId || 0) + 1;
     }
   }
 
@@ -294,7 +238,6 @@ export class DarkMatterDimensionState extends DimensionState {
     if (Currency.darkMatter.gte(cost)) {
       Currency.unnerfedDarkMatter.purchase(cost);
       this.data.powerDEUpgrades = this.data.powerDEUpgrades.add(gained);
-      window._snapId = (window._snapId || 0) + 1;
     }
   }
 
@@ -323,7 +266,6 @@ export class DarkMatterDimensionState extends DimensionState {
   ascend() {
     if (this.interval.gt(this.intervalPurchaseCap)) return;
     this.data.ascensionCount = this.data.ascensionCount.add(this.affordableAscensions);
-    window._snapId = (window._snapId || 0) + 1;
   }
 
   static get dimensionCount() { return 8; }
@@ -335,7 +277,6 @@ export class DarkMatterDimensionState extends DimensionState {
     this.data.powerDEUpgrades = DC.D0;
     this.data.timeSinceLastUpdate = 0;
     this.data.ascensionCount = DC.D0;
-    window._snapId = (window._snapId || 0) + 1;
   }
 }
 
@@ -347,6 +288,22 @@ export class DarkMatterDimensionState extends DimensionState {
 export const DarkMatterDimension = DarkMatterDimensionState.createAccessor();
 
 export const DarkMatterDimensions = {
+  // All DMDs share the same singularity milestone multiplier; cache it to avoid recalculating timesEffectsOf per dimension
+  _inCommonDarkMultCache: false,
+  _commonDarkMultCache: new Lazy(() => {
+    DarkMatterDimensions._inCommonDarkMultCache = true;
+    try {
+      return DarkMatterDimension(1).commonDarkMult;
+    } finally {
+      DarkMatterDimensions._inCommonDarkMultCache = false;
+    }
+  }).invalidateOn(
+    GAME_EVENT.SINGULARITY_RESET_AFTER,
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.GAME_LOAD
+  ),
+
   /**
    * @type {DarkMatterDimension[]}
    */
@@ -379,14 +336,6 @@ export const DarkMatterDimensions = {
   },
 
   get totalPowerDE() {
-    if (window._inSnap && this._tpdeSnapId === window._snapId && this._tpdeSnapVal !== undefined) {
-      return this._tpdeSnapVal;
-    }
-    const res = this._calcTotalPowerDE();
-    if (window._inSnap) { this._tpdeSnapId = window._snapId; this._tpdeSnapVal = res; }
-    return res;
-  },
-  _calcTotalPowerDE() {
     let total = DC.D1;
     for (let de = 1; de < 9; de++) {
       total = total.times(DarkMatterDimension(de).powerDE);

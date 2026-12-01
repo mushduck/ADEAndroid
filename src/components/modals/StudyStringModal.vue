@@ -167,19 +167,7 @@ export default {
     this.$refs.input.select();
   },
   methods: {
-    onInput(event) {
-      const value = event?.target ? event.target.value : (this.$refs.input?.value ?? "");
-      this.input = value;
-    },
-    onPaste() {
-      setTimeout(() => {
-        if (this.$refs.input) this.input = this.$refs.input.value;
-      }, 0);
-    },
     update() {
-      if (!this.deleting && this.$refs.input && this.$refs.input.value !== this.input) {
-        this.input = this.$refs.input.value;
-      }
       this.canEternity = Player.canEternity;
     },
     confirm() {
@@ -248,12 +236,8 @@ export default {
       class="c-modal-input c-modal-import-tree__input"
       :class="{ 'l-delete-input' : deleting }"
       :disabled="deleting"
-      @input="onInput"
-      @compositionupdate="onInput"
-      @compositionend="onInput"
-      @change="onInput"
-      @paste="onPaste"
-      @keyup="onInput"
+      @input="input = $event.target.value"
+      @compositionend="input = $event.target.value"
       @keyup.enter="confirm"
       @keyup.esc="emitClose"
     >

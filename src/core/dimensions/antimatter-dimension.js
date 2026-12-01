@@ -292,7 +292,7 @@ function onBuyDimension(tier) {
   if (NormalChallenge(2).isRunning) player.chall2Pow = 0;
   if (NormalChallenge(4).isRunning || InfinityChallenge(1).isRunning) {
     AntimatterDimensions.resetAmountUpToTier(tier - 1);
-    if (Slabdrill.isCursed) Currency.antimatter.reset();
+    if (Slabdrill.isCursed) Currency.antinatter.reset();
   }
 
   player.postC4Tier = tier;
@@ -700,9 +700,13 @@ class AntimatterDimensionState extends DimensionState {
   }
 
   get isAvailableForPurchase() {
-    if (!EternityMilestone.unlockAllND.isReached && this.tier > DimBoost.totalBoosts.plus(4).toNumber()) return false;
-    const hasPrevTier = this.tier === 1 || AntimatterDimension(this.tier - 1).totalAmount.gt(0);
-    if (!EternityMilestone.unlockAllND.isReached && !hasPrevTier) return false;
+    if (!EternityMilestone.unlockAllND.isReached) {
+      if (this.tier > DimBoost.totalBoosts.plus(4).toNumber()) return false;
+      const prev = this.tier > 1 ? AntimatterDimension(this.tier - 1) : null;
+      // Short-circuit before falling back to totalAmount
+      const hasPrevTier = this.tier === 1 || prev.amount.gt(0) || prev.totalAmount.gt(0);
+      if (!hasPrevTier) return false;
+    }
     if (Slabdrill.isCursed) return this.tier < Math.max(Math.min(Math.floor((player.celestials.slabdrill.goodbyeTick - 30000) / 1000), 10), 2);
     return this.tier < 7 || !NormalChallenge(10).isRunning;
   }
@@ -918,17 +922,16 @@ export const AntimatterDimensions = {
   },
 
   tick(diff, realDiff) {
-    window._tickSnapId = (window._tickSnapId || 0) + 1;
-    window._inTickSnap = true;
-    try {
     // Stop producing antimatter at Big Crunch goal because all the game elements
     // are hidden when pre-break Big Crunch button is on screen.
     const hasBigCrunchGoal = !player.break || Player.isInAntimatterChallenge;
-    let pendAmount = AntimatterDimension(1).productionPerSecond;
-    let amountLost = Decimal.pow(pendAmount, 0.01);
-    let amountGained = amountLost.eq(0) ? DC.D0 : pendAmount.div(amountLost);
-    let conversionToNull = Decimal.log10(amountLost.max(1)).pow(Decimal.log10(Decimal.log10(amountLost.max(1)).max(1)));
+    let amountGained;
     if (LHC.voidRunning) {
+      // Only compute pendAmount and conversionToNull while Void is running
+      const pendAmount = AntimatterDimension(1).productionPerSecond;
+      const amountLost = Decimal.pow(pendAmount, 0.01);
+      amountGained = amountLost.eq(0) ? DC.D0 : pendAmount.div(amountLost);
+      const conversionToNull = Decimal.log10(amountLost.max(1)).pow(Decimal.log10(Decimal.log10(amountLost.max(1)).max(1)));
       Currency.nullMatter.add(conversionToNull.times(diff).div(1000));
     }
     if (hasBigCrunchGoal && Currency.antimatter.gte(Player.infinityGoal)) return;
@@ -947,7 +950,8 @@ export const AntimatterDimensions = {
     if (AntimatterDimension(1).amount.gt(0)) {
       player.requirementChecks.eternity.noAD1 = false;
     }
-    if (AntimatterDimension(8).amount.gt(0) || AntimatterDimension(8).continuumAmount.gt(0)) {
+    if (player.requirementChecks.endgame.onlyLowDims &&
+      (AntimatterDimension(8).amount.gt(0) || AntimatterDimension(8).continuumAmount.gt(0))) {
       player.requirementChecks.endgame.onlyLowDims = false;
     }
     if (!LHC.voidRunning) {
@@ -961,9 +965,5 @@ export const AntimatterDimensions = {
     }
     // Production may overshoot the goal on the final tick of the challenge
     if (hasBigCrunchGoal) Currency.antimatter.dropTo(Player.infinityGoal);
-    } finally {
-      window._inTickSnap = false;
-    }
   }
 };
-

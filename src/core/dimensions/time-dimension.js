@@ -362,9 +362,17 @@ class TimeDimensionState extends DimensionState {
       mult = compressedMultiplier(mult);
     }
 
-    if (mult.gte(TimeDimensions.OVERFLOW)) mult = Decimal.pow(10, Decimal.pow(mult.log10().div(Decimal.log10(TimeDimensions.OVERFLOW)), 1 / TimeDimensions.compressionMagnitude).times(Decimal.log10(TimeDimensions.OVERFLOW)));
+    const tdOverflow = TimeDimensions.OVERFLOW;
+    if (mult.gte(tdOverflow)) {
+      const logOverflow = Decimal.log10(tdOverflow);
+      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(logOverflow), 1 / TimeDimensions.compressionMagnitude).times(logOverflow));
+    }
 
-    if (mult.gte(TimeDimensions.OVERFLOW_SQUARED)) mult = Decimal.pow(10, Decimal.pow(mult.log10().div(Decimal.log10(TimeDimensions.OVERFLOW_SQUARED)), 1 / TimeDimensions.compressionMag2).times(Decimal.log10(TimeDimensions.OVERFLOW_SQUARED)));
+    const tdOverflow2 = TimeDimensions.OVERFLOW_SQUARED;
+    if (mult.gte(tdOverflow2)) {
+      const logOverflow2 = Decimal.log10(tdOverflow2);
+      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(logOverflow2), 1 / TimeDimensions.compressionMag2).times(logOverflow2));
+    }
 
     return mult;
   }
@@ -377,7 +385,7 @@ class TimeDimensionState extends DimensionState {
     if (EternityChallenge(11).isRunning) {
       return this.totalAmount;
     }
-    if (this.tier === this.highestProducingDimension && Alpha.isRunning && Alpha.currentStage >= 14 && Alpha.currentStage < 23) {
+    if (Alpha.isRunning && Alpha.currentStage >= 14 && Alpha.currentStage < 23 && this.tier === this.highestProducingDimension) {
       return this.totalAmount;
     }
     let production = this.totalAmount.times(this.multiplier);
@@ -553,7 +561,9 @@ export const TimeDimensions = {
       TimeDimension(1).produceCurrency(Currency.timeShards, diff);
     }
 
-    if (!TimeDimensions.all.every(d => d.tier > 8 || d.amount.eq(0)) || !TimeDimensions.all.every(d => d.tier > 8 || d.continuumAmount.eq(0))) {
+    if (player.requirementChecks.endgame.onlyLowDims &&
+      (!TimeDimensions.all.every(d => d.tier > 8 || d.amount.eq(0)) ||
+        !TimeDimensions.all.every(d => d.tier > 8 || d.continuumAmount.eq(0)))) {
       player.requirementChecks.endgame.onlyLowDims = false;
     }
 

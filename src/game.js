@@ -268,14 +268,7 @@ function totalEPMult() {
   return ep;
 }
 
-let _gepSnapId = -1, _gepSnapVal = null;
 export function gainedEternityPoints() {
-  if (window._inSnap && _gepSnapId === window._snapId && _gepSnapVal !== null) return _gepSnapVal;
-  const res = _gainedEternityPoints();
-  if (window._inSnap) { _gepSnapId = window._snapId; _gepSnapVal = res; }
-  return res;
-}
-function _gainedEternityPoints() {
   let positiveEPPowers = DC.D1;
   if (GlyphAlteration.isAdded("time")) positiveEPPowers = positiveEPPowers.times(getSecondaryGlyphEffect("timeEP"));
   if (EndgameMastery(142).isBought) positiveEPPowers = positiveEPPowers.timesEffectsOf(EndgameMastery(142));
@@ -601,7 +594,27 @@ function shouldApplyMaxThisEndgame() {
   * @param {number?} blackHolesActiveOverride A numerical value which forces all black holes up to its specified index
   *   to be active for the purposes of game speed calculation. This is only used during offline black hole stuff.
   */
+/* Game speed multiplier cache */
+let _inSpeedCache = false;
+const gameSpeedupCache = new Lazy(() => {
+  _inSpeedCache = true;
+  try { return getGameSpeedupFactor(); } finally { _inSpeedCache = false; }
+}).invalidateOn(
+  GAME_EVENT.GLYPHS_CHANGED,
+  GAME_EVENT.BLACK_HOLE_UNLOCKED,
+  GAME_EVENT.BLACK_HOLE_UPGRADE_BOUGHT,
+  GAME_EVENT.BIG_CRUNCH_AFTER,
+  GAME_EVENT.ETERNITY_RESET_AFTER,
+  GAME_EVENT.REALITY_RESET_AFTER,
+  GAME_EVENT.ENDGAME_RESET_AFTER,
+  GAME_EVENT.GAME_LOAD
+);
+
 export function getGameSpeedupFactor(effectsToConsider, _applyMaxThisEndgame, blackHolesActiveOverride) {
+  if (!_inSpeedCache && effectsToConsider === undefined && _applyMaxThisEndgame === undefined &&
+      blackHolesActiveOverride === undefined) {
+    return gameSpeedupCache.value;
+  }
   const applyMaxThisEndgame = _applyMaxThisEndgame === undefined ? shouldApplyMaxThisEndgame() : _applyMaxThisEndgame;
   let effects;
   if (effectsToConsider === undefined) {
@@ -727,11 +740,11 @@ export function realTimeMechanics(realDiff) {
   CelestialDimensions.tick(realDiff);
   DivineDimensions.tick(realDiff);
   DarkMatterDimensions.tick(realDiff);
+  Laitela._matterFactorCache.invalidate();
 
   // When storing real time, skip everything else having to do with production once stats are updated
   if (Enslaved.isStoringRealTime) {
     player.records.realTimePlayed += realDiff;
-    window._autoClockMs = (window._autoClockMs || 0) + Math.min(Number(realDiff) || 0, 1e9);
     player.records.thisInfinity.realTime += realDiff;
     player.records.thisEternity.realTime += realDiff;
     player.records.thisReality.realTime += realDiff;
@@ -750,6 +763,7 @@ export function realTimeMechanics(realDiff) {
 // equal to the update rate, but may be much larger if the game was unfocused or the device went to sleep for some time.
 // eslint-disable-next-line complexity
 export function gameLoop(passedDiff, options = {}) {
+  // FIFO cache for slog
   if (typeof Decimal !== "undefined" && !Decimal.prototype._slogCached) {
     Decimal.prototype._slogCached = true;
     const origSlog = Decimal.prototype.slog;
@@ -783,6 +797,12 @@ export function gameLoop(passedDiff, options = {}) {
   PerformanceStats.start("Game Update");
 
   EventHub.dispatch(GAME_EVENT.GAME_TICK_BEFORE);
+  gameSpeedupCache.invalidate();
+  Tickspeed._multiplierCache.invalidate();
+  Tickspeed._currentCache.invalidate();
+  InfinityDimensions._capIncreaseCache.invalidate();
+  Laitela._matterFactorCache.invalidate();
+  DarkMatterDimensions._commonDarkMultCache.invalidate();
 
   if (!window._titleSetOnce) {
     window._titleSetOnce = true;
@@ -1016,6 +1036,12 @@ export function gameLoop(passedDiff, options = {}) {
   GameCache.timeDimensionCommonMultiplier.invalidate();
   GameCache.totalIPMult.invalidate();
   GameCache.totalCIPMult.invalidate();
+  gameSpeedupCache.invalidate();
+  Tickspeed._multiplierCache.invalidate();
+  Tickspeed._currentCache.invalidate();
+  InfinityDimensions._capIncreaseCache.invalidate();
+  Laitela._matterFactorCache.invalidate();
+  DarkMatterDimensions._commonDarkMultCache.invalidate();
 
   const blackHoleDiff = realDiff;
   const fixedSpeedActive = EternityChallenge(12).isRunning || player.endgame.overcharge.isRunning || player.compression.active ||
@@ -1052,8 +1078,10 @@ export function gameLoop(passedDiff, options = {}) {
     diff = new Decimal(diff).times(getGameSpeedupFactor());
     Enslaved.currentBlackHoleStoreAmountPerMs = DC.D0;
   }
-  player.celestials.ra.peakGamespeed = Decimal.max(player.celestials.ra.peakGamespeed, getGameSpeedupFactor());
-  player.records.thisEndgame.peakGameSpeed = Decimal.max(player.records.thisEndgame.peakGameSpeed, getGameSpeedupFactor());
+  const currentGameSpeed = getGameSpeedupFactor();
+  // Reuse currentGameSpeed so peakGamespeed does not compute speedup twice
+  player.celestials.ra.peakGamespeed = Decimal.max(player.celestials.ra.peakGamespeed, currentGameSpeed);
+  player.records.thisEndgame.peakGameSpeed = Decimal.max(player.records.thisEndgame.peakGameSpeed, currentGameSpeed);
   Enslaved.isReleaseTick = false;
 
   // These need to all be done consecutively in order to minimize the chance of a reset occurring between real time
@@ -1062,7 +1090,6 @@ export function gameLoop(passedDiff, options = {}) {
   if (!Achievement(188).isUnlocked || PlayerProgress.endgameUnlocked()) {
     player.records.realTimeDoomed += realDiff;
     player.records.realTimePlayed += realDiff;
-    window._autoClockMs = (window._autoClockMs || 0) + Math.min(Number(realDiff) || 0, 1e9);
     player.records.totalTimePlayed = player.records.totalTimePlayed.add(diff);
     player.records.thisInfinity.realTime += realDiff;
     player.records.thisInfinity.time = player.records.thisInfinity.time.add(diff);
@@ -1264,6 +1291,7 @@ export function gameLoop(passedDiff, options = {}) {
 
   const gain = Decimal.clampMin(FreeTickspeed.fromShards(Currency.timeShards.value).newAmount.sub(player.totalTickGained), 0);
   player.totalTickGained = player.totalTickGained.add(gain);
+  Tickspeed._currentCache.invalidate();
 
   updatePrestigeRates();
   tryCompleteInfinityChallenges();
@@ -1278,11 +1306,14 @@ export function gameLoop(passedDiff, options = {}) {
   Currency.dilatedTime.add(getDilationGainPerSecond().times(realDiff).div(1000));
 
   updateTachyonGalaxies();
+  Tickspeed._multiplierCache.invalidate();
+  Tickspeed._currentCache.invalidate();
   Currency.timeTheorems.add(getTTPerSecond().times(Alpha.isRunning || Slabdrill.isCursed ? realDiff : diff).div(1000));
   Currency.endgameSkills.add(getESPerSecond().times(realDiff).div(1000));
   InfinityDimensions.tryAutoUnlock();
 
   BlackHoles.updatePhases(blackHoleDiff);
+  gameSpeedupCache.invalidate();
 
   if (Effarig.isRunning && Effarig.currentStage === EFFARIG_STAGES.ENDGAME) {
     recalculateAllGlyphs();
@@ -1330,6 +1361,7 @@ export function gameLoop(passedDiff, options = {}) {
   const afterMassOverflow = Decimal.pow(Decimal.max(beforeOverflow.times(afterOverflow).div(CelestialDimensions.MASS_OVERFLOW), 1), 1 / CelestialDimensions.MASS_OVERFLOW_MAG);
   const totalPending = player.endgame.celDimExpansion.isBroken ? beforeMassOverflow.times(afterMassOverflow) : Decimal.min(beforeMassOverflow.times(afterMassOverflow), DC.NUMMAX);
   player.endgame.celestialMatter = totalPending;
+  gameSpeedupCache.invalidate();
   player.records.thisCelestialInfinity.maxCM = player.records.thisCelestialInfinity.maxCM.max(totalPending);
   player.records.thisCelestialEternity.maxCM = player.records.thisCelestialEternity.maxCM.max(totalPending);
   player.records.thisCelestialReality.maxCM = player.records.thisCelestialReality.maxCM.max(totalPending);
@@ -1451,6 +1483,7 @@ export function gameLoop(passedDiff, options = {}) {
   AutomatorBackend.update(realDiff);
   Pelle.gameLoop(realDiff);
   GalaxyGenerator.loop(realDiff);
+  Tickspeed._multiplierCache.invalidate();
   GameEnd.gameLoop(realDiff);
   LHC.gameLoop(realDiff);
   tryAdvanceSector();
@@ -1460,7 +1493,7 @@ export function gameLoop(passedDiff, options = {}) {
   player.endgame.overcharge.chargesLeft.eternal = player.endgame.overcharge.completions.eter - player.endgame.overcharge.charged.eternal.size;
   player.endgame.overcharge.chargesLeft.complex = player.endgame.overcharge.completions.chall - player.endgame.overcharge.charged.complex.size;
   player.endgame.overcharge.chargesLeft.temporal = player.endgame.overcharge.completions.ts - player.endgame.overcharge.charged.temporal.size;
-  quoteCheck();
+  if (window._tickCounter % 5 === 0) quoteCheck();
 
   if (!Enslaved.canAmplify) {
     Enslaved.boostReality = false;
@@ -1486,58 +1519,83 @@ export function gameLoop(passedDiff, options = {}) {
 }
 
 function updatePrestigeRates() {
-  const currentIPmin = gainedInfinityPoints().dividedBy(Math.clampMin(0.0005, Time.thisInfinityRealTime.totalMinutes.toNumber()));
-  if (currentIPmin.gt(player.records.thisInfinity.bestIPmin) && Player.canCrunch) {
-    player.records.thisInfinity.bestIPmin = currentIPmin;
-    player.records.thisInfinity.bestIPminVal = gainedInfinityPoints();
+  if (Player.canCrunch) {
+    const ip = gainedInfinityPoints();
+    const currentIPmin = ip.dividedBy(Math.clampMin(0.0005, Time.thisInfinityRealTime.totalMinutes.toNumber()));
+    if (currentIPmin.gt(player.records.thisInfinity.bestIPmin)) {
+      player.records.thisInfinity.bestIPmin = currentIPmin;
+      player.records.thisInfinity.bestIPminVal = ip;
+    }
   }
 
-  const currentEPmin = gainedEternityPoints().dividedBy(Math.clampMin(0.0005, Time.thisEternityRealTime.totalMinutes.toNumber()));
-  if (currentEPmin.gt(player.records.thisEternity.bestEPmin) && Player.canEternity) {
-    player.records.thisEternity.bestEPmin = currentEPmin;
-    player.records.thisEternity.bestEPminVal = gainedEternityPoints();
+  if (Player.canEternity) {
+    const ep = gainedEternityPoints();
+    const currentEPmin = ep.dividedBy(Math.clampMin(0.0005, Time.thisEternityRealTime.totalMinutes.toNumber()));
+    if (currentEPmin.gt(player.records.thisEternity.bestEPmin)) {
+      player.records.thisEternity.bestEPmin = currentEPmin;
+      player.records.thisEternity.bestEPminVal = ep;
+    }
   }
 
-  const currentRSmin = Effarig.shardsGained.div(Decimal.clampMin(0.0005, Time.thisRealityRealTime.totalMinutes));
-  if (currentRSmin.gt(player.records.thisReality.bestRSmin) && isRealityAvailable()) {
-    player.records.thisReality.bestRSmin = currentRSmin;
-    player.records.thisReality.bestRSminVal = Effarig.shardsGained;
+  if (isRealityAvailable()) {
+    const rs = Effarig.shardsGained;
+    const currentRSmin = rs.div(Decimal.clampMin(0.0005, Time.thisRealityRealTime.totalMinutes));
+    if (currentRSmin.gt(player.records.thisReality.bestRSmin)) {
+      player.records.thisReality.bestRSmin = currentRSmin;
+      player.records.thisReality.bestRSminVal = rs;
+    }
   }
 
-  const currentCPmin = gainedCelestialPoints().div(Decimal.clampMin(0.0005, Time.thisEndgameRealTime.totalMinutes));
-  if (currentCPmin.gt(player.records.thisEndgame.bestCPmin) && isEndgameAvailable()) {
-    player.records.thisEndgame.bestCPmin = currentCPmin;
-    player.records.thisEndgame.bestCPminVal = gainedCelestialPoints();
+  if (isEndgameAvailable()) {
+    const cp = gainedCelestialPoints();
+    const currentCPmin = cp.div(Decimal.clampMin(0.0005, Time.thisEndgameRealTime.totalMinutes));
+    if (currentCPmin.gt(player.records.thisEndgame.bestCPmin)) {
+      player.records.thisEndgame.bestCPmin = currentCPmin;
+      player.records.thisEndgame.bestCPminVal = cp;
+    }
+
+    const dp = gainedDoomedParticles();
+    const currentDPmin = dp.div(Decimal.clampMin(0.0005, Time.thisEndgameRealTime.totalMinutes));
+    if (currentDPmin.gt(player.records.thisEndgame.bestDPmin)) {
+      player.records.thisEndgame.bestDPmin = currentDPmin;
+      player.records.thisEndgame.bestDPminVal = dp;
+    }
   }
 
-  const currentDPmin = gainedDoomedParticles().div(Decimal.clampMin(0.0005, Time.thisEndgameRealTime.totalMinutes));
-  if (currentDPmin.gt(player.records.thisEndgame.bestDPmin) && isEndgameAvailable()) {
-    player.records.thisEndgame.bestDPmin = currentDPmin;
-    player.records.thisEndgame.bestDPminVal = gainedDoomedParticles();
+  if (Currency.celestialMatter.gte(DC.NUMMAX)) {
+    const cip = gainedCelestialInfinityPoints();
+    const currentCIPmin = cip.dividedBy(Math.clampMin(0.0005, Time.thisCelestialInfinityRealTime.totalMinutes));
+    if (currentCIPmin.gt(player.records.thisCelestialInfinity.bestCIPmin)) {
+      player.records.thisCelestialInfinity.bestCIPmin = currentCIPmin;
+      player.records.thisCelestialInfinity.bestCIPminVal = cip;
+    }
   }
 
-  const currentCIPmin = gainedCelestialInfinityPoints().dividedBy(Decimal.clampMin(0.0005, Time.thisCelestialInfinityRealTime.totalMinutes));
-  if (currentCIPmin.gt(player.records.thisCelestialInfinity.bestCIPmin) && Currency.celestialMatter.gte(DC.NUMMAX)) {
-    player.records.thisCelestialInfinity.bestCIPmin = currentCIPmin;
-    player.records.thisCelestialInfinity.bestCIPminVal = gainedCelestialInfinityPoints();
+  if (Currency.celestialInfinityPoints.gte(DC.NUMMAX)) {
+    const cep = gainedCelestialEternityPoints();
+    const currentCEPmin = cep.dividedBy(Decimal.clampMin(0.0005, Time.thisCelestialEternityRealTime.totalMinutes));
+    if (currentCEPmin.gt(player.records.thisCelestialEternity.bestCEPmin)) {
+      player.records.thisCelestialEternity.bestCEPmin = currentCEPmin;
+      player.records.thisCelestialEternity.bestCEPminVal = cep;
+    }
   }
 
-  const currentCEPmin = gainedCelestialEternityPoints().dividedBy(Decimal.clampMin(0.0005, Time.thisCelestialEternityRealTime.totalMinutes));
-  if (currentCEPmin.gt(player.records.thisCelestialEternity.bestCEPmin) && Currency.celestialInfinityPoints.gte(DC.NUMMAX)) {
-    player.records.thisCelestialEternity.bestCEPmin = currentCEPmin;
-    player.records.thisCelestialEternity.bestCEPminVal = gainedCelestialEternityPoints();
+  if (Currency.divineMatter.gte(DC.NUMMAX)) {
+    const vs = gainedDivineStars();
+    const currentVSmin = vs.dividedBy(Decimal.clampMin(0.0005, Time.thisCondenseRealTime.totalMinutes));
+    if (currentVSmin.gt(player.records.thisCondense.bestVSmin)) {
+      player.records.thisCondense.bestVSmin = currentVSmin;
+      player.records.thisCondense.bestVSminVal = vs;
+    }
   }
 
-  const currentVSmin = gainedDivineStars().dividedBy(Decimal.clampMin(0.0005, Time.thisCondenseRealTime.totalMinutes));
-  if (currentVSmin.gt(player.records.thisCondense.bestVSmin) && Currency.divineMatter.gte(DC.NUMMAX)) {
-    player.records.thisCondense.bestVSmin = currentVSmin;
-    player.records.thisCondense.bestVSminVal = gainedDivineStars();
-  }
-
-  const currentNebmin = gainedNebulae().dividedBy(Decimal.clampMin(0.0005, Time.thisSupernovaRealTime.totalMinutes));
-  if (currentNebmin.gt(player.records.thisSupernova.bestNebmin) && Currency.divineStars.gte(DC.NUMMAX)) {
-    player.records.thisSupernova.bestNebmin = currentNebmin;
-    player.records.thisSupernova.bestNebminVal = gainedNebulae();
+  if (Currency.divineStars.gte(DC.NUMMAX)) {
+    const neb = gainedNebulae();
+    const currentNebmin = neb.dividedBy(Decimal.clampMin(0.0005, Time.thisSupernovaRealTime.totalMinutes));
+    if (currentNebmin.gt(player.records.thisSupernova.bestNebmin)) {
+      player.records.thisSupernova.bestNebmin = currentNebmin;
+      player.records.thisSupernova.bestNebminVal = neb;
+    }
   }
 }
 
@@ -1901,9 +1959,7 @@ function afterSimulation(seconds, playerBefore) {
   }
 
   GameUI.notify.showBlackHoles = true;
-  // Restore UI updates and perform one full flush
   GameUI.suppressUpdates = false;
-  GameUI._forceNextFlush = true;
   GameUI.update();
 }
 
@@ -1917,7 +1973,6 @@ export function simulateTime(seconds, real, fast) {
   if (seconds <= 0) return;
   let ticks = Math.floor(seconds * 20);
   GameUI.notify.showBlackHoles = false;
-  // Skip UI updates during simulation (only the progress bar needs updating)
   GameUI.suppressUpdates = true;
 
   // Limit the tick count (this also applies if the black hole is unlocked)
@@ -1999,14 +2054,11 @@ export function simulateTime(seconds, real, fast) {
     // Fast simulations are always 50 ticks. They're done in this weird countdown way because
     // we want to be able to call the same function that we call when using async code (to avoid
     // duplicating functions), and that function expects a parameter saying how many ticks are remaining.
-    try {
-      for (let remaining = 50; remaining > 0; remaining--) {
-        loopFn(remaining);
-      }
-      GameStorage.postLoadStuff();
-    } finally {
-      afterSimulation(seconds, playerStart);
+    for (let remaining = 50; remaining > 0; remaining--) {
+      loopFn(remaining);
     }
+    GameStorage.postLoadStuff();
+    afterSimulation(seconds, playerStart);
   } else {
     const progress = {};
     ui.view.modal.progressBar = {};
@@ -2068,12 +2120,7 @@ export function simulateTime(seconds, real, fast) {
           afterSimulation(seconds, playerStart);
         },
         progress
-      }).catch(err => {
-      GameUI.notify.showBlackHoles = true;
-      GameUI.suppressUpdates = false;
-      GameUI.update();
-      throw err;
-    });
+      });
   }
 }
 
@@ -2113,6 +2160,7 @@ export function browserCheck() {
 }
 
 export function init() {
+  GameCache.gameSpeedupFactor = gameSpeedupCache;
   // eslint-disable-next-line no-console
   console.log("🌌 Antimatter Dimensions: Endgame Update 🌌");
   if (DEV) {

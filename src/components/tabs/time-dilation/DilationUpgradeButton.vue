@@ -4,6 +4,7 @@ import CustomizeableTooltip from "@/components/CustomizeableTooltip";
 import DescriptionDisplay from "@/components/DescriptionDisplay";
 import EffectDisplay from "@/components/EffectDisplay";
 import PrimaryToggleButton from "@/components/PrimaryToggleButton";
+import { upgradeLongPressMixin } from "@/components/tabs/upgrade-long-press-mixin";
 
 export default {
   name: "DilationUpgradeButton",
@@ -14,6 +15,7 @@ export default {
     CostDisplay,
     CustomizeableTooltip
   },
+  mixins: [upgradeLongPressMixin],
   props: {
     upgrade: {
       type: Object,
@@ -69,7 +71,8 @@ export default {
     isUseless() {
       const tpip = (this.upgrade.id === 3 && !PelleDestructionUpgrade.x3TPUpgrade.canBeApplied) || (this.upgrade.id === 7 && !PelleDestructionUpgrade.reenableIPDilationUpgrade.canBeApplied);
       return Pelle.isDoomed && tpip;
-    }
+    },
+    isTouchDevice: () => GameUI.touchDevice || window.innerWidth <= 768
   },
   watch: {
     isAutobuyerOn(newValue) {
@@ -105,6 +108,9 @@ export default {
       if (!this.isBought) {
         this.isAffordable = upgrade.isAffordable;
       }
+    },
+    onHoverStart() {
+      if (!this.isTouchDevice) this.isHovering = true;
     }
   }
 };
@@ -113,10 +119,15 @@ export default {
 <template>
   <div class="l-spoon-btn-group">
     <button
-      :ach-tooltip="timeEstimate"
+      :ach-tooltip="isTouchDevice ? null : timeEstimate"
       :class="classObject"
-      @click="upgrade.purchase()"
-      @mouseover="isHovering = true"
+      @click="handleUpgradeClick"
+      @contextmenu.prevent="onUpgradeContextMenu"
+      @touchstart.passive="onBtnTouchStart"
+      @touchmove.passive="onBtnTouchMove"
+      @touchend="clearLongPress"
+      @touchcancel="clearLongPress"
+      @mouseover="onHoverStart"
       @mouseleave="isHovering = false"
     >
       <CustomizeableTooltip

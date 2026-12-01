@@ -11,7 +11,6 @@ export default {
   data() {
     return {
       input: "",
-      lastParsedInput: null,
       isValid: false,
       hasExtraData: false,
       scriptName: "",
@@ -89,28 +88,10 @@ export default {
   },
   methods: {
     onInput(event) {
-      const value = event?.target ? event.target.value : (this.$refs.input?.value ?? "");
-      this.input = value;
-      this.parseInput();
-    },
-    onPaste() {
-      setTimeout(() => {
-        if (this.$refs.input) {
-          this.input = this.$refs.input.value;
-          this.parseInput();
-        }
-      }, 0);
+      this.input = event.target.value;
+      this.update();
     },
     update() {
-      if (this.$refs.input && this.$refs.input.value !== this.input) {
-        this.input = this.$refs.input.value;
-      }
-      if (this.input !== this.lastParsedInput) {
-        this.parseInput();
-      }
-    },
-    parseInput() {
-      this.lastParsedInput = this.input;
       // We need to sequentially parse full data and then single script data in order to handle both in the same modal.
       // Parsing order doesn't matter due to the fact that export formatting means it's only ever one or the other.
       let parsed = AutomatorBackend.parseFullScriptData(this.input);
@@ -167,11 +148,7 @@ export default {
       type="text"
       class="c-modal-input c-modal-import__input"
       @input="onInput"
-      @compositionupdate="onInput"
       @compositionend="onInput"
-      @change="onInput"
-      @paste="onPaste"
-      @keyup="onInput"
       @keyup.enter="importSave"
       @keyup.esc="emitClose"
     >

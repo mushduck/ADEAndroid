@@ -1,5 +1,4 @@
 <script>
-// @ts-check
 import { PlayerProgress } from "../../core/player-progress";
 import { pressAKeyOnce, stuckKey } from "../../core/sticky-keys";
 import FloatButton from "./FloatButton";
@@ -40,7 +39,8 @@ export default {
         { actionId: "cel-max", label: "Cel Max", show: this.showCelMaxButton },
         { actionId: "cel-big-crunch", label: "Cel Crunch", show: this.showCelBigCrunchButton },
         { actionId: "cel-eternity", label: "Cel Eter", show: this.showCelEternityButton },
-        { actionId: "condense", label: "Condense", show: this.showCondenseButton }
+        { actionId: "condense", label: "Condense", show: this.showCondenseButton },
+        { actionId: "toggle-autobuyers", label: "Toggle\nAuto", show: true, stickable: false }
       ];
     },
     visibleButtons() {
@@ -99,17 +99,10 @@ export default {
     onPageBtnDown(e) {
       if (e.button && e.button !== 0) return;
       e.preventDefault();
-      if (window.getSelection) {
-        const sel = window.getSelection();
-        if (sel && sel.removeAllRanges) sel.removeAllRanges();
-      }
+      window.getSelection()?.removeAllRanges();
       this.pagePointerId = e.pointerId;
       this.didLongPress = false;
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture failures
-      }
+      e.currentTarget.setPointerCapture?.(e.pointerId);
       clearTimeout(this.pageHoldTimer);
       if (this.isCollapsed) return;
       this.pageHoldTimer = setTimeout(() => {
@@ -122,12 +115,8 @@ export default {
       clearTimeout(this.pageHoldTimer);
       this.pageHoldTimer = 0;
       this.pagePointerId = null;
-      try {
-        if (e.currentTarget.hasPointerCapture && e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        // Ignore release failures
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
       }
       if (this.didLongPress) {
         this.didLongPress = false;
@@ -206,6 +195,7 @@ export default {
         :action-id="btn.actionId"
         :label="btn.label"
         :show="btn.show"
+        :stickable="btn.stickable !== false"
       />
     </template>
   </div>

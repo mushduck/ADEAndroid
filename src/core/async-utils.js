@@ -52,16 +52,15 @@ window.Async = {
       // Disable async if we're already doing async
       this.enabled = false;
       const runResult = this._run(fun, maxIter, config);
-      return (config.then ? runResult.then(() => config.then()) : runResult)
-        .finally(() => {
-          this.enabled = true;
-        });
+      return config.then ? runResult.then(() => {
+        config.then();
+        this.enabled = true;
+      }) : runResult.then(() => this.enabled = true);
     }
     for (let i = maxIter; i > 0; i--) {
       fun(i);
     }
     if (config.then) config.then();
-    return undefined;
   },
   /**
    * @private
@@ -75,14 +74,11 @@ window.Async = {
     const sleepTime = config.sleepTime || 1;
     if (!config.progress.remaining) return;
     if (config.asyncEntry) config.asyncEntry(config.progress.maxIter - config.progress.remaining);
-    try {
-      do {
-        await this.sleepPromise(sleepTime);
-        config.progress.remaining = this.runForTime(fun, config.progress.remaining, config);
-        if (config.asyncProgress) config.asyncProgress(config.progress.maxIter - config.progress.remaining);
-      } while (config.progress.remaining > 0);
-    } finally {
-      if (config.asyncExit) config.asyncExit();
-    }
+    do {
+      await this.sleepPromise(sleepTime);
+      config.progress.remaining = this.runForTime(fun, config.progress.remaining, config);
+      if (config.asyncProgress) config.asyncProgress(config.progress.maxIter - config.progress.remaining);
+    } while (config.progress.remaining > 0);
+    if (config.asyncExit) config.asyncExit();
   }
 };

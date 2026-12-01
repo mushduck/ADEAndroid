@@ -1,5 +1,5 @@
 <script>
-import HoverMenu from "./HoverMenu";
+import HoverMenu from "@/components/tabs/time-studies/tt-shop/HoverMenu";
 
 export default {
   name: "EndgameMasterySaveLoadButton",

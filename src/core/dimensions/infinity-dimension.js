@@ -172,12 +172,6 @@ class InfinityDimensionState extends DimensionState {
   }
 
   get multiplier() {
-    if (window._inSnap && this._mSnapId === window._snapId && this._mSnapVal !== undefined) return this._mSnapVal;
-    const res = this._calcMultiplier();
-    if (window._inSnap) { this._mSnapId = window._snapId; this._mSnapVal = res; }
-    return res;
-  }
-  _calcMultiplier() {
     const tier = this.tier;
     if (EternityChallenge(11).isRunning) return DC.D1;
     let mult = GameCache.infinityDimensionCommonMultiplier.value
@@ -278,9 +272,17 @@ class InfinityDimensionState extends DimensionState {
 
     if (player.universes.current === 1) mult = dilateMultiplier(mult, Decimal.pow(0.1, Decimal.pow(0.9, Currency.relativisticParticles.value.max(10).log10().log10().pow(2))));
 
-    if (mult.gte(InfinityDimensions.OVERFLOW)) mult = Decimal.pow(10, Decimal.pow(mult.log10().div(Decimal.log10(InfinityDimensions.OVERFLOW)), 1 / InfinityDimensions.compressionMagnitude).times(Decimal.log10(InfinityDimensions.OVERFLOW)));
+    const idOverflow = InfinityDimensions.OVERFLOW;
+    if (mult.gte(idOverflow)) {
+      const logOverflow = Decimal.log10(idOverflow);
+      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(logOverflow), 1 / InfinityDimensions.compressionMagnitude).times(logOverflow));
+    }
 
-    if (mult.gte(InfinityDimensions.OVERFLOW_SQUARED)) mult = Decimal.pow(10, Decimal.pow(mult.log10().div(Decimal.log10(InfinityDimensions.OVERFLOW_SQUARED)), 1 / InfinityDimensions.compressionMag2).times(Decimal.log10(InfinityDimensions.OVERFLOW_SQUARED)));
+    const idOverflow2 = InfinityDimensions.OVERFLOW_SQUARED;
+    if (mult.gte(idOverflow2)) {
+      const logOverflow2 = Decimal.log10(idOverflow2);
+      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(logOverflow2), 1 / InfinityDimensions.compressionMag2).times(logOverflow2));
+    }
 
     return mult;
   }
@@ -522,7 +524,24 @@ export const InfinityDimensions = {
     }
   },
 
+  // Cache capIncrease to avoid recalculating Tesseracts.capIncrease() for ID caps and softcaps
+  _inCapCache: false,
+  _capIncreaseCache: new Lazy(() => {
+    InfinityDimensions._inCapCache = true;
+    try {
+      return InfinityDimensions.capIncrease;
+    } finally {
+      InfinityDimensions._inCapCache = false;
+    }
+  }).invalidateOn(
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.SINGULARITY_RESET_AFTER,
+    GAME_EVENT.GAME_LOAD
+  ),
+
   get capIncrease() {
+    if (!this._inCapCache) return this._capIncreaseCache.value;
     return Decimal.floor(Tesseracts.capIncrease());
   },
 
@@ -553,7 +572,9 @@ export const InfinityDimensions = {
       InfinityDimension(1).produceCurrency(Currency.infinityPower, diff);
     }
 
-    if (!InfinityDimensions.all.every(d => d.tier > 8 || d.amount.eq(0)) || !InfinityDimensions.all.every(d => d.tier > 8 || d.continuumAmount.eq(0))) {
+    if (player.requirementChecks.endgame.onlyLowDims &&
+      (!InfinityDimensions.all.every(d => d.tier > 8 || d.amount.eq(0)) ||
+        !InfinityDimensions.all.every(d => d.tier > 8 || d.continuumAmount.eq(0)))) {
       player.requirementChecks.endgame.onlyLowDims = false;
     }
 

@@ -30,8 +30,7 @@ export default {
       if (!this.headerTextColored || this.currentNeb.lt(this.rateThreshold)) return {
         "transition-duration": "0s"
       };
-      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if (this.hover && !isCoarsePointer) return {
+      if (this.hover) return {
         color: "black",
         "transition-duration": "0.2s"
       };
@@ -120,12 +119,9 @@ export default {
         <span v-else> {{ pluralize("Nebula", gainedNeb) }}</span>
       </b>
       <template v-if="showNebRate">
-        <br>
-        Current: {{ format(currentNebRate, 2) }} Neb/min
-        <br>
-        Peak: {{ format(peakNebRate, 2) }} Neb/min
-        <br>
-        at {{ format(peakNebRateVal, 2) }} Neb
+        <div class="c-prestige-rate-line">Current: {{ format(currentNebRate, 2) }} Neb/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakNebRate, 2) }} Neb/min</div>
+        <div class="c-prestige-rate-line">at {{ format(peakNebRateVal, 2) }} Neb</div>
       </template>
       <div v-else />
     </template>

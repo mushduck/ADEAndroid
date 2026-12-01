@@ -61,7 +61,6 @@ export const Slabdrill = {
     chaosCores: () => player.dilation.active || !Slabdrill.isCursed ? DC.D1 : Slabdrill.power.div(1e15).add(1).log10().add(1).pow(7)
   },
   realityWarp() {
-    // Disallow entering Slabdrill's curse while Void is active so exiting Void cannot unlock Slabdrill's post-reality lock
     if (player.endgame.largeHadronCollider.void.isRunning) return;
     player.disablePostReality = true;
     Endgame.resetNoReward();
@@ -73,7 +72,6 @@ export const Slabdrill = {
     AutomatorBackend.stop();
     clearCelestialRuns();
     player.celestials.slabdrill.isCursed = true;
-    // Endgame.resetNoReward may reset disablePostReality; recompute lock from active run state
     syncPostRealityLock();
     recalculateAllGlyphs();
     Tab.dimensions.antimatter.show(false);
@@ -105,7 +103,6 @@ export const Slabdrill = {
   },
   enterCore(coreJump = false) {
     player.celestials.slabdrill.records = matchOnlyDeepmerge(player, player.celestials.slabdrill.records, "eternityChalls");
-    // Consistent with realityWarp / Alpha / Effarig: clear discharges and automator before entering Core
     disChargeAllPerkUpgrades();
     disChargeAll();
     disChargeAllBreakUpgrades();
@@ -119,9 +116,7 @@ export const Slabdrill = {
     }
     player.celestials.slabdrill.core.isActive = true;
     player.break = true;
-    // Disable Continuum inside Core (restored from snapshot on exit)
     Laitela.setContinuum(false);
-    // Core locks post-reality content; recompute lock state
     syncPostRealityLock();
     Tab.dimensions.antimatter.show(!coreJump);
   },

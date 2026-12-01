@@ -287,15 +287,6 @@ export const Pelle = {
     return remainingAchs;
   },
 
-  get disabledAchievementsSet() {
-    const key = `${window._tickCounter || 0}|${window._logicEventVersion || 0}`;
-    if (this._dasTick !== key || !this._dasSet) {
-      this._dasSet = new Set(this.disabledAchievements);
-      this._dasTick = key;
-    }
-    return this._dasSet;
-  },
-
   get uselessInfinityUpgrades() {
     let remainingInfUpgs = [];
     if (!PelleDestructionUpgrade.passiveIPGen.canBeApplied) remainingInfUpgs.push("passiveGen");
@@ -323,14 +314,13 @@ export const Pelle = {
     return remainingTSs;
   },
 
-  /**
-   * Cached Set per tick/event version: TimeStudyButton calls this on every update().
-   */
+  // Time Studies check disabled status on every update; cache uselessTimeStudies
+  // as a Set per tick for O(1) lookup instead of O(n) scans
   get uselessTimeStudiesSet() {
-    const key = `${window._tickCounter || 0}|${window._logicEventVersion || 0}`;
-    if (this._utsTick !== key || !this._utsSet) {
+    const tick = window._tickCounter || 0;
+    if (this._utsTick !== tick || !this._utsSet) {
       this._utsSet = new Set(this.uselessTimeStudies);
-      this._utsTick = key;
+      this._utsTick = tick;
     }
     return this._utsSet;
   },
@@ -687,25 +677,29 @@ EventHub.logic.on(GAME_EVENT.GAME_TICK_AFTER, () => {
   if (player.celestials.pelle.records.totalEndgameAntimatter.gte(DC.E9E15) && player.endgames >= 1) Pelle.quotes.end2.show();
 });
 EventHub.logic.on(GAME_EVENT.GAME_TICK_AFTER, () => {
-  if (Pelle.isDoomed && (PelleAchievementUpgrade.all.filter(u => u.canBeApplied).length >= 1 || PelleDestructionUpgrade.all.filter(u => u.canBeApplied).length >= 1)) {
+  if (!Pelle.isDoomed) return;
+  if (!Pelle.quotes.disable.isUnlocked &&
+      (PelleAchievementUpgrade.all.some(u => u.canBeApplied) || PelleDestructionUpgrade.all.some(u => u.canBeApplied))) {
     Pelle.quotes.disable.show();
   }
-  if (Pelle.isDoomed && PelleDestructionUpgrade.disableGalaxyNerf.canBeApplied) {
+  if (!Pelle.quotes.galaxyDebuffDisable.isUnlocked && PelleDestructionUpgrade.disableGalaxyNerf.canBeApplied) {
     Pelle.quotes.galaxyDebuffDisable.show();
   }
-  if (Pelle.isDoomed && Achievement(196).isUnlocked) {
+  if (!Pelle.quotes.allPelleAchs.isUnlocked && Achievement(196).isUnlocked) {
     Pelle.quotes.allPelleAchs.show();
   }
-  if (Pelle.isDoomed && Achievement(204).isUnlocked) {
+  if (!Pelle.quotes.allPelleNerfs.isUnlocked && Achievement(204).isUnlocked) {
     Pelle.quotes.allPelleNerfs.show();
   }
 });
 EventHub.logic.on(GAME_EVENT.GAME_TICK_AFTER, () => {
-  if (PelleStrikeUpgrade.all.filter(u => u.canBeApplied).length >= 1) Pelle.quotes.strikeDisable1.show();
-  if (PelleStrikeUpgrade.all.filter(u => u.canBeApplied).length >= 2) Pelle.quotes.strikeDisable2.show();
-  if (PelleStrikeUpgrade.all.filter(u => u.canBeApplied).length >= 3) Pelle.quotes.strikeDisable3.show();
-  if (PelleStrikeUpgrade.all.filter(u => u.canBeApplied).length >= 4) Pelle.quotes.strikeDisable4.show();
-  if (PelleStrikeUpgrade.all.filter(u => u.canBeApplied).length >= 5) Pelle.quotes.strikeDisable5.show();
+  if (Pelle.quotes.strikeDisable5.isUnlocked) return;
+  const count = PelleStrikeUpgrade.all.countWhere(u => u.canBeApplied);
+  if (count >= 1) Pelle.quotes.strikeDisable1.show();
+  if (count >= 2) Pelle.quotes.strikeDisable2.show();
+  if (count >= 3) Pelle.quotes.strikeDisable3.show();
+  if (count >= 4) Pelle.quotes.strikeDisable4.show();
+  if (count >= 5) Pelle.quotes.strikeDisable5.show();
 });
 EventHub.logic.on(GAME_EVENT.GAME_TICK_AFTER, () => {
   if (Glyphs.activeWithoutCompanion.length > 0) player.requirementChecks.endgame.noGlyphsDoomed = false;

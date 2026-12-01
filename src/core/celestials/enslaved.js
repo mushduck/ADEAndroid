@@ -300,7 +300,14 @@ export const Tesseracts = {
   },
 
   get extra() {
-    return Math.max(Math.max((this.rawExtra - this.freeSoftcapStart) * (1 / (1 + ((this.rawExtra - this.freeSoftcapStart) / this.freeSoftcapStart))), 0) + Math.min(this.rawExtra, this.freeSoftcapStart), Alpha.isDestroyed ? (Math.min(this.rawExtra, this.freeSoftcapStart) * (Math.log10(Math.max(this.rawExtra - this.freeSoftcapStart, 1)) + 1)) : 0);
+    const raw = this.rawExtra;
+    const softcap = this.freeSoftcapStart;
+    const diff = raw - softcap;
+    const capped = Math.min(raw, softcap);
+    return Math.max(
+      Math.max(diff * (1 / (1 + (diff / softcap))), 0) + capped,
+      Alpha.isDestroyed ? (capped * (Math.log10(Math.max(diff, 1)) + 1)) : 0
+    );
   },
 
   get totalMult() {
@@ -316,12 +323,14 @@ export const Tesseracts = {
     if (!this.canBuyTesseract) return;
     if (GameEnd.creditsEverClosed) return;
     player.celestials.enslaved.tesseracts++;
+    InfinityDimensions._capIncreaseCache.invalidate();
   },
 
   buyMaxTesseract() {
     if (!this.canBuyTesseract) return;
     if (GameEnd.creditsEverClosed) return;
     player.celestials.enslaved.tesseracts += this.amountNeeded.toNumber();
+    InfinityDimensions._capIncreaseCache.invalidate();
   },
 
   costs(index) {
