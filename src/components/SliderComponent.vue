@@ -544,7 +544,9 @@ export default {
       this.computedFixedValue()
     },
     reverse() {
-      this.$refs.process.style.cssText = ''
+      if (this.$refs.process) {
+        this.$refs.process.style.cssText = ''
+      }
       this.refresh()
     },
   },
@@ -559,7 +561,7 @@ export default {
       document.addEventListener('keydown', this.handleKeydown)
       document.addEventListener('keyup', this.handleKeyup)
       window.addEventListener('resize', this.refresh)
-      if (this.isRange && this.tooltipMerge) {
+      if (this.isRange && this.tooltipMerge && this.$refs.dot0 && this.$refs.dot1) {
         this.$refs.dot0.addEventListener('transitionend', this.handleOverlapTooltip)
         this.$refs.dot1.addEventListener('transitionend', this.handleOverlapTooltip)
       }
@@ -574,7 +576,7 @@ export default {
       document.removeEventListener('keydown', this.handleKeydown)
       document.removeEventListener('keyup', this.handleKeyup)
       window.removeEventListener('resize', this.refresh)
-      if (this.isRange && this.tooltipMerge) {
+      if (this.isRange && this.tooltipMerge && this.$refs.dot0 && this.$refs.dot1) {
         this.$refs.dot0.removeEventListener('transitionend', this.handleOverlapTooltip)
         this.$refs.dot1.removeEventListener('transitionend', this.handleOverlapTooltip)
       }
@@ -848,7 +850,11 @@ export default {
         this.computedFixedValue()
         this.syncValue(noCb)
       }
-      this.$nextTick(() => this.setPosition(speed))
+      this.$nextTick(() => {
+        if (this.isComponentExists) {
+          this.setPosition(speed)
+        }
+      })
     },
     computedFixedValue() {
       if (!this.isFixed) {
@@ -858,6 +864,7 @@ export default {
       this.fixedValue = Math.max(this.fixed ? this.currentIndex[1] - this.currentIndex[0] : 0, this.minRange || 0)
     },
     setPosition(speed) {
+      if (!this.isComponentExists || !this.$refs.process || !this.slider || !this.slider[0]) return
       this.flag || this.setTransitionTime(speed === undefined ? this.speed : speed)
       if (this.isRange) {
         this.setTransform(this.position[0], this.currentSlider === 1)
@@ -869,6 +876,7 @@ export default {
     },
     setTransform(val, isIdleSlider) {
       const slider = isIdleSlider ? this.idleSlider : this.currentSlider
+      if (!this.$refs.process || !this.slider || !this.slider[slider]) return
       const value = roundToDPR((this.direction === 'vertical' ? ((this.dotAxialSizePx / 2) - val) : (val - (this.dotAxialSizePx / 2))) * (this.reverse ? -1 : 1))
       const translateValue = this.direction === 'vertical' ? `translate(-50%, ${value}px)` : `translate(${value}px, -50%)`
       const processSize = this.fixed ? `${this.fixedValue * this.gap}px` : `${slider === 0 ? this.position[1] - val : val - this.position[0]}px`
@@ -895,9 +903,11 @@ export default {
       }
     },
     setTransitionTime(time) {
+      if (!this.$refs.process || !this.slider) return
       // In order to avoid browser merge style and modify together
       time || this.$refs.process.offsetWidth
       for (let i = 0; i < this.slider.length; i++) {
+        if (!this.slider[i]) continue
         this.slider[i].style.transitionDuration = `${time}s`
         this.slider[i].style.WebkitTransitionDuration = `${time}s`
       }
@@ -945,7 +955,7 @@ export default {
       return this.currentIndex
     },
     getStaticData() {
-      if (this.$refs.elem) {
+      if (this.$refs.elem && this.$refs.dot0) {
         this.size = this.direction === 'vertical' ? this.$refs.elem.offsetHeight : this.$refs.elem.offsetWidth
         this.dotAxialSizePx = this.direction === 'vertical' ? this.$refs.dot0.clientHeight : this.$refs.dot0.clientWidth;
       }
@@ -967,6 +977,7 @@ export default {
       if (this.isRange && isDirectionSame) {
         const tooltip0 = this.reverse ? this.$refs.tooltip1 : this.$refs.tooltip0
         const tooltip1 = this.reverse ? this.$refs.tooltip0 : this.$refs.tooltip1
+        if (!tooltip0 || !tooltip1) return
         const tooltip0Rect = tooltip0.getBoundingClientRect()
         const tooltip1Rect = tooltip1.getBoundingClientRect()
         const tooltip0Right = tooltip0Rect.right
@@ -985,7 +996,8 @@ export default {
     handleDisplayMergedTooltip(show) {
       const tooltip0 = this.$refs.tooltip0
       const tooltip1 = this.$refs.tooltip1
-      const mergedTooltip = this.$refs.process.getElementsByClassName('vue-merged-tooltip')[0]
+      const mergedTooltip = this.$refs.process && this.$refs.process.getElementsByClassName('vue-merged-tooltip')[0]
+      if (!tooltip0 || !tooltip1 || !mergedTooltip) return
       if (show) {
         tooltip0.style.visibility = 'hidden'
         tooltip1.style.visibility = 'hidden'

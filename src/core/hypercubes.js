@@ -139,10 +139,14 @@ export const Octeracts = {
     return this.bought + this.extra;
   },
 
-  buyOcteracts() {
+  buyOcteract() {
     if (!this.canBuyOcteract) return;
     if (GameEnd.creditsEverClosed) return;
     player.endgame.hypercubes.octeracts++;
+  },
+
+  buyOcteracts() {
+    this.buyOcteract();
   },
 
   costs(index) {

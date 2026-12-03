@@ -12,11 +12,17 @@ import NewGame from "@/components/tabs/celestial-pelle/NewGame";
 import PopupModal from "@/components/modals/PopupModal";
 import Prologue from "@/components/ui-modes/Prologue";
 import RestartEndgameUpdateDisplay from "@/components/RestartEndgameUpdateDisplay";
+import MobileBottomNav from "@/components/ui-modes/mobile-native/MobileBottomNav";
+import MobileNavDrawer from "@/components/ui-modes/mobile-native/MobileNavDrawer";
+import MobileToolbar from "@/components/ui-modes/mobile-native/MobileToolbar";
+import MobileUpgradeNotification from "@/components/ui-modes/mobile-native/MobileUpgradeNotification";
 import SaveTimer from "@/components/SaveTimer";
 import ScreenOverlay from "@/components/ui-modes/ScreenOverlay";
 import SpectateGame from "@/components/SpectateGame";
 import SpeedrunStatus from "@/components/SpeedrunStatus";
 import TimeTheoremShop from "@/components/tabs/time-studies/tt-shop/TimeTheoremShop";
+
+import { isMobilePortraitViewport } from "@/components/ui-modes/mobile-native/mobile-tab-icons";
 
 export default {
   name: "GameUiComponentFixed",
@@ -24,6 +30,10 @@ export default {
     TimeTheoremShop,
     EndgameSkillShop,
     ModernSidebar,
+    MobileBottomNav,
+    MobileNavDrawer,
+    MobileToolbar,
+    MobileUpgradeNotification,
     SaveTimer,
     SpeedrunStatus,
     PopupModal,
@@ -48,7 +58,9 @@ export default {
       warping: false,
       goodbye: false,
       newCredits: false,
-      isCursedCore: false
+      isCursedCore: false,
+      isMobilePortrait: isMobilePortraitViewport(),
+      mobileDrawerOpen: false
     };
   },
   computed: {
@@ -66,6 +78,17 @@ export default {
         visibility: this.hideChrome ? "hidden" : "visible"
       };
     }
+  },
+  mounted() {
+    this._mq = window.matchMedia("(max-width: 768px) and (orientation: portrait)");
+    this._onMqChange = e => {
+      this.isMobilePortrait = e.matches;
+      if (!e.matches) this.mobileDrawerOpen = false;
+    };
+    this._mq.addEventListener?.("change", this._onMqChange);
+  },
+  beforeDestroy() {
+    this._mq?.removeEventListener?.("change", this._onMqChange);
   },
   methods: {
     update() {
@@ -103,10 +126,19 @@ export default {
       class="l-endgame-masteries-tab__es-shop"
     />
     <ModernSidebar
-      v-if="view.newUI && view.theme !== 'S12'"
+      v-if="!isMobilePortrait && view.newUI && view.theme !== 'S12'"
       :class="{ 'l-fixed-chrome--hidden': hideChrome }"
       :style="hideIfMatoFullscreen"
     />
+    <template v-if="isMobilePortrait && view.newUI && view.theme !== 'S12' && !hideChrome">
+      <MobileToolbar @toggle-drawer="mobileDrawerOpen = !mobileDrawerOpen" />
+      <MobileNavDrawer
+        :open="mobileDrawerOpen"
+        @close="mobileDrawerOpen = false"
+      />
+      <MobileUpgradeNotification />
+      <MobileBottomNav />
+    </template>
     <FloatButtonGroup
       :class="{ 'l-fixed-chrome--hidden': hideChrome }"
       :style="hideIfMatoFullscreen"

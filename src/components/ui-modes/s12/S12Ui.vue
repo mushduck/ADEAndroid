@@ -92,7 +92,6 @@ export default {
       {{ tabName }}
     </span>
     <div
-      :key="newGameKey"
       class="game-container c-s12-window__inner"
       :class="isOldUi ? 'c-old-ui l-old-ui' : ''"
       :style="topPadding"
@@ -102,12 +101,13 @@ export default {
       <div class="c-s12-window__content-container">
         <NewsTicker
           v-if="news"
+          :key="newGameKey"
         />
         <BigCrunchButton />
         <DivinityButton />
         <NullifyButton />
         <div
-          v-if="!bigCrunch && !divine && !nullified"
+          v-show="!bigCrunch && !divine && !nullified"
           class="tab-container"
         >
           <HeaderPrestigeGroup />

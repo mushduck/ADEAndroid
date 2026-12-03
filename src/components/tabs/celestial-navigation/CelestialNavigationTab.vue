@@ -533,7 +533,7 @@ const CelestialNavigationViewportCache = {
       />
       <g
         v-for="(obj, index) in drawOrder"
-        :key="obj.nodeId + '-' + obj.drawOrder + '-' + (obj.config && obj.config.name ? obj.config.name : '')"
+        :key="obj.nodeId + '-' + obj.drawOrder + '-' + index"
         :visibility="nodeVisibility(obj)"
       >
         <component

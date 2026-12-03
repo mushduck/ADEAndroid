@@ -87,15 +87,29 @@ export default {
   },
   watch: {
     state(newState) {
+      this.clearTransitionTimer();
       this.processRequest(newState, this.openRequest);
       this.updateHeightInfo();
       switch (this.state) {
         case this.states.CLOSED:
           break;
         case this.states.OPEN_REQUESTED:
-          this.$nextTick(() => this.state = this.states.OPENING);
+          this.$nextTick(() => {
+            this.updateHeightInfo();
+            this.updateBaseWidth();
+            if (parseFloat(this.openHeight) <= parseFloat(this.closedHeight)) {
+              this.state = this.states.OPEN;
+            } else {
+              this.state = this.states.OPENING;
+            }
+          });
           break;
         case this.states.OPENING:
+          this._transitionTimer = setTimeout(() => {
+            if (this.state === this.states.OPENING) {
+              this.state = this.states.OPEN;
+            }
+          }, 550);
           break;
         case this.states.OPEN:
           break;
@@ -103,7 +117,12 @@ export default {
           // Need to have DOM update with CLOSE_REQUESTED state to re-enable transitions
           this.$nextTick(() => this.state = this.states.CLOSING);
           break;
-        case this.CLOSING:
+        case this.states.CLOSING:
+          this._transitionTimer = setTimeout(() => {
+            if (this.state === this.states.CLOSING) {
+              this.state = this.states.CLOSED;
+            }
+          }, 550);
           break;
       }
     },
@@ -117,40 +136,72 @@ export default {
   },
   mounted() {
     // Set the root and container elements to match the height of the button
-    this.updateHeightInfo();
-    this.$refs.root.style.height = this.closedHeight;
-    this.updateBaseWidth();
+    this.syncLayout();
+    this.$nextTick(() => this.syncLayout());
+  },
+  beforeDestroy() {
+    this.clearTransitionTimer();
   },
   methods: {
-    closeOnSelect() { this.openRequest = false; this.state = this.states.CLOSED; },
+    clearTransitionTimer() {
+      if (this._transitionTimer) {
+        clearTimeout(this._transitionTimer);
+        this._transitionTimer = null;
+      }
+    },
+    closeOnSelect() {
+      this.openRequest = false;
+      this.state = this.states.CLOSED;
+    },
 
+    syncLayout() {
+      this.updateHeightInfo();
+      if (this.$refs.root) {
+        this.$refs.root.style.height = this.closedHeight;
+      }
+      this.updateBaseWidth();
+    },
     update() {
       const secSinceMouseOff = this.hasMouse ? 0 : (Date.now() - this.closeTime) / 1000;
       if (this.autoClose && this.state === this.states.OPEN && secSinceMouseOff > 1) this.openRequest = false;
     },
     processRequest(state, request) {
-      if (request && (state === this.states.CLOSED || state === this.states.CLOSE_REQUESTED)) {
+      if (
+        request &&
+        (state === this.states.CLOSED || state === this.states.CLOSE_REQUESTED || state === this.states.CLOSING)
+      ) {
         this.state = this.states.OPEN_REQUESTED;
       }
-      if (!request && (state === this.states.OPEN || state === this.states.OPEN_REQUESTED)) {
+      if (
+        !request &&
+        (state === this.states.OPEN || state === this.states.OPEN_REQUESTED || state === this.states.OPENING)
+      ) {
         this.state = this.states.CLOSE_REQUESTED;
       }
     },
     updateBaseWidth() {
-      if (this.widthSource === "content") {
-        this.$refs.container.style.width = `${this.$refs.dropdown.offsetWidth}px`;
-        this.$refs.root.style.width = `${this.$refs.dropdown.offsetWidth}px`;
-      } else if (this.widthSource === "header") {
-        this.$refs.root.style.width = `${this.$refs.container.offsetWidth}px`;
+      const container = this.$refs.container;
+      const dropdown = this.$refs.dropdown;
+      const root = this.$refs.root;
+      if (!root) return;
+      if (this.widthSource === "content" && container && dropdown && dropdown.offsetWidth > 0) {
+        container.style.width = `${dropdown.offsetWidth}px`;
+        root.style.width = `${dropdown.offsetWidth}px`;
+      } else if (this.widthSource === "header" && container && container.offsetWidth > 0) {
+        root.style.width = `${container.offsetWidth}px`;
       }
     },
     updateHeightInfo() {
-      const headerHeight = this.$refs.expandButton.offsetHeight;
+      const expandButton = this.$refs.expandButton;
+      const dropdown = this.$refs.dropdown;
+      if (!expandButton) return;
+      const headerHeight = expandButton.offsetHeight;
       this.closedHeight = `${headerHeight}px`;
-      this.openHeight = `${headerHeight + this.$refs.dropdown.offsetHeight}px`;
+      this.openHeight = `${headerHeight + (dropdown ? dropdown.offsetHeight : 0)}px`;
     },
     transitionEnd(event) {
       if (event.propertyName !== "max-height") return;
+      this.clearTransitionTimer();
       if (this.state === this.states.OPENING) {
         this.state = this.states.OPEN;
       } else if (this.state === this.states.CLOSING) {
@@ -158,7 +209,14 @@ export default {
       }
     },
     handleClick(event) {
-      if (this.containerClass === "c-glyph-level-factors-dropdown-header" && this.openRequest && event && event.target && !this.$refs.expandButton.contains(event.target)) return;
+      if (
+        this.containerClass === "c-glyph-level-factors-dropdown-header" &&
+        this.openRequest &&
+        event &&
+        event.target &&
+        this.$refs.expandButton &&
+        !this.$refs.expandButton.contains(event.target)
+      ) return;
       this.openRequest = !this.openRequest;
       this.hasMouse = this.openRequest;
     },
@@ -195,22 +253,20 @@ export default {
       @mouseleave="mouseOff"
     >
       <div
-        v-if="!$slots.header"
         ref="expandButton"
-        :class="buttonClass"
+        :class="$slots.header ? undefined : buttonClass"
         @click="handleClick"
       >
-        {{ label }}
-        <span :class="indicatorArrowClassObject">
-          ▼
-        </span>
-      </div>
-      <div
-        v-else
-        ref="expandButton"
-        @click="handleClick"
-      >
-        <slot name="header" />
+        <slot
+          v-if="$slots.header"
+          name="header"
+        />
+        <template v-else>
+          {{ label }}
+          <span :class="indicatorArrowClassObject">
+            ▼
+          </span>
+        </template>
       </div>
       <div v-show="isOpen" ref="dropdown" class="c-expanding-control-box__dropdown" @click="closeOnSelect">
         <slot name="dropdown" />

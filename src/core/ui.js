@@ -14,10 +14,24 @@ const DEFAULT_UPDATE_PERIODS = {
   ModernAntimatterGalaxyRow: 1, ModernDimensionBoostRow: 1, TickspeedRow: 1,
   ModernInfinityDimensionRow: 1, ModernTimeDimensionRow: 1,
   ModernCelestialDimensionRow: 1, ModernDivineDimensionRow: 1,
-  DarkMatterDimensionRow: 2, HadronsPane: 4, SingularityPane: 4,
-  HeaderPrestigeGroup: 4, TimeStudyButton: 8, EndgameMasteryButton: 8,
-  RealityButton: 6, LaitelaTab: 3, LaitelaAutobuyerPane: 3,
-  CelestialNavigationTab: 10, SingularityMilestoneComponent: 12, SingularityMilestonePane: 6
+  ModernTabButton: 6, ModernSidebar: 6,
+  MobileToolbar: 8, MobileNavDrawer: 8, MobileBottomNav: 6, MobileUpgradeNotification: 8,
+  HeaderPrestigeGroup: 4, RealityButton: 6, EternityButton: 3, BigCrunchButton: 3,
+  TimeStudyButton: 8, EndgameMasteryButton: 8, DescriptionDisplay: 8,
+  CelestialNavigationTab: 10, NodeOverlay: 10,
+  TeresaTab: 4, PerkShopUpgradeButton: 6,
+  EffarigTab: 4, EffarigUnlockButton: 6,
+  EnslavedTab: 4,
+  VTab: 6, VUpgradeButton: 6,
+  RaTab: 4, RaPet: 4, RaPetLevelBar: 4, RaUpgradeIcon: 12,
+  LaitelaTab: 4, DarkMatterDimensionRow: 3, SingularityPane: 4,
+  SingularityMilestonePane: 8, SingularityMilestoneComponent: 12,
+  LaitelaAutobuyerPane: 6, HadronsPane: 4,
+  PelleTab: 6, PelleUpgradePanel: 6, PelleUpgrade: 6, PelleRift: 4, PelleRiftBar: 4,
+  PelleDestructionTab: 8, PelleDestructionUpgrade: 8, PelleAchievementUpgrade: 8,
+  PelleRealityUpgrade: 8, PelleImaginaryUpgrade: 8, PelleCelestialUpgrade: 8,
+  PellePerkUpgrade: 8, PelleAlchemyUpgrade: 8, PelleStrikeUpgrade: 8,
+  AlphaTab: 6, SlabdrillTab: 4, SlabdrillStrike: 8
 };
 
 Vue.mixin({
@@ -30,7 +44,6 @@ Vue.mixin({
     if (this.update) {
       // Running Vue component update() every frame causes severe lag; gate updates and skip inactive keep-alive tabs
       this.on$(GAME_EVENT.UPDATE, () => {
-        // Skip inactive keep-alive tabs
         if (this._inactive) return;
         if (this._defaultUpdateGate()) this.update();
       });

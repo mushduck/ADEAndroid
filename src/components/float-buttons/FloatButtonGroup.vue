@@ -108,6 +108,7 @@ export default {
       this.pageHoldTimer = setTimeout(() => {
         this.didLongPress = true;
         this.setCollapsed(true);
+        GameUI.notify.info("Quick buttons collapsed; tap the corner button to restore", 2500);
       }, 450);
     },
     onPageBtnUp(e) {
@@ -126,9 +127,14 @@ export default {
         this.setCollapsed(false);
         return;
       }
+      if (this.totalPages <= 1) {
+        this.setCollapsed(true);
+        return;
+      }
       this.nextPage();
       if (!this.hasShownPageHint) {
         this.hasShownPageHint = true;
+        GameUI.notify.info("Tip: Hold the corner button to collapse quick buttons", 2500);
       }
     },
     onPageBtnCancel(e) {
@@ -167,27 +173,10 @@ export default {
 </script>
 
 <template>
-  <div class="float-button-group">
-    <button
-      class="float-button"
-      :class="pageBtnClass"
-      title="Tap to switch page, hold to collapse"
-      @contextmenu.prevent
-      @selectstart.prevent
-      @dragstart.prevent
-      @touchstart.prevent
-      @pointerdown="onPageBtnDown"
-      @pointerup="onPageBtnUp"
-      @pointercancel="onPageBtnCancel"
-    >
-      <span class="float-button__main">{{ pageMainLabel }}</span>
-      <span
-        v-if="!isCollapsed"
-        class="float-button__hint"
-      >
-        Hold
-      </span>
-    </button>
+  <div
+    class="float-button-group"
+    :class="{ 'float-button-group--collapsed': isCollapsed }"
+  >
     <template v-if="!isCollapsed">
       <FloatButton
         v-for="btn in pagedButtons"
@@ -198,6 +187,23 @@ export default {
         :stickable="btn.stickable !== false"
       />
     </template>
+    <button
+      type="button"
+      class="float-button-mini-ctrl"
+      :class="{ 'float-button-mini-ctrl--collapsed': isCollapsed }"
+      :title="isCollapsed ? 'Expand quick buttons' : 'Tap to flip page / Hold to collapse'"
+      @contextmenu.prevent
+      @selectstart.prevent
+      @dragstart.prevent
+      @touchstart.prevent
+      @pointerdown="onPageBtnDown"
+      @pointerup="onPageBtnUp"
+      @pointercancel="onPageBtnCancel"
+    >
+      <span v-if="isCollapsed">Quick</span>
+      <span v-else-if="totalPages > 1">{{ safePage + 1 }}/{{ totalPages }}</span>
+      <span v-else>▾</span>
+    </button>
   </div>
 </template>
 
@@ -210,34 +216,33 @@ export default {
   touch-action: none;
 }
 
-.float-button--page {
-  flex-direction: column;
-  gap: 1px;
+.float-button-mini-ctrl {
+  position: fixed;
+  right: 4px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  height: 15px;
+  min-width: 24px;
+  padding: 0 5px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 18, 24, 0.72);
+  color: rgba(220, 220, 232, 0.75);
+  font-size: 9px;
+  line-height: 13px;
+  text-align: center;
+  pointer-events: auto;
+  z-index: 96;
+  cursor: pointer;
 }
 
-.float-button__main {
-  line-height: 1.08;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.float-button__hint {
-  font-size: 0.5rem;
-  font-weight: normal;
-  opacity: 0.72;
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.float-button--collapsed {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  opacity: 0.72;
-  font-size: 0.7rem;
+.float-button-mini-ctrl--collapsed {
+  position: static;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 38px;
+  background: rgba(18, 18, 24, 0.85);
 }
 
 @media screen and (max-width: 768px) {
@@ -245,16 +250,22 @@ export default {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 6rem;
-    padding: 0 0.3rem;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    padding: 0 6px;
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: flex-start;
-    gap: 0.3rem;
+    justify-content: center;
+    gap: 5px;
     width: 100%;
     pointer-events: none;
+    z-index: 95;
+  }
+
+  .float-button-group--collapsed {
+    justify-content: flex-start;
+    padding-left: 8px;
   }
 }
 </style>

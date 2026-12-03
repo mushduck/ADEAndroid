@@ -9,8 +9,9 @@ import HeaderPrestigeGroup from "../HeaderPrestigeGroup";
 import NewsTicker from "../NewsTicker";
 import NullifyButton from "../NullifyButton";
 
-import GameSpeedDisplay from "@/components/GameSpeedDisplay";
 import CursedBackground from "@/components/ui-modes/CursedBackground";
+import GameSpeedDisplay from "@/components/GameSpeedDisplay";
+import { isMobilePortraitViewport } from "@/components/ui-modes/mobile-native/mobile-tab-icons";
 
 
 export default {
@@ -35,7 +36,8 @@ export default {
       nullified: false,
       hasReality: false,
       newGameKey: "",
-      inCursedCore: false
+      inCursedCore: false,
+      isMobilePortrait: isMobilePortraitViewport()
     };
   },
   computed: {
@@ -43,11 +45,22 @@ export default {
       return this.$viewModel.news && !this.inCursedCore;
     },
     topMargin() {
+      if (this.isMobilePortrait) return "";
       return this.$viewModel.news || this.inCursedCore ? "" : "margin-top: 3.9rem";
     },
     bottomBorder() {
-      return this.inCursedCore ? "" : "border-bottom: 0.1rem solid var(--color-good)";
+      return (this.inCursedCore || this.isMobilePortrait) ? "" : "border-bottom: 0.1rem solid var(--color-good)";
     }
+  },
+  mounted() {
+    this._mq = window.matchMedia("(max-width: 768px) and (orientation: portrait)");
+    this._onMqChange = e => {
+      this.isMobilePortrait = e.matches;
+    };
+    this._mq.addEventListener?.("change", this._onMqChange);
+  },
+  beforeDestroy() {
+    this._mq?.removeEventListener?.("change", this._onMqChange);
   },
   methods: {
     update() {
@@ -80,19 +93,19 @@ export default {
       href="stylesheets/new-ui-styles.css"
     >
     <div
-      :key="newGameKey"
       class="game-container"
       :style="topMargin"
     >
       <NewsTicker
-        v-if="news"
+        v-if="news && !isMobilePortrait"
+        :key="newGameKey"
       />
       <BigCrunchButton v-if="!inCursedCore" />
       <DivinityButton v-if="!inCursedCore" />
       <NullifyButton v-if="!inCursedCore" />
       <CursedBackground v-if="inCursedCore" />
       <div
-        v-if="!bigCrunch && !divine && !nullified"
+        v-show="!bigCrunch && !divine && !nullified"
         class="tab-container"
       >
         <HeaderPrestigeGroup />

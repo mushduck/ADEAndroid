@@ -18,12 +18,17 @@ export default {
     this.recentTickers = [];
   },
   mounted() {
-    document.addEventListener("visibilitychange", () => this.restart.bind(this));
+    this._onVisibilityChange = () => this.restart();
+    document.addEventListener("visibilitychange", this._onVisibilityChange);
     window.showMessage = this.showMessage;
     this.restart();
   },
   beforeDestroy() {
     this.clearTimeouts();
+    if (this._onVisibilityChange) {
+      document.removeEventListener("visibilitychange", this._onVisibilityChange);
+      this._onVisibilityChange = null;
+    }
     if (window.showMessage === this.showMessage) delete window.showMessage;
   },
   methods: {

@@ -3311,7 +3311,6 @@ body.t-s12 {
     padding: 0 !important;
     box-sizing: border-box !important;
   }
-  /* Scoped to Infinity Upgrades so <=768px does not affect Eternity/Celestial button groups */
   .l-infinity-upgrades-tab .l-spoon-btn-group {
     display: contents !important;
   }
@@ -3809,7 +3808,6 @@ body.t-s12 {
     box-sizing: border-box !important;
   }
   .l-eternity-upgrades-grid > div:not(.c-subtab-option-container):not(.l-eternity-upgrades-grid__row):not(.l-spoon-btn-group) {
-    /* Do not pin multiple note paragraphs onto the same grid row (which caused overlap); row placement is handled by .l-eu-note / .l-eu-notes below */
     grid-column: 1 / -1 !important;
     font-size: 0.72rem !important;
     line-height: 1.35 !important;
@@ -4264,8 +4262,6 @@ body.t-s12 {
     z-index: 5 !important;
   }
   .l-glyph-level-factors .l-expanding-control-box__container {
-    /* Must remain absolute: the component expands via fixed root header height + absolutely positioned overflow container;
-       switching to relative puts it in normal flow, conflicts with the fixed height, and can collapse measured width to 0 */
     position: absolute !important;
     left: 0 !important;
     transform: none !important;
@@ -7827,7 +7823,16 @@ body.t-s12 {
     line-height: 1.25 !important;
     text-align: center !important;
   }
-  .c-pelle-strike .c-expanding-control-box__dropdown, .c-pelle-strike-dropdown {
+  .c-pelle-strike .c-expanding-control-box__dropdown {
+    visibility: visible !important;
+    opacity: 1 !important;
+    max-height: none !important;
+    height: auto !important;
+    position: static !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+  .c-pelle-strike-dropdown {
     display: flex !important;
     flex-direction: column !important;
     visibility: visible !important;
@@ -7837,7 +7842,7 @@ body.t-s12 {
     position: static !important;
     transform: none !important;
     pointer-events: auto !important;
-    padding: 0.15rem 0 0 0 !important;
+    padding: 0 0.35rem 0.38rem !important;
     font-size: 0.68rem !important;
     font-weight: 700 !important;
     line-height: 1.25 !important;
@@ -12526,10 +12531,13 @@ body.t-s5 .c-modern-sidebar .subtabs {
     text-align: center !important;
   }
   .c-modal-message .l-modal-buttons .o-primary-btn--width-medium {
-    min-width: 14rem !important;
-    min-height: 4.2rem !important;
-    font-size: 1.7rem !important;
-    padding: 0.8rem 1.8rem !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 18rem !important;
+    min-height: 3.8rem !important;
+    font-size: 1.45rem !important;
+    padding: 0.65rem 0.75rem !important;
     border-radius: 0.6rem !important;
   }
 }
@@ -12977,5 +12985,686 @@ body.t-s5 .c-modern-sidebar .subtabs {
     line-height: 1.8rem !important;
     font-size: 0.72rem !important;
     padding: 0 0.4rem !important;
+  }
+}
+
+/* === MOBILE NATIVE ANDROID SHELL & PARITY OVERHAUL === */
+@media (max-width: 768px) and (orientation: portrait) {
+  .c-modern-sidebar {
+    display: none !important;
+  }
+
+  .game-container {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin-top: 0 !important;
+    margin-left: 0 !important;
+    padding-top: calc(50px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important;
+    background-color: transparent !important;
+    box-sizing: border-box !important;
+  }
+
+  body.l-float-bar-open .tab-container {
+    padding-bottom: 1.2rem !important;
+  }
+
+  .c-mobile-toolbar__ticker-wrap .c-news-ticker {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    overflow: hidden !important;
+  }
+
+  .c-mobile-toolbar__ticker-wrap .c-news-ticker__line {
+    color: #e6e6ec !important;
+    font-size: 1.45rem !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+  }
+
+  .o-save-timer {
+    top: auto !important;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 4px !important;
+    right: auto !important;
+    font-size: 8.5px !important;
+    line-height: 11px !important;
+    padding: 0 3px !important;
+    border: none !important;
+    background: transparent !important;
+    opacity: 0.58 !important;
+    z-index: 87 !important;
+  }
+
+  .c-speedrun-status {
+    top: calc(54px + env(safe-area-inset-top, 0px)) !important;
+    left: 6px !important;
+    z-index: 88 !important;
+  }
+
+  .c-mobile-prestige-matrix {
+    gap: 4px !important;
+    padding: 4px 4px 2px 4px !important;
+    margin: 0 !important;
+  }
+
+  .c-mobile-prestige-matrix .c-mobile-matrix-row,
+  .c-mobile-prestige-matrix .c-mobile-matrix-row-full {
+    gap: 4px !important;
+  }
+
+  .c-mobile-prestige-matrix .c-prestige-button-container button,
+  .c-mobile-prestige-matrix .o-prestige-button,
+  .c-mobile-prestige-matrix .btn-big-crunch,
+  .c-mobile-prestige-matrix .btn-celestial-crunch,
+  .c-mobile-prestige-matrix .o-eternity-button,
+  .c-mobile-prestige-matrix .o-celestial-eternity-button,
+  .c-mobile-prestige-matrix .o-infinity-button,
+  .c-mobile-prestige-matrix .o-condense-button,
+  .c-mobile-prestige-matrix .o-supernova-button,
+  .c-mobile-prestige-matrix .c-reality-button,
+  .c-mobile-prestige-matrix .c-armageddon-button {
+    border-radius: 2px !important;
+    border-width: 1.5px !important;
+    min-height: 3.85rem !important;
+    background-color: #000000 !important;
+  }
+
+  .c-mobile-matrix-resources {
+    margin: 3px 0 0 0 !important;
+    padding: 0 4px !important;
+    gap: 1px !important;
+    line-height: 1.32 !important;
+  }
+
+  .c-mobile-matrix-resources .c-mobile-antimatter-row {
+    font-size: 1.32rem !important;
+    margin: 1px 0 !important;
+  }
+
+  .c-mobile-matrix-resources .c-game-header__antimatter {
+    font-size: 1.9rem !important;
+    font-weight: 700 !important;
+    color: #f4f4f8 !important;
+  }
+
+  .information-header {
+    border-bottom: none !important;
+    margin: 0 !important;
+    padding: 0 4px 2px 4px !important;
+    font-size: 1.08rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .information-header br {
+    display: none !important;
+  }
+
+  .l-antimatter-dim-tab .o-primary-btn,
+  .l-dimensions-container .o-primary-btn,
+  .l-infinity-dim-tab .o-primary-btn,
+  .l-time-dim-tab .o-primary-btn {
+    border-radius: 2px !important;
+    border-width: 1.5px !important;
+  }
+
+  .l-antimatter-dim-tab .o-primary-btn--new,
+  .l-dimensions-container .o-primary-btn--new,
+  .l-antimatter-dim-tab .tickspeed-btn,
+  .l-antimatter-dim-tab .tickspeed-max-btn,
+  .l-antimatter-dim-tab .o-primary-btn--sacrifice,
+  .l-antimatter-dim-tab .l-button-container {
+    background-color: #181818 !important;
+    border-color: #127a20 !important;
+    color: #e6e6ee !important;
+  }
+
+  .l-antimatter-dim-tab .o-primary-btn--disabled,
+  .l-dimensions-container .o-primary-btn--disabled,
+  .l-infinity-dim-tab .o-primary-btn--disabled,
+  .l-time-dim-tab .o-primary-btn--disabled {
+    background-color: #272727 !important;
+    border-color: #b84b5f !important;
+    color: #cccccc !important;
+    opacity: 1 !important;
+  }
+
+  .l-antimatter-dim-tab .l-dimension-single-row,
+  .l-antimatter-dim-tab .c-dimension-row,
+  .l-infinity-dim-tab .c-dimension-row,
+  .l-time-dim-tab .c-dimension-row {
+    border-bottom: none !important;
+    border-radius: 1px !important;
+    min-height: 2.5rem !important;
+  }
+
+  .l-antimatter-dim-tab .l-dimensions-container .c-dimension-row:nth-child(even) {
+    background-color: rgba(223, 80, 80, 0.28) !important;
+  }
+
+  .l-infinity-dim-tab .l-dimensions-container .c-dimension-row:nth-child(even) {
+    background-color: rgba(182, 127, 19, 0.26) !important;
+  }
+
+  .l-time-dim-tab .l-dimensions-container .c-dimension-row:nth-child(even) {
+    background-color: rgba(160, 71, 207, 0.22) !important;
+  }
+
+  .l-antimatter-dim-tab .c-progress-bar {
+    width: 100% !important;
+    height: 1.85rem !important;
+    line-height: 1.85rem !important;
+    border-radius: 2px !important;
+    border: none !important;
+    background-color: #393939 !important;
+    overflow: hidden !important;
+  }
+
+  .l-antimatter-dim-tab .c-progress-bar .c-progress-bar__fill {
+    background-color: #025a10 !important;
+    height: 100% !important;
+  }
+
+  .l-antimatter-dim-tab .c-progress-bar .c-progress-bar__percents {
+    position: static !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    line-height: 1.85rem !important;
+  }
+
+  .o-challenge-btn,
+  .c-challenge-box,
+  .l-challenge-box,
+  .o-infinity-upgrade-btn,
+  .c-infinity-upgrade-btn,
+  .c-eternity-upgrade-btn,
+  .c-reality-upgrade-btn,
+  .l-reality-upgrade-btn,
+  .c-endgame-upgrade-btn,
+  .c-autobuyer-box-row,
+  .l-autobuyer-box,
+  .c-dark-matter-dimension-container,
+  .o-dark-matter-dimension-button,
+  .c-laitela-singularity-container,
+  .c-laitela-hadrons-container,
+  .c-laitela-milestone,
+  .l-laitela-annihilation-container,
+  .o-laitela-run-button,
+  .c-pelle-panel-container,
+  .c-pelle-rift,
+  .c-pelle-upgrade,
+  .c-pelle-destruction-upgrade,
+  .o-endgame-button,
+  .c-slabdrill-milestone,
+  .o-slabdrill-milestone__reward,
+  .l-alpha-run,
+  .l-alpha-unlocks {
+    border-radius: 2px !important;
+  }
+
+  /* Autobuyers native alignment (Screenshots 4-5) */
+  .l-autobuyers-tab .c-subtab-option-container {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    padding: 0 2px !important;
+    box-sizing: border-box !important;
+  }
+
+  .l-autobuyers-tab .c-subtab-option-container > span {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .l-autobuyers-tab .c-subtab-option-container .o-primary-btn--subtab-option {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 2.65rem !important;
+    line-height: 1.2 !important;
+    padding: 0.25rem 0.2rem !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    font-size: 0.72rem !important;
+    border-radius: 2px !important;
+    border: 1.5px solid #b67f33 !important;
+    background-color: #161618 !important;
+    color: #e6e6ee !important;
+  }
+
+  .c-autobuyer-box-row,
+  .c-autobuyer-box {
+    border: 1px solid #3c3c46 !important;
+    background-color: #060608 !important;
+  }
+
+  .c-autobuyer-box-row .o-autobuyer-toggle-checkbox__label {
+    border-radius: 2px !important;
+    border: 1.5px solid #e0e0e8 !important;
+    background-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  .c-autobuyer-box-row .o-autobuyer-toggle-checkbox__label--active,
+  .c-autobuyer-box-row .o-autobuyer-toggle-checkbox__label--active-paused {
+    border-color: #d81b60 !important;
+    background-color: #d81b60 !important;
+    color: #ffffff !important;
+  }
+
+  /* Challenges native borders & completed rectangle (Screenshots 6-8) */
+  .c-challenge-box,
+  .l-challenge-box {
+    min-height: 0 !important;
+    height: auto !important;
+    padding-bottom: 0.55rem !important;
+    background-color: #050507 !important;
+    overflow: visible !important;
+  }
+
+  .c-challenge-box--normal {
+    border: 1.5px solid rgba(223, 80, 80, 0.85) !important;
+  }
+
+  .c-challenge-box--infinity {
+    border: 1.5px solid #b67f33 !important;
+  }
+
+  .c-challenge-box--eternity {
+    border: 1.5px solid #a047cf !important;
+  }
+
+  .c-challenge-box button.o-challenge-btn,
+  .o-challenge-btn {
+    border-radius: 2px !important;
+  }
+
+  .o-challenge-btn--completed {
+    background-color: #3b7549 !important;
+    border: 1.5px solid #024a08 !important;
+    color: #d8f2dc !important;
+  }
+
+  /* Infinity / Reality / Imaginary / Endgame upgrade cards (Screenshots 9 & 16) */
+  .l-infinity-upgrades-tab .o-primary-btn--subtab-option,
+  .l-infinity-upgrades-tab .o-primary-btn--small-spoon {
+    border-radius: 2px !important;
+    border: 1.5px solid #127a20 !important;
+    background-color: #161618 !important;
+  }
+
+  .o-infinity-upgrade-btn--bought {
+    background-color: #ff9800 !important;
+    border-color: #ff9800 !important;
+    color: #000000 !important;
+  }
+
+  .o-infinity-upgrade-btn--bought *,
+  .o-infinity-upgrade-btn--bought span {
+    color: #000000 !important;
+  }
+
+  .l-reality-upgrade-grid__row {
+    row-gap: 0.7rem !important;
+  }
+
+  .l-reality-upgrade-grid__row > .l-spoon-btn-group {
+    padding-top: 1.45rem !important;
+    position: relative !important;
+  }
+
+  .c-reality-upgrade-btn,
+  .l-reality-upgrade-btn {
+    position: static !important;
+    min-height: 5.2rem !important;
+    border-width: 1.5px !important;
+  }
+
+  .l-reality-upgrade-btn .l-hint-text--reality-upgrade,
+  .c-reality-upgrade-btn .c-hint-text--reality-upgrade {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    text-align: center !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    color: #e6e6f0 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Pelle Rifts exact card layout (Screenshot 15) */
+  .c-pelle-rift {
+    border: 1.5px solid #dc143c !important;
+    box-shadow: none !important;
+    background: #040406 !important;
+  }
+
+  .c-pelle-rift-row > .c-pelle-rift-column:nth-child(2) {
+    display: contents !important;
+  }
+
+  .c-pelle-rift-row > .c-pelle-rift-column:nth-child(2) > .c-pelle-strike-container {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    align-self: stretch !important;
+  }
+
+  .c-pelle-rift-row > .c-pelle-rift-column:nth-child(2) > .c-pelle-rift-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+    margin-top: 0.35rem !important;
+    border-radius: 2px !important;
+    border: 1.5px solid #dc143c !important;
+  }
+
+  .c-pelle-strike,
+  .c-pelle-strike-container .l-expanding-control-box__container {
+    border-radius: 2px !important;
+    padding: 0 !important;
+  }
+
+  .c-pelle-strike-header {
+    padding: 0.38rem 0.35rem !important;
+  }
+
+  .c-pelle-strike-dropdown {
+    padding: 0 0.35rem 0.38rem !important;
+  }
+
+  /* Prevent DimBoost / Galaxy height bouncing during rapid auto Celestial Eternity resets */
+  .l-antimatter-dim-tab .resets-container {
+    align-items: stretch !important;
+  }
+
+  .l-antimatter-dim-tab .reset-container {
+    min-height: 12.2rem !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+  }
+
+  .l-antimatter-dim-tab .reset-container h4 {
+    font-size: 0.72rem !important;
+    line-height: 1.18 !important;
+  }
+
+  .l-antimatter-dim-tab .reset-container span {
+    font-size: 0.6rem !important;
+    line-height: 1.16 !important;
+  }
+
+  /* Laitela DMD crisp cards & high-contrast text across all themes (incl. Normal) */
+  .c-dark-matter-dimension-container {
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    background-color: #050507 !important;
+    color: #e6e6ee !important;
+  }
+
+  .o-dark-matter-dimension-button,
+  .o-dark-matter-dimension-button * {
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    background-color: #101014 !important;
+    color: #d4d4e0 !important;
+  }
+
+  .o-dark-matter-dimension-button * {
+    border: none !important;
+    background-color: transparent !important;
+  }
+
+  .o-dark-matter-dimension-button--available {
+    border-color: #ffffff !important;
+    background-color: #20202a !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0.4rem 0 inset rgba(255, 255, 255, 0.35) !important;
+  }
+
+  .o-dark-matter-dimension-button--available * {
+    color: #ffffff !important;
+  }
+
+  .o-dark-matter-dimension-button--ascend {
+    border-color: #ffd166 !important;
+    background-color: #232018 !important;
+    color: #ffe680 !important;
+    animation: none !important;
+    box-shadow: 0 0 0.4rem 0 inset rgba(255, 209, 102, 0.45) !important;
+  }
+
+  .o-dark-matter-dimension-button--ascend * {
+    color: #ffe680 !important;
+  }
+
+  /* Glyph square inventory grid & action buttons (Screenshots 12-13) */
+  .l-glyph-equip-button,
+  .l-glyph-equip-button-short,
+  .c-glyph-info-button,
+  .c-glyph-component,
+  .l-glyph-component {
+    border-radius: 2px !important;
+  }
+
+  /* Unified native button & card corners for Endgame-only tabs */
+  .l-endgame-tab-container .o-primary-btn,
+  .l-endgame-upgrade-grid .o-endgame-upgrade-btn,
+  .l-celestial-dim-tab .o-primary-btn,
+  .l-divine-dim-tab .o-primary-btn,
+  .l-alpha-celestial-tab .o-primary-btn,
+  .l-slabdrill-celestial-tab .o-primary-btn {
+    border-radius: 2px !important;
+  }
+
+  /* Native Android-style mobile portrait Modal & RealityModal polish */
+  .l-modal,
+  .c-modal.l-modal {
+    width: 92vw !important;
+    max-width: 92vw !important;
+    max-height: 86vh !important;
+    padding: 1.2rem 1.1rem 1rem !important;
+    border-radius: 10px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78) !important;
+    font-size: 1.25rem !important;
+    box-sizing: border-box !important;
+  }
+
+  body.t-normal .c-modal.l-modal,
+  body.s-base--light .c-modal.l-modal {
+    border-color: rgba(0, 0, 0, 0.2) !important;
+  }
+
+  .c-modal .c-modal__header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    width: 100% !important;
+    min-height: 2.6rem !important;
+    padding: 0 3rem !important;
+    margin-bottom: 0.85rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .c-modal-message .c-modal__title,
+  .c-modal .c-modal__title {
+    width: auto !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 1.75rem !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
+  }
+
+  .c-modal .c-modal__close-btn {
+    position: absolute !important;
+    top: 50% !important;
+    right: 0 !important;
+    transform: translateY(-50%) !important;
+    width: 2.6rem !important;
+    height: 2.6rem !important;
+    min-width: 2.6rem !important;
+    min-height: 2.6rem !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.65rem !important;
+    line-height: 1 !important;
+    border-radius: 6px !important;
+  }
+
+  .c-modal__confirmation-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.6rem !important;
+    margin: 0.65rem auto 0.25rem !important;
+    padding: 0.25rem 0.5rem !important;
+  }
+
+  .c-modal__confirmation-toggle__checkbox {
+    width: 1.8rem !important;
+    height: 1.8rem !important;
+    min-width: 1.8rem !important;
+    border-width: 1.5px !important;
+    border-radius: 4px !important;
+    font-size: 1.1rem !important;
+  }
+
+  .c-modal__confirmation-toggle__text {
+    font-size: 1.25rem !important;
+    line-height: 1.3 !important;
+    opacity: 0.85 !important;
+  }
+
+  .c-modal-message .l-modal-buttons,
+  .l-modal .l-modal-buttons {
+    position: static !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    gap: 0.65rem !important;
+    margin-top: 0.65rem !important;
+    padding: 0.75rem 0 0 !important;
+    border-top: 1px solid rgba(128, 128, 128, 0.22) !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+  }
+
+  .c-modal-message .l-modal-buttons .o-primary-btn--width-medium,
+  .l-modal .l-modal-buttons .o-primary-btn--width-medium {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 3.7rem !important;
+    min-height: 3.7rem !important;
+    margin: 0 !important;
+    padding: 0 0.5rem !important;
+    font-size: 1.45rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    border-radius: 6px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* RealityModal dedicated mobile layout */
+  .c-reality-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .c-reality-modal__rewards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+    margin: 0 0 0.7rem !important;
+  }
+
+  .c-reality-modal__reward-card {
+    padding: 0.5rem 0.45rem !important;
+    border-radius: 6px !important;
+  }
+
+  .c-reality-modal__reward-label {
+    font-size: 1.1rem !important;
+  }
+
+  .c-reality-modal__reward-value {
+    font-size: 1.38rem !important;
+  }
+
+  .c-reality-modal__glyph-section {
+    padding: 0.6rem 0.55rem !important;
+    margin-bottom: 0.7rem !important;
+    border-radius: 6px !important;
+  }
+
+  .c-reality-modal__section-header {
+    font-size: 1.2rem !important;
+    margin-bottom: 0.45rem !important;
+  }
+
+  .c-reality-modal__level-badge {
+    font-size: 1.08rem !important;
+    padding: 0.12rem 0.5rem !important;
+  }
+
+  .c-reality-modal__glyphs {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    justify-items: center !important;
+    gap: 0.55rem 0.35rem !important;
+    width: 100% !important;
+  }
+
+  .c-reality-modal__glyphs .l-modal-glyph-selection__glyph {
+    margin: 0 !important;
+    width: 5.2rem !important;
+    height: 5.2rem !important;
+  }
+
+  .c-reality-modal__glyphs .l-modal-glyph-selection__glyph--selected {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 1rem 0.35rem var(--color-glyph-selection, #5ac467) !important;
+    transform: scale(1.06) !important;
+  }
+
+  .c-reality-modal__details {
+    padding: 0.65rem 0.75rem !important;
+    gap: 0.35rem !important;
+    border-radius: 6px !important;
+    font-size: 1.16rem !important;
+    line-height: 1.45 !important;
+    max-height: 24vh !important;
+    overflow-y: auto !important;
+  }
+
+  .c-reality-modal__shift-tip {
+    display: none !important;
   }
 }

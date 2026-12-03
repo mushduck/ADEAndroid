@@ -77,12 +77,17 @@ export default {
       };
     },
     handleMilestoneRequirementTooltipDisplay(event) {
-      const mouseX = event.clientX - this.$refs.pelleRiftBar.getBoundingClientRect().x;
+      const bar = this.$refs.pelleRiftBar || (event && event.currentTarget) || this.$el;
+      if (!bar || typeof bar.getBoundingClientRect !== "function" || !event) return;
+      const rect = bar.getBoundingClientRect();
+      const mouseX = event.clientX - rect.x;
+      const remToPx = this.remToPx || 10;
+      const barWidthRem = rect.width > 0 ? rect.width / remToPx : 31.6;
 
       const milestonesCloseTo = this.rift.milestones.filter(m => {
         // Gets distance from the milestone bar in terms of rem
-        // 31.6: the width of the bar is 32 rem, but adjusted to a border with 0.2rem on both sides
-        const dist = Math.abs((m.requirement * 31.6) - mouseX / this.remToPx);
+        // Use actual rendered width in rem so mobile & desktop both resolve milestones accurately
+        const dist = Math.abs((m.requirement * barWidthRem) - mouseX / remToPx);
         if (dist < 1) m.dist = dist;
         return dist < 1;
       }).map(m => {

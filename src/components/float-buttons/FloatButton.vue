@@ -111,18 +111,21 @@ export default {
 <style>
 .float-button {
   border-radius: 50%;
-  width: calc((100% - 1.8rem) / 7);
-  flex: 0 0 calc((100% - 1.8rem) / 7);
-  aspect-ratio: 1 / 1;
+  width: min(54px, calc((100vw - 44px) / 6));
+  height: min(54px, calc((100vw - 44px) / 6));
+  flex: 0 0 min(54px, calc((100vw - 44px) / 6));
   box-sizing: border-box;
   padding: 2px;
-  border: 1px solid #262630;
-  background-color: #0b0b0f;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-  color: #dcdce6;
-  font-size: 0.72rem;
-  font-weight: bold;
-  line-height: 1.12;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: radial-gradient(circle at 38% 28%, rgba(84, 84, 92, 0.72), rgba(22, 22, 26, 0.88));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+  color: #f0f0f6;
+  font-size: clamp(8.2px, 2.25vw, 10.5px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
