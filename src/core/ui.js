@@ -10,12 +10,13 @@ import { state } from "./ui.init";
 import GameUIComponent from "@/components/GameUIComponent";
 
 const DEFAULT_UPDATE_PERIODS = {
-  ModernAntimatterDimensionRow: 1, ModernAntimatterDimensionsTab: 1,
-  ModernAntimatterGalaxyRow: 1, ModernDimensionBoostRow: 1, TickspeedRow: 1,
-  ModernInfinityDimensionRow: 1, ModernTimeDimensionRow: 1,
-  ModernCelestialDimensionRow: 1, ModernDivineDimensionRow: 1,
+  ModernAntimatterDimensionRow: 2, ModernAntimatterDimensionsTab: 2,
+  ModernAntimatterGalaxyRow: 3, ModernDimensionBoostRow: 3, TickspeedRow: 2,
+  ModernInfinityDimensionRow: 2, ModernTimeDimensionRow: 2,
+  ModernCelestialDimensionRow: 2, ModernDivineDimensionRow: 2,
+  GenericDimensionRowText: 2,
   ModernTabButton: 6, ModernSidebar: 6,
-  MobileToolbar: 8, MobileNavDrawer: 8, MobileBottomNav: 6, MobileUpgradeNotification: 8,
+  MobileToolbar: 12, MobileNavDrawer: 12, MobileBottomNav: 12, MobileUpgradeNotification: 8,
   HeaderPrestigeGroup: 4, RealityButton: 6, EternityButton: 3, BigCrunchButton: 3,
   TimeStudyButton: 8, EndgameMasteryButton: 8, DescriptionDisplay: 8,
   CelestialNavigationTab: 10, NodeOverlay: 10,

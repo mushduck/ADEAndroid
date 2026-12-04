@@ -139,20 +139,16 @@ class InfinityDimensionState extends DimensionState {
    * @returns {Decimal}
    */
   get rateOfChange() {
-    /*const tier = this.tier;
-    let toGain = DC.D0;
-    if (tier === 8) {
-      // We need a extra 10x here (since ID8 production is per-second and
-      // other ID production is per-10-seconds).
-      EternityChallenge(7).reward.applyEffect(v => toGain = v.times(10));
-      if (EternityChallenge(7).isRunning) EternityChallenge(7).applyEffect(v => toGain = v.times(10));
-    } else {
-      toGain = InfinityDimension(tier + 1).productionPerSecond;
-    }
-    const current = Decimal.max(this.amount, 1);
-    return toGain.times(10).dividedBy(current).times(getGameSpeedupForDisplay());*/
-    let gained = this.prevAmount.lte(0) ? DC.D0 : InfinityDimension(this.tier).amount.div(this.prevAmount).pow(DC.E3.div(Time.unscaledDeltaTime._ms)).sub(1).times(100);
-    this.prevAmount = InfinityDimension(this.tier).amount;
+    const now = performance.now();
+    const elapsedMs = this._prevRateTime === undefined
+      ? Time.unscaledDeltaTime._ms
+      : Math.max(1, now - this._prevRateTime);
+    this._prevRateTime = now;
+    const currentAmount = this.amount;
+    const gained = this.prevAmount.lte(0)
+      ? DC.D0
+      : currentAmount.div(this.prevAmount).pow(DC.E3.div(elapsedMs)).sub(1).times(100);
+    this.prevAmount = currentAmount;
     return gained;
   }
 
@@ -172,6 +168,10 @@ class InfinityDimensionState extends DimensionState {
   }
 
   get multiplier() {
+    return InfinityDimensions._multiplierCaches[this.tier].value;
+  }
+
+  getMultiplierUncached() {
     const tier = this.tier;
     if (EternityChallenge(11).isRunning) return DC.D1;
     let mult = GameCache.infinityDimensionCommonMultiplier.value
@@ -190,7 +190,6 @@ class InfinityDimensionState extends DimensionState {
 
     mult = mult.times(Decimal.pow(this.powerMultiplier, purchValue));
 
-
     if (tier === 1) {
       mult = mult.times(PelleRifts.decay.milestones[0].effectOrDefault(1));
     }
@@ -199,18 +198,7 @@ class InfinityDimensionState extends DimensionState {
       mult = mult.times(Slabdrill.slabPowers.idMult());
     }
 
-
-    mult = mult.pow(getAdjustedGlyphEffect("infinitypow"));
-    mult = mult.pow(getAdjustedGlyphEffect("effarigdimensions"));
-    mult = mult.pow(getAdjustedGlyphEffect("curseddimensions"));
-    mult = mult.powEffectOf(AlchemyResource.infinity);
-    mult = mult.pow(Ra.momentumValue);
-    mult = mult.powEffectOf(PelleRifts.paradox);
-    mult = mult.powEffectOf(SingularityMilestone.dimensionPow);
-    mult = mult.powEffectOf(Ra.unlocks.allDimPowTT);
-    mult = mult.powEffectOf(Ra.unlocks.infinityDimPower);
-
-    if (ExpansionPack.pellePack.isBought && !player.disablePostReality) mult = mult.pow(Decimal.pow(Decimal.log10(player.records.bestEndgame.galaxies).div(100), 1.5).add(1));
+    mult = Effects.applyPow(mult, InfinityDimensions._commonPreDilationPowCache.value);
 
     if (player.dilation.active || (PelleStrikes.dilation.hasStrike && !PelleStrikes.dilation.isDestroyed())) {
       mult = dilatedValueOf(mult);
@@ -222,43 +210,17 @@ class InfinityDimensionState extends DimensionState {
       mult = mult.pow(0.5);
     }
 
-    if (PelleStrikes.powerGalaxies.hasStrike && !PelleStrikes.powerGalaxies.isDestroyed()) {
-      mult = mult.pow(0.5);
+    let postPow = InfinityDimensions._commonPostDilationPowCache.value;
+    if (tier === 4 && Ascensions.sacA.isUnlocked && TimeStudy(72).canBeApplied) {
+      postPow = Effects.mulFactor(postPow, TimeStudy(72).effectValue);
     }
-
-    if (tier === 4 && Ascensions.sacA.isUnlocked) mult = mult.powEffectOf(TimeStudy(72));
-
-    mult = mult.powEffectsOf(
-      BreakEternityUpgrade.infinityDimensionPow
-    );
-
     if (tier === 8 && !player.disablePostReality) {
-      mult = mult.pow(AlphaUnlocks.infinityDimensions.effects.buff.effectOrDefault(1));
+      postPow = Effects.mulFactor(postPow, AlphaUnlocks.infinityDimensions.effects.buff.effectOrDefault(1));
     }
-
     if (tier === 1 && !player.disablePostReality) {
-      mult = mult.pow(AlphaUnlocks.eternityUpgrades.effects.buff.effectOrDefault(1));
+      postPow = Effects.mulFactor(postPow, AlphaUnlocks.eternityUpgrades.effects.buff.effectOrDefault(1));
     }
-
-    if (Alpha.isRunning) mult = mult.pow(AlphaUnlocks.eternityUpgrades.effects.nerf.effectOrDefault(1));
-    if (SlabdrillUnlocks.infinityChallengeFour.isUnlocked) mult = mult.pow(0.75);
-
-    if (SlabdrillUnlocks.eternity.isUnlocked) mult = mult.pow(0.75);
-    if (SlabdrillUnlocks.eternityChallengeTen.isUnlocked) mult = mult.pow(0.75);
-
-    mult = mult.powEffectOf(DualityUpgrade(8));
-
-    if (Replicanti.areUnlocked && ResurgenceUpgrade.repSurge.isBought && !player.disablePostReality) mult = mult.pow(ReplicantiMultipliers.idPow);
-
-    if (ResurgenceUpgrade.achSurge.isBought && !player.disablePostReality) mult = mult.pow(Achievements.powerConv(Achievement(75).effectOrDefault(1)));
-
-    mult = mult.powEffectsOf(
-      EternityUpgrade.idMultEP.chargedEffect,
-      EternityUpgrade.idMultEternities.chargedEffect,
-      EternityUpgrade.idMultICRecords.chargedEffect
-    );
-
-    mult = mult.pow(NormalChallenge(2).chargedEffect);
+    mult = Effects.applyPow(mult, postPow);
 
     mult = dilateMultiplier(mult, EtherealStars.orange.reward);
 
@@ -270,18 +232,17 @@ class InfinityDimensionState extends DimensionState {
       mult = compressedMultiplier(mult);
     }
 
-    if (player.universes.current === 1) mult = dilateMultiplier(mult, Decimal.pow(0.1, Decimal.pow(0.9, Currency.relativisticParticles.value.max(10).log10().log10().pow(2))));
-
-    const idOverflow = InfinityDimensions.OVERFLOW;
-    if (mult.gte(idOverflow)) {
-      const logOverflow = Decimal.log10(idOverflow);
-      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(logOverflow), 1 / InfinityDimensions.compressionMagnitude).times(logOverflow));
+    const overflow = InfinityDimensions._overflowCache.value;
+    if (player.universes.current === 1) {
+      mult = dilateMultiplier(mult, overflow.u1Exp);
     }
 
-    const idOverflow2 = InfinityDimensions.OVERFLOW_SQUARED;
-    if (mult.gte(idOverflow2)) {
-      const logOverflow2 = Decimal.log10(idOverflow2);
-      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(logOverflow2), 1 / InfinityDimensions.compressionMag2).times(logOverflow2));
+    if (mult.gte(overflow.overflow)) {
+      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(overflow.logOverflow), overflow.invMag).times(overflow.logOverflow));
+    }
+
+    if (mult.gte(overflow.overflow2)) {
+      mult = Decimal.pow(10, Decimal.pow(mult.log10().div(overflow.logOverflow2), overflow.invMag2).times(overflow.logOverflow2));
     }
 
     return mult;
@@ -364,6 +325,7 @@ class InfinityDimensionState extends DimensionState {
 
   resetAmount() {
     this.amount = new Decimal(this.baseAmount);
+    InfinityDimensions._multiplierCaches[this.tier].invalidate();
   }
 
   fullReset() {
@@ -372,6 +334,7 @@ class InfinityDimensionState extends DimensionState {
     this.bought = DC.D0;
     this.baseAmount = DC.D0;
     this.isUnlocked = false;
+    InfinityDimensions._multiplierCaches[this.tier].invalidate();
   }
 
   unlock() {
@@ -418,6 +381,7 @@ class InfinityDimensionState extends DimensionState {
       player.eterc8ids -= 1;
     }
 
+    InfinityDimensions._multiplierCaches[this.tier].invalidate();
     return true;
   }
 
@@ -460,6 +424,7 @@ class InfinityDimensionState extends DimensionState {
     if (EternityChallenge(8).isRunning) {
       player.eterc8ids -= costScaling.purchases.toNumber();
     }
+    InfinityDimensions._multiplierCaches[this.tier].invalidate();
     return true;
   }
 }
@@ -560,8 +525,9 @@ export const InfinityDimensions = {
   },
 
   tick(diff) {
+    const subDiff = new Decimal(diff).div(10);
     for (let tier = 8; tier > 1; tier--) {
-      InfinityDimension(tier).produceDimensions(InfinityDimension(tier - 1), new Decimal(diff).div(10));
+      InfinityDimension(tier).produceDimensions(InfinityDimension(tier - 1), subDiff);
     }
 
     if (EternityChallenge(7).isRunning) {
@@ -613,5 +579,75 @@ export const InfinityDimensions = {
     const exponent = Effects.product(EndgameMastery(102), Ra.unlocks.spaceTheoremIPowConversion) * (SlabdrillUnlocks.infinityChallengeFour.isUnlocked ? 1.5 : 1);
     const divisor = Alpha.isRunning ? AlphaUnlocks.breakInfinity.effects.nerfC.effectOrDefault(1) : 1;
     return Math.pow((7 + getAdjustedGlyphEffect("infinityrate") + PelleUpgrade.infConversion.effectOrDefault(0)) * multiplier * multiplier2, exponent) / divisor;
-  }
+  },
+
+  invalidateCaches() {
+    this._multiplierCaches.invalidate();
+    this._commonPreDilationPowCache.invalidate();
+    this._commonPostDilationPowCache.invalidate();
+    this._overflowCache.invalidate();
+  },
+
+  _multiplierCaches: Array.range(0, 10)
+    .map(tier => new Lazy(() => InfinityDimension(tier).getMultiplierUncached())),
+
+  _commonPreDilationPowCache: new Lazy(() => {
+    let exp = Effects.mulFactor(
+      getAdjustedGlyphEffect("infinitypow") * getAdjustedGlyphEffect("effarigdimensions") *
+        getAdjustedGlyphEffect("curseddimensions") * Ra.momentumValue,
+      Effects.decimalProduct(
+        AlchemyResource.infinity,
+        PelleRifts.paradox,
+        SingularityMilestone.dimensionPow,
+        Ra.unlocks.allDimPowTT,
+        Ra.unlocks.infinityDimPower
+      )
+    );
+    if (ExpansionPack.pellePack.isBought && !player.disablePostReality) {
+      exp = Effects.mulFactor(exp, Decimal.pow(Decimal.log10(player.records.bestEndgame.galaxies).div(100), 1.5).add(1));
+    }
+    return exp;
+  }),
+
+  _commonPostDilationPowCache: new Lazy(() => {
+    let exp = Effects.decimalProduct(
+      BreakEternityUpgrade.infinityDimensionPow,
+      DualityUpgrade(8),
+      EternityUpgrade.idMultEP.chargedEffect,
+      EternityUpgrade.idMultEternities.chargedEffect,
+      EternityUpgrade.idMultICRecords.chargedEffect
+    );
+    if (PelleStrikes.powerGalaxies.hasStrike && !PelleStrikes.powerGalaxies.isDestroyed()) exp = Effects.mulFactor(exp, 0.5);
+    if (Alpha.isRunning) exp = Effects.mulFactor(exp, AlphaUnlocks.eternityUpgrades.effects.nerf.effectOrDefault(1));
+    if (SlabdrillUnlocks.infinityChallengeFour.isUnlocked) exp = Effects.mulFactor(exp, 0.75);
+    if (SlabdrillUnlocks.eternity.isUnlocked) exp = Effects.mulFactor(exp, 0.75);
+    if (SlabdrillUnlocks.eternityChallengeTen.isUnlocked) exp = Effects.mulFactor(exp, 0.75);
+    if (Replicanti.areUnlocked && ResurgenceUpgrade.repSurge.isBought && !player.disablePostReality) {
+      exp = Effects.mulFactor(exp, ReplicantiMultipliers.idPow);
+    }
+    if (ResurgenceUpgrade.achSurge.isBought && !player.disablePostReality) {
+      exp = Effects.mulFactor(exp, Achievements.powerConv(Achievement(75).effectOrDefault(1)));
+    }
+    return Effects.mulFactor(exp, NormalChallenge(2).chargedEffect);
+  }),
+
+  _overflowCache: new Lazy(() => {
+    const overflow = InfinityDimensions.OVERFLOW;
+    const overflow2 = InfinityDimensions.OVERFLOW_SQUARED;
+    return {
+      overflow,
+      logOverflow: Decimal.log10(overflow),
+      invMag: 1 / InfinityDimensions.compressionMagnitude,
+      overflow2,
+      logOverflow2: Decimal.log10(overflow2),
+      invMag2: 1 / InfinityDimensions.compressionMag2,
+      u1Exp: player.universes.current === 1
+        ? Decimal.pow(0.1, Decimal.pow(0.9, Currency.relativisticParticles.value.max(10).log10().log10().pow(2)))
+        : DC.D1
+    };
+  })
+};
+
+InfinityDimensions._multiplierCaches.invalidate = function() {
+  for (let i = 1; i < this.length; i++) this[i].invalidate();
 };

@@ -19,8 +19,8 @@ export class AutobuyerState {
   get id() { return this._id; }
 
   get canTick() {
-    const isDisabled = !player.auto.autobuyersOn || !this.constructor.isActive;
-    return this.isActive && !isDisabled && (this.isUnlocked || this.isBought);
+    if (!player.auto.autobuyersOn || !this.constructor.isActive || !this.isActive) return false;
+    return this.isUnlocked || this.isBought;
   }
 
   get isActive() {

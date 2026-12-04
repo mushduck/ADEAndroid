@@ -330,25 +330,28 @@ export function getDilationTimeEstimate(goal) {
 }
 
 export function dilatedValueOf(value) {
-  if (value.lte(0)) return new Decimal(0);
-  const log10 = value.log10();
+  if (value.lte(0)) return DC.D0;
   let basePenalty = 0.75;
   if (Alpha.isRunning) basePenalty = Effects.min(1, AlphaUnlocks.unlockDilation.effects.nerf, AlphaUnlocks.dilatedEternity.effects.nerf);
   if (!player.disablePostReality) basePenalty = AlphaUnlocks.unlockDilation.effects.buff.effectOrDefault(0.75);
   const dilationPenalty = basePenalty * Effects.product(DilationUpgrade.dilationPenalty);
-  return Decimal.pow10(new Decimal(Decimal.sign(log10)).times(Decimal.pow(Decimal.abs(log10), dilationPenalty)));
+  if (dilationPenalty === 1) return value;
+  const log10 = value.log10();
+  return Decimal.pow10(Decimal.pow(log10.abs(), dilationPenalty).times(log10.sign));
 }
 
 export function dilateMultiplier(value, mag) {
-  if (value.lte(0)) return new Decimal(0);
+  if (value.lte(0)) return DC.D0;
+  if (mag === 1 || (mag instanceof Decimal && mag.eq(1))) return value;
   const log10 = value.log10();
-  return Decimal.pow10(new Decimal(Decimal.sign(log10)).times(Decimal.pow(Decimal.abs(log10), mag)));
+  return Decimal.pow10(Decimal.pow(log10.abs(), mag).times(log10.sign));
 }
 
 export function secondOrderDilateMultiplier(value, mag) {
-  if (value.lte(1)) return new Decimal(0);
+  if (value.lte(1)) return DC.D0;
+  if (mag === 1 || (mag instanceof Decimal && mag.eq(1))) return value;
   const log10 = value.log10().log10();
-  return Decimal.pow10(Decimal.pow10(new Decimal(Decimal.sign(log10)).times(Decimal.pow(Decimal.abs(log10), mag))));
+  return Decimal.pow10(Decimal.pow10(Decimal.pow(log10.abs(), mag).times(log10.sign)));
 }
 
 class DilationUpgradeState extends SetPurchasableMechanicState {

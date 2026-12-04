@@ -800,6 +800,8 @@ export function gameLoop(passedDiff, options = {}) {
   gameSpeedupCache.invalidate();
   Tickspeed._multiplierCache.invalidate();
   Tickspeed._currentCache.invalidate();
+  Tickspeed._galacticInstabilityCache.invalidate();
+  Galaxy.invalidateCaches();
   InfinityDimensions._capIncreaseCache.invalidate();
   Laitela._matterFactorCache.invalidate();
   DarkMatterDimensions._commonDarkMultCache.invalidate();
@@ -1032,13 +1034,18 @@ export function gameLoop(passedDiff, options = {}) {
   // change a multiplier.
   GameCache.antimatterDimensionCommonMultiplier.invalidate();
   GameCache.antimatterDimensionFinalMultipliers.invalidate();
+  AntimatterDimensions.invalidateCaches();
   GameCache.infinityDimensionCommonMultiplier.invalidate();
+  InfinityDimensions.invalidateCaches();
   GameCache.timeDimensionCommonMultiplier.invalidate();
+  TimeDimensions.invalidateCaches();
   GameCache.totalIPMult.invalidate();
   GameCache.totalCIPMult.invalidate();
   gameSpeedupCache.invalidate();
   Tickspeed._multiplierCache.invalidate();
   Tickspeed._currentCache.invalidate();
+  Tickspeed._galacticInstabilityCache.invalidate();
+  Galaxy.invalidateCaches();
   InfinityDimensions._capIncreaseCache.invalidate();
   Laitela._matterFactorCache.invalidate();
   DarkMatterDimensions._commonDarkMultCache.invalidate();
@@ -1281,12 +1288,15 @@ export function gameLoop(passedDiff, options = {}) {
   EternityChallenge(12).tryFail();
   Achievements._power.invalidate();
   GameCache.timeDimensionCommonMultiplier.invalidate();
+  TimeDimensions.invalidateCaches();
   GameCache.infinityDimensionCommonMultiplier.invalidate();
+  InfinityDimensions.invalidateCaches();
 
   TimeDimensions.tick(diff);
   InfinityDimensions.tick(diff);
   GameCache.antimatterDimensionCommonMultiplier.invalidate();
   GameCache.antimatterDimensionFinalMultipliers.invalidate();
+  AntimatterDimensions.invalidateCaches();
   AntimatterDimensions.tick(diff, realDiff);
 
   const gain = Decimal.clampMin(FreeTickspeed.fromShards(Currency.timeShards.value).newAmount.sub(player.totalTickGained), 0);
@@ -1308,6 +1318,8 @@ export function gameLoop(passedDiff, options = {}) {
   updateTachyonGalaxies();
   Tickspeed._multiplierCache.invalidate();
   Tickspeed._currentCache.invalidate();
+  Tickspeed._galacticInstabilityCache.invalidate();
+  Galaxy.invalidateCaches();
   Currency.timeTheorems.add(getTTPerSecond().times(Alpha.isRunning || Slabdrill.isCursed ? realDiff : diff).div(1000));
   Currency.endgameSkills.add(getESPerSecond().times(realDiff).div(1000));
   InfinityDimensions.tryAutoUnlock();

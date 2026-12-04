@@ -145,10 +145,8 @@ export default {
   right: 0;
   bottom: 0;
   z-index: 100;
-  background: rgba(14, 14, 18, 0.94);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(12, 14, 20, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   pointer-events: auto;
   box-sizing: border-box;

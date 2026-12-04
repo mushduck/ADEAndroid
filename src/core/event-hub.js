@@ -22,7 +22,9 @@ window.EventHub = class EventHub {
   dispatch(event, args) {
     const handlers = this._handlers[event];
     if (handlers === undefined) return;
-    for (const handler of handlers) {
+    for (let i = 0, len = handlers.length; i < len; i++) {
+      const handler = handlers[i];
+      if (handler.target && handler.target._inactive) continue;
       handler.fn(args);
     }
   }

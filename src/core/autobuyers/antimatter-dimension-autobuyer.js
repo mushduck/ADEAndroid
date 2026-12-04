@@ -88,24 +88,18 @@ export class AntimatterDimensionAutobuyerState extends UpgradeableAutobuyerState
   // unmodifiable in some conditions. This is basically the lowest-effort solution to support legacy behavior
   // because the proper alternatve of an AD autobuyer refactor to untangle this mess is likely not worth the effort
   get canTick() {
-    // AD autobuyer-specific logic; if the UI is collapsed then we are unable to toggle groupSetting.
-    // In terms of UX for this case it makes the most sense to ignore it and pretend it's true
+    if (!player.auto.autobuyersOn || this.disabledByContinuum || !this.isActive) return false;
+
     const settingConfig = player.auto.antimatterDims;
     const individualSetting = settingConfig.all[this.tier - 1];
-    const groupSetting = settingConfig.isActive;
-    const thisSetting = individualSetting && (Autobuyer.antimatterDimension.collapseDisplay ? groupSetting : true);
+    if (!individualSetting || !individualSetting.isActive) return false;
+    if (Autobuyer.antimatterDimension.collapseDisplay && !settingConfig.isActive) return false;
 
-    // General availability
+    if (!(this.isUnlocked || this.isBought)) return false;
+    if (this.timeSinceLastTick < this.interval) return false;
+
     const dim = AntimatterDimension(this.tier);
-    const hasAutobuyer = dim.isAvailableForPurchase && dim.isAffordable;
-
-    // From IntervaledAutobuyerState.canTick
-    const intervalTick = this.timeSinceLastTick >= this.interval;
-
-    // From AutobuyerState.canTick (ignores this.constructor.isActive because that's accounted for in thisSetting)
-    const autoTick = player.auto.autobuyersOn && this.isActive && (this.isUnlocked || this.isBought);
-
-    return thisSetting && hasAutobuyer && intervalTick && autoTick;
+    return dim.isAvailableForPurchase && dim.isAffordable;
   }
 
   tick() {

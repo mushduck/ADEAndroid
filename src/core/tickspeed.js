@@ -46,6 +46,7 @@ export function actualBaseGalaxiesBeforeOverflow() {
 }
 
 export function galacticInstability() {
+  if (!Tickspeed._inGalacticInstabilityCache) return Tickspeed._galacticInstabilityCache.value;
   const withoutGeneration = GalacticPowers.galacticAscension.isUnlocked
     ? Replicanti.galaxies.total.max(1).times(player.galaxies.max(1)).times(player.dilation.totalTachyonGalaxies.max(1)).times(
       GalacticPower.freeGalaxies.max(1))
@@ -183,6 +184,18 @@ export function resetTickspeed() {
 }
 
 export const Tickspeed = {
+  _inGalacticInstabilityCache: false,
+  _galacticInstabilityCache: new Lazy(() => {
+    Tickspeed._inGalacticInstabilityCache = true;
+    try { return galacticInstability(); } finally { Tickspeed._inGalacticInstabilityCache = false; }
+  }).invalidateOn(
+    GAME_EVENT.GALAXY_RESET_AFTER,
+    GAME_EVENT.BIG_CRUNCH_AFTER,
+    GAME_EVENT.ETERNITY_RESET_AFTER,
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.GAME_LOAD
+  ),
   // ADs read Tickspeed.current and effectiveBaseGalaxies() every tick; cache both with event invalidation
   _inMultCache: false,
   _multiplierCache: new Lazy(() => {
@@ -256,12 +269,22 @@ export const Tickspeed = {
   },
 
   get costScale() {
-    return new ExponentialCostScaling({
+    const baseIncrease = Slabdrill.isCursed ? (InfinityChallenge(5).isRunning ? 1000 : 2) : 10;
+    const costScale = Player.tickSpeedMultDecrease;
+    if (this._cachedCostScale &&
+      this._cachedCostScaleInc === baseIncrease &&
+      this._cachedCostScaleMult === costScale) {
+      return this._cachedCostScale;
+    }
+    this._cachedCostScaleInc = baseIncrease;
+    this._cachedCostScaleMult = costScale;
+    this._cachedCostScale = new ExponentialCostScaling({
       baseCost: 1000,
-      baseIncrease: Slabdrill.isCursed ? (InfinityChallenge(5).isRunning ? 1000 : 2) : 10,
-      costScale: Player.tickSpeedMultDecrease,
+      baseIncrease,
+      costScale,
       scalingCostThreshold: Number.MAX_VALUE
     });
+    return this._cachedCostScale;
   },
 
   get continuumValue() {

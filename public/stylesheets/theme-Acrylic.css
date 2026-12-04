@@ -1,5 +1,14 @@
 /* acrylic parts */
 
+.t-acrylic {
+  --acrylic-surface: rgba(18, 22, 34, 0.72);
+  --acrylic-surface-strong: rgba(14, 18, 28, 0.86);
+  --acrylic-surface-hover: rgba(34, 42, 62, 0.82);
+  --acrylic-border: rgba(255, 255, 255, 0.14);
+  --acrylic-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --acrylic-blur-overlay: blur(10px) saturate(140%);
+}
+
 .t-acrylic .c-background-overlay,
 .t-acrylic #ui-container {
   background: transparent !important;
@@ -13,16 +22,17 @@
   background-image: var(--bg-image, url("../images/hatsune_miku_background.webp"));
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  filter: blur(3px) saturate(1.12);
+  transform: scale(1.03) translateZ(0);
   z-index: -100;
-  opacity: 0.35;
+  opacity: 0.36;
   pointer-events: none;
 }
 
 .t-acrylic .c-modal {
   background-color: transparent !important;
   border-color: color-mix(in srgb, var(--color-accent) 50%, transparent) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
 }
 
 .t-acrylic .c-modal::before {
@@ -30,15 +40,11 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-color: color-mix(in srgb, var(--color-base) 60%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  background-color: color-mix(in srgb, var(--color-base) 68%, transparent) !important;
+  backdrop-filter: var(--acrylic-blur-overlay) !important;
+  -webkit-backdrop-filter: var(--acrylic-blur-overlay) !important;
   z-index: -1;
   pointer-events: none;
-}
-
-body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
-  animation-name: a-modal-overlay-fadein !important;
 }
 
 /* Prologue */
@@ -52,123 +58,104 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-modern-sidebar {
-  background: rgba(20, 18, 25, 0.45) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(20, 18, 25, 0.62) !important;
+  backdrop-filter: var(--acrylic-blur-overlay) !important;
+  -webkit-backdrop-filter: var(--acrylic-blur-overlay) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-.t-acrylic .c-modern-sidebar .subtabs {
-  background: rgba(25, 22, 30, 0.65) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 6px !important;
+.t-acrylic .c-mobile-drawer-panel {
+  background: rgba(14, 18, 28, 0.86) !important;
+  border-right: 1px solid var(--acrylic-border) !important;
+}
+
+.t-acrylic .c-mobile-drawer-root--open .c-mobile-drawer-panel {
+  backdrop-filter: var(--acrylic-blur-overlay) !important;
+  -webkit-backdrop-filter: var(--acrylic-blur-overlay) !important;
 }
 
 .t-acrylic .c-subtab-option-container,
 .t-acrylic .c-autobuyer-box-row__modal {
-  background-color: color-mix(in srgb, #1d1b22 65%, transparent) !important;
-  backdrop-filter: blur(14px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background-color: color-mix(in srgb, #1d1b22 76%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
 }
 
 .t-acrylic .o-primary-btn {
-  background-color: color-mix(in srgb, var(--color-base) 65%, transparent) !important;
+  background-color: color-mix(in srgb, var(--color-base) 72%, transparent) !important;
   color: var(--color-text) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
   cursor: pointer !important;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
 }
 
 .t-acrylic .o-primary-btn:not(.o-primary-btn--disabled):hover {
-  background-color: color-mix(in srgb, var(--color-good) 50%, var(--color-base) 40%) !important;
+  background-color: color-mix(in srgb, var(--color-good) 52%, var(--color-base) 40%) !important;
   border-color: rgba(255, 255, 255, 0.5) !important;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--color-good) 45%, transparent), 
-              0 4px 12px rgba(0, 0, 0, 0.4) !important;
   color: #ffffff !important;
-  transform: translateY(-1px);
 }
 
 .t-acrylic .o-primary-btn.o-primary-btn--disabled,
 .t-acrylic .o-primary-btn.o-primary-btn--disabled:hover {
-  background-color: rgba(20, 20, 24, 0.55) !important;
-  border: 1px solid color-mix(in srgb, var(--color-bad) 35%, rgba(255, 255, 255, 0.05)) !important;
-  color: rgba(255, 255, 255, 0.35) !important;
+  background-color: rgba(20, 20, 24, 0.68) !important;
+  border: 1px solid color-mix(in srgb, var(--color-bad) 35%, rgba(255, 255, 255, 0.06)) !important;
+  color: rgba(255, 255, 255, 0.38) !important;
   text-shadow: none !important;
   box-shadow: none !important;
   cursor: not-allowed !important;
-  transform: none !important;
-  filter: grayscale(40%) !important;
+  opacity: 0.72 !important;
 }
 
 .t-acrylic .l-select-theme,
 .t-acrylic .l-select-notation {
-  background-color: color-mix(in srgb, var(--color-base) 60%, transparent) !important;
-  backdrop-filter: blur(14px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  background-color: color-mix(in srgb, var(--color-base) 72%, transparent) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 
 .t-acrylic .l-old-ui__header {
-  background: color-mix(in srgb, var(--color-base) 40%, transparent) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  background: color-mix(in srgb, var(--color-base) 68%, transparent) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-/* Classic */
-
-.t-acrylic .c-old-ui .o-tab-btn {
-  background-color: color-mix(in srgb, var(--color-base) 60%, transparent) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-}
-
-.t-acrylic .c-old-ui .o-tab-btn:hover {
-  background-color: color-mix(in srgb, var(--color-accent) 60%, transparent) !important;
-  color: var(--color-text-inverted) !important;
-}
-
-.t-acrylic .c-old-ui .o-tab-btn.o-tab-btn--active {
-  background-color: color-mix(in srgb, var(--color-accent) 80%, transparent) !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* News */
 
 .t-acrylic .c-news-ticker {
-  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  background: color-mix(in srgb, var(--color-base) 64%, transparent) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 /* Scroller */
 
-.t-acrylic *::-webkit-scrollbar {
+body.t-acrylic::-webkit-scrollbar,
+.t-acrylic .l-modal-overlay::-webkit-scrollbar,
+.t-acrylic .c-modal__inner::-webkit-scrollbar,
+.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar {
   width: 8px !important;
   height: 8px !important;
 }
 
-.t-acrylic *::-webkit-scrollbar-track {
+body.t-acrylic::-webkit-scrollbar-track,
+.t-acrylic .l-modal-overlay::-webkit-scrollbar-track,
+.t-acrylic .c-modal__inner::-webkit-scrollbar-track,
+.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-track {
   background: transparent !important;
 }
 
-.t-acrylic *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2) !important;
+body.t-acrylic::-webkit-scrollbar-thumb,
+.t-acrylic .l-modal-overlay::-webkit-scrollbar-thumb,
+.t-acrylic .c-modal__inner::-webkit-scrollbar-thumb,
+.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22) !important;
   border-radius: 4px !important;
   border: 2px solid transparent !important;
   background-clip: content-box !important;
 }
 
-.t-acrylic *::-webkit-scrollbar-thumb:hover {
+body.t-acrylic::-webkit-scrollbar-thumb:hover,
+.t-acrylic .l-modal-overlay::-webkit-scrollbar-thumb:hover,
+.t-acrylic .c-modal__inner::-webkit-scrollbar-thumb:hover,
+.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.4) !important;
 }
 
@@ -183,19 +170,14 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 /* AD */
 .t-acrylic .c-dimension-row {
-  background-color: color-mix(in srgb, var(--color-base) 45%, transparent);
-  backdrop-filter: blur(10px) saturate(150%);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: color-mix(in srgb, var(--color-base) 68%, transparent);
+  box-shadow: var(--acrylic-highlight);  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 8px;
 }
 
 /* Tickspeed */
 .t-acrylic .tickspeed-buttons {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: none;
+  background: transparent;  border: none;
   padding: 0;
 }
 
@@ -214,18 +196,10 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 /* Progress Bar */
 .t-acrylic .c-progress-bar {
-  background-color: color-mix(in srgb, var(--color-base) 40%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: color-mix(in srgb, var(--color-base) 68%, transparent);  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 /* Buttons */
-
-.t-acrylic .o-prestige-button {
-  backdrop-filter: blur(12px) saturate(160%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-}
 
 .t-acrylic .o-infinity-button,
 .t-acrylic .o-celestial-infinity-button,
@@ -237,11 +211,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .o-prestige-button:hover,
-.t-acrylic .o-prestige-button.force-hover {
-  backdrop-filter: blur(20px) saturate(240%);
-  -webkit-backdrop-filter: blur(20px) saturate(240%);
-}
-
 .t-acrylic .o-infinity-button:hover {
   background: color-mix(in srgb, var(--color-infinity) 40%, transparent);
 }
@@ -274,26 +243,17 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-reality-button--unlocked {
   color: black;
-  background: color-mix(in srgb, var(--color-reality) 40%, transparent);
-  backdrop-filter: blur(12px) saturate(220%);
-  -webkit-backdrop-filter: blur(12px) saturate(220%);
-  border-color: var(--color-reality-dark);
+  background: color-mix(in srgb, var(--color-reality) 40%, transparent);  border-color: var(--color-reality-dark);
 }
 
 .t-acrylic .c-reality-button--unlocked:hover,
 .t-acrylic .c-reality-button--unlocked.force-hover {
   color: #aaaaaa;
-  background: color-mix(in srgb, #168333 100%, transparent);
-  backdrop-filter: blur(14px) saturate(240%);
-  -webkit-backdrop-filter: blur(14px) saturate(240%);
-  text-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.45);
+  background: color-mix(in srgb, #168333 100%, transparent);  text-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.45);
 }
 
 .t-acrylic .c-endgame-button {
-  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-}
+  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;}
 .t-acrylic .c-endgame-button--unlocked:hover,
 .t-acrylic .c-endgame-button--unlocked.force-hover {
   color: black !important;
@@ -313,51 +273,28 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Tabs */
 
 .t-acrylic .c-old-ui .o-tab-btn {
-  background-color: color-mix(in srgb, var(--color-base) 55%, transparent) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background-color: color-mix(in srgb, var(--color-base) 68%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 
 .t-acrylic .c-old-ui .o-tab-btn:hover {
-  background-color: color-mix(in srgb, var(--color-accent) 60%, transparent) !important;
+  background-color: color-mix(in srgb, var(--color-accent) 65%, transparent) !important;
   color: var(--color-text-inverted) !important;
 }
 
 .t-acrylic .c-old-ui .o-tab-btn.o-tab-btn--active {
-  background-color: color-mix(in srgb, var(--color-accent) 75%, transparent) !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3) !important;
+  background-color: color-mix(in srgb, var(--color-accent) 80%, transparent) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Resource Tab */
+.t-acrylic .c-sidebar-resource {
+  background: rgba(29, 27, 34, 0.56) !important;
 }
 
 .t-acrylic .c-modern-sidebar .o-tab-btn {
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, 0.05) !important;
-}
-
-.t-acrylic .c-modern-sidebar .o-tab-btn:hover {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-.t-acrylic .c-modern-sidebar .o-tab-btn.o-tab-btn--active,
-.t-acrylic .c-modern-sidebar .o-tab-btn.o-subtab-btn--active {
-  background-color: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: inset 3px 0 0 currentColor !important;
-}
-
-/* Resource Tab */
-.t-acrylic .c-sidebar-resource {
-  background-color: transparent !important;
-  background: rgba(29, 27, 34, 0.35) !important;
-}
-
-.t-acrylic .c-modern-sidebar .o-tab-btn {
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.03) !important;
-}
-
-.t-acrylic .c-modern-sidebar .o-tab-btn {
-  background-color: transparent !important;
 }
 
 .t-acrylic .c-modern-sidebar .o-tab-btn.o-tab-btn--infinity    { border-color: color-mix(in srgb, var(--color-infinity) 55%, transparent) !important; }
@@ -368,25 +305,12 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .c-modern-sidebar .o-tab-btn.o-tab-btn--cd-expansion{ border-color: color-mix(in srgb, var(--color-alpha--base) 55%, transparent) !important; }
 .t-acrylic .c-modern-sidebar .o-tab-btn.o-tab-btn--divinity    { border-color: color-mix(in srgb, var(--color-pelle--base) 55%, transparent) !important; }
 
-.t-acrylic .c-modern-sidebar .o-tab-btn--infinity:hover {
-  background: color-mix(in srgb, var(--color-infinity) 70%, transparent) !important;
-}
-.t-acrylic .c-modern-sidebar .o-tab-btn--eternity:hover {
-  background: color-mix(in srgb, var(--color-eternity) 70%, transparent) !important;
-}
-.t-acrylic .c-modern-sidebar .o-tab-btn--reality:hover {
-  background: color-mix(in srgb, var(--color-reality) 70%, transparent) !important;
-}
-.t-acrylic .c-modern-sidebar .o-tab-btn--celestial:hover {
-  background: color-mix(in srgb, var(--color-celestials) 70%, transparent) !important;
-}
-.t-acrylic .c-modern-sidebar .o-tab-btn--endgame:hover {
-  background: color-mix(in srgb, var(--color-endgame) 70%, transparent) !important;
-}
-.t-acrylic .c-modern-sidebar .o-tab-btn--divinity:hover {
-  background: color-mix(in srgb, var(--color-pelle--base) 70%, transparent) !important;
-}
-
+.t-acrylic .c-modern-sidebar .o-tab-btn--infinity:hover  { background: color-mix(in srgb, var(--color-infinity) 70%, transparent) !important; }
+.t-acrylic .c-modern-sidebar .o-tab-btn--eternity:hover  { background: color-mix(in srgb, var(--color-eternity) 70%, transparent) !important; }
+.t-acrylic .c-modern-sidebar .o-tab-btn--reality:hover   { background: color-mix(in srgb, var(--color-reality) 70%, transparent) !important; }
+.t-acrylic .c-modern-sidebar .o-tab-btn--celestial:hover { background: color-mix(in srgb, var(--color-celestials) 70%, transparent) !important; }
+.t-acrylic .c-modern-sidebar .o-tab-btn--endgame:hover   { background: color-mix(in srgb, var(--color-endgame) 70%, transparent) !important; }
+.t-acrylic .c-modern-sidebar .o-tab-btn--divinity:hover  { background: color-mix(in srgb, var(--color-pelle--base) 70%, transparent) !important; }
 .t-acrylic .c-modern-sidebar .o-tab-btn--cd-expansion:hover {
   background: linear-gradient(
     color-mix(in srgb, var(--color-infinity) 70%, transparent),
@@ -407,20 +331,15 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-modern-sidebar .subtabs {
-  background: rgba(29, 27, 34, 0.5) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(24, 22, 30, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 6px !important;
 }
 
 /* Autobuyers */
 
 .t-acrylic .c-autobuyer-box-row {
-  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
 }
 
 .t-acrylic .c-autobuyer-box-slot {
@@ -464,10 +383,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-subtab-option-container .o-primary-btn.o-primary-btn--subtab-option {
   background-color: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
 }
 .t-acrylic .c-subtab-option-container .o-primary-btn.o-primary-btn--subtab-option:hover {
   background-color: color-mix(in srgb, var(--color-accent) 60%, transparent) !important;
@@ -482,10 +398,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Challenges */
 
 .t-acrylic .c-challenge-box--normal {
-  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
 }
 
 .t-acrylic .o-challenge-btn--completed {
@@ -527,10 +440,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-subtab-option-container .o-primary-btn--subtab-option {
-  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
 }
 
 .t-acrylic .c-subtab-option-container .o-primary-btn--subtab-option:hover {
@@ -538,10 +448,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-perk-network {
-  background: color-mix(in srgb, var(--color-base) 70%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 70%, transparent) !important;  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent) !important;
 }
 
 /* Infinity & Break Infinity Upgrades */
@@ -607,11 +514,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Eternity Upgrades */
-.t-acrylic .o-eternity-upgrade {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 .t-acrylic .o-eternity-upgrade--bought {
   color: white !important;
   background: color-mix(in srgb, color-mix(in srgb, var(--color-eternity) 50%, black) 55%, transparent) !important;
@@ -635,11 +537,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Endgame Upgrades */
-.t-acrylic .c-endgame-upgrade-btn {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 .t-acrylic .c-endgame-upgrade-btn--bought {
   color: white !important;
   background: color-mix(in srgb, color-mix(in srgb, var(--color-endgame) 45%, black) 75%, transparent) !important;
@@ -677,10 +574,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .o-primary-btn--replicanti-upgrade {
   color: var(--color-text) !important;
   background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 70%, #1a1a2e) 85%, transparent) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent) !important;}
 
 .t-acrylic .o-primary-btn--replicanti-upgrade.o-primary-btn--disabled {
   color: #999 !important;
@@ -697,10 +591,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .o-primary-btn--replicanti-galaxy {
   color: var(--color-text) !important;
   background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 70%, #1a1a2e) 85%, transparent) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent) !important;}
 
 .t-acrylic .o-primary-btn--replicanti-galaxy.o-primary-btn--disabled {
   color: #999 !important;
@@ -715,11 +606,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Eternity Milestones */
-.t-acrylic .o-eternity-milestone__reward {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 .t-acrylic .o-eternity-milestone__reward--reached {
   color: white !important;
   background: color-mix(in srgb, color-mix(in srgb, var(--color-eternity) 50%, black) 75%, transparent) !important;
@@ -733,11 +619,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Dilation Upgrades */
-.t-acrylic .o-dilation-upgrade {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 .t-acrylic .o-dilation-upgrade--bought {
   color: white !important;
   background: color-mix(in srgb, color-mix(in srgb, var(--color-dilation) 45%, black) 75%, transparent) !important;
@@ -757,11 +638,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Reality & Imaginary & Dual & Black Hole Upgrades */
-.t-acrylic .c-reality-upgrade-btn {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 .t-acrylic .c-reality-upgrade-btn--bought {
   color: var(--color-reality-light) !important;
   background: color-mix(in srgb, color-mix(in srgb, var(--color-reality) 70%, black) 75%, transparent) !important;
@@ -804,10 +680,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 /* Time Sdudies */
 .t-acrylic .ttshop-background {
-  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 60%, black) 75%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border-color: color-mix(in srgb, #691fa5 40%, transparent) !important;
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 60%, black) 75%, transparent) !important;  border-color: color-mix(in srgb, #691fa5 40%, transparent) !important;
 }
 
 .t-acrylic .c-tt-buy-button--unlocked {
@@ -836,15 +709,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-tt-save-load-btn__menu {
-  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 70%, black) 85%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
-.t-acrylic .o-time-study {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 70%, black) 85%, transparent) !important;}
 
 .t-acrylic .o-time-study--bought {
   color: white !important;
@@ -880,10 +745,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .o-time-study-selection-btn {
-  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 55%, black) 75%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-}
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 55%, black) 75%, transparent) !important;}
 
 .t-acrylic .o-time-study--dilated {
   color: var(--color-dilation) !important;
@@ -893,10 +755,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 /* Pelle Nerfs */
 .t-acrylic .l-pelle-panel-container {
-  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 60%, black) 75%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border-color: color-mix(in srgb, var(--color-pelle--base) 45%, transparent) !important;
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-base) 60%, black) 75%, transparent) !important;  border-color: color-mix(in srgb, var(--color-pelle--base) 45%, transparent) !important;
 }
 
 .t-acrylic .c-pelle-panel-title {
@@ -907,10 +766,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .l-endgame-masteries-tab .c-subtab-option-container .o-primary-btn--subtab-option {
   color: var(--color-text) !important;
-  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 45%, transparent) !important;  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent) !important;
 }
 .t-acrylic .l-endgame-masteries-tab .c-subtab-option-container .o-primary-btn--subtab-option:hover {
   color: var(--color-text-inverted) !important;
@@ -919,62 +775,45 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .o-endgame-mastery {
   color: var(--color-text) !important;
-  background: color-mix(in srgb, var(--color-base) 65%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-endgame) 30%, transparent) !important;
-  transition: all 0.2s ease !important;
+  background: color-mix(in srgb, var(--color-base) 65%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-endgame) 30%, transparent) !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
 }
 
 .t-acrylic .o-endgame-mastery--bought,
 .t-acrylic .o-endgame-mastery-normal--bought {
   color: white !important;
   background: color-mix(in srgb, var(--color-endgame) 35%, transparent) !important;
-  border: 0.12rem solid color-mix(in srgb, var(--color-endgame) 75%, transparent) !important;
-  box-shadow: 0 0 10px rgba(255, 230, 0, 0.25) !important;
-}
+  border: 0.12rem solid color-mix(in srgb, var(--color-endgame) 75%, transparent) !important;}
 
 .t-acrylic .o-endgame-mastery-permanent--bought {
   color: white !important;
   background: linear-gradient(180deg, color-mix(in srgb, #ffcc00 50%, transparent) 0%, color-mix(in srgb, #ff2200 60%, transparent) 100%) !important;
-  border: 0.12rem solid color-mix(in srgb, #ff6600 85%, transparent) !important;
-  box-shadow: 0 0 15px rgba(255, 68, 0, 0.4) !important;
-}
+  border: 0.12rem solid color-mix(in srgb, #ff6600 85%, transparent) !important;}
 
 .t-acrylic .o-endgame-mastery-time-compression--bought {
   color: white !important;
   background: linear-gradient(180deg, color-mix(in srgb, #00d2ff 45%, transparent) 0%, color-mix(in srgb, #0044ff 60%, transparent) 100%) !important;
-  border: 0.12rem solid color-mix(in srgb, #00d2ff 85%, transparent) !important;
-  box-shadow: 0 0 16px rgba(0, 210, 255, 0.45) !important;
-}
+  border: 0.12rem solid color-mix(in srgb, #00d2ff 85%, transparent) !important;}
 
 .t-acrylic .o-endgame-mastery-endgame-entanglement--bought {
   color: white !important;
   background: color-mix(in srgb, var(--color-endgame) 40%, transparent) !important;
-  border: 0.12rem solid color-mix(in srgb, var(--color-endgame) 85%, transparent) !important;
-  box-shadow: 0 0 14px rgba(255, 240, 23, 0.35) !important;
-}
+  border: 0.12rem solid color-mix(in srgb, var(--color-endgame) 85%, transparent) !important;}
 
 .t-acrylic .o-endgame-mastery-celestial-entanglement--bought {
   color: white !important;
   background: color-mix(in srgb, var(--color-celestials) 40%, transparent) !important;
-  border: 0.12rem solid color-mix(in srgb, var(--color-celestials) 85%, transparent) !important;
-  box-shadow: 0 0 14px rgba(81, 81, 236, 0.45) !important;
-}
+  border: 0.12rem solid color-mix(in srgb, var(--color-celestials) 85%, transparent) !important;}
 
 .t-acrylic .o-endgame-mastery-divine-entanglement--bought {
   color: white !important;
   background: color-mix(in srgb, var(--color-pelle--base) 40%, transparent) !important;
-  border: 0.12rem solid color-mix(in srgb, var(--color-pelle--base) 85%, transparent) !important;
-  box-shadow: 0 0 14px rgba(220, 20, 60, 0.45) !important;
-}
+  border: 0.12rem solid color-mix(in srgb, var(--color-pelle--base) 85%, transparent) !important;}
 
 .t-acrylic .o-endgame-mastery-celestial-reality--bought {
   color: white !important;
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-reality) 50%, transparent) 0%, color-mix(in srgb, #0055cc 55%, transparent) 100%) !important;
-  border: 0.12rem solid color-mix(in srgb, var(--color-reality) 85%, transparent) !important;
-  box-shadow: 0 0 18px rgba(11, 160, 14, 0.45) !important;
-}
+  border: 0.12rem solid color-mix(in srgb, var(--color-reality) 85%, transparent) !important;}
 
 .t-acrylic .o-endgame-mastery-antimatter-dim-compression--bought {
   background: color-mix(in srgb, var(--color-antimatter) 30%, transparent) !important;
@@ -1053,26 +892,17 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .o-endgame-milestone__reward--reached {
   color: white !important;
-  background: color-mix(in srgb, var(--color-endgame) 35%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-endgame) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--color-endgame) 35%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-endgame) 55%, transparent) !important;
 }
 
 .t-acrylic .o-endgame-milestone__reward--locked {
   color: #999 !important;
-  background: color-mix(in srgb, #3a3a3a 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, #666 40%, transparent) !important;
+  background: color-mix(in srgb, #3a3a3a 50%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, #666 40%, transparent) !important;
 }
 
 /* Stars */
 .t-acrylic .o-star__container {
-  background: color-mix(in srgb, #0a0a20 60%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-}
+  background: color-mix(in srgb, #0a0a20 60%, transparent) !important;}
 
 .t-acrylic .o-star__container--red {
   color: #ff5555 !important;
@@ -1122,10 +952,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-reset-endgame-button,
 .t-acrylic .c-reset-endgame-button:hover,
-.t-acrylic .c-reset-endgame-button.force-hover {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
 .t-acrylic .c-reset-endgame-button {
   color: var(--color-bad) !important;
   background: color-mix(in srgb, var(--color-base) 55%, transparent) !important;
@@ -1138,11 +964,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Celestial Infinity Upgrades */
-
-.t-acrylic .o-celestial-infinity-upgrade {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
 
 .t-acrylic .o-celestial-infinity-upgrade--bought {
   color: white !important;
@@ -1170,11 +991,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Celestial Eternity Upgrades */
-.t-acrylic .o-celestial-eternity-upgrade {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 .t-acrylic .o-celestial-eternity-upgrade--bought {
   color: white !important;
   background: linear-gradient(
@@ -1201,10 +1017,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Break Celestial Infinity Upgrades  */
-.t-acrylic .o-break-celestial-infinity-upgrade-btn {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
 .t-acrylic .o-break-celestial-infinity-upgrade-btn--available {
   color: var(--color-infinity) !important;
   background: color-mix(in srgb, var(--color-base) 60%, transparent) !important;
@@ -1226,26 +1038,17 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .l-break-eternity-tab__break-btn.o-break-eternity-upgrade-btn--available {
   color: white !important;
-  background: color-mix(in srgb, var(--color-eternity) 45%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-eternity) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--color-eternity) 45%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-eternity) 55%, transparent) !important;
 }
 
 .t-acrylic .o-break-eternity-upgrade--bought {
   color: white !important;
-  background: color-mix(in srgb, var(--color-eternity) 40%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-eternity) 50%, transparent) !important;
+  background: color-mix(in srgb, var(--color-eternity) 40%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-eternity) 50%, transparent) !important;
 }
 
 .t-acrylic .o-break-eternity-upgrade--available {
   color: var(--color-eternity) !important;
-  background: color-mix(in srgb, var(--color-base) 60%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-eternity) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 60%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-eternity) 40%, transparent) !important;
 }
 .t-acrylic .o-break-eternity-upgrade--available:hover {
   color: white !important;
@@ -1258,17 +1061,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   border: 0.1rem solid color-mix(in srgb, #555 35%, transparent) !important;
 }
 
-.t-acrylic .o-break-eternity-upgrade-btn {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 /* Divinity Upgrades */
-
-.t-acrylic .c-divinity-upgrade-btn {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
 
 .t-acrylic .c-divinity-upgrade-btn--bought {
   color: var(--color-pelle--secondary) !important;
@@ -1307,11 +1100,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 /* Resurgence Upgrades */
-
-.t-acrylic .c-resurgence-upgrade-btn {
-  backdrop-filter: blur(15px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(15px) saturate(200%) !important;
-}
 
 .t-acrylic .c-resurgence-upgrade-btn--bought {
   color: white !important;
@@ -1361,26 +1149,17 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Tesesa */
 
 .t-acrylic .c-teresa-unlock-description {
-  background: color-mix(in srgb, var(--color-teresa--accent) 75%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-}
+  background: color-mix(in srgb, var(--color-teresa--accent) 75%, transparent) !important;}
 .t-acrylic .c-teresa-unlock-description--unlocked {
   background: color-mix(in srgb, var(--color-teresa--base) 75%, transparent) !important;
 }
 
 .t-acrylic .c-teresa-run-button {
-  background: color-mix(in srgb, var(--color-teresa--accent) 60%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
+  background: color-mix(in srgb, var(--color-teresa--accent) 60%, transparent) !important;}
 
 .t-acrylic .o-teresa-shop-button {
   background-color: transparent !important;
-  background: color-mix(in srgb, var(--color-disabled) 50%, transparent) !important;
-  backdrop-filter: blur(15px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(15px) saturate(200%) !important;
-}
+  background: color-mix(in srgb, var(--color-disabled) 50%, transparent) !important;}
 .t-acrylic .o-teresa-shop-button--available {
   background: color-mix(in srgb, var(--color-teresa--accent) 65%, transparent) !important;
 }
@@ -1389,33 +1168,21 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-teresa-pour {
-  background: color-mix(in srgb, var(--color-base) 40%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid var(--color-teresa--base) !important;
+  background: color-mix(in srgb, var(--color-base) 40%, transparent) !important;  border: 0.1rem solid var(--color-teresa--base) !important;
 }
 
 .t-acrylic .c-rm-store {
-  background: color-mix(in srgb, var(--color-base) 30%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
+  background: color-mix(in srgb, var(--color-base) 30%, transparent) !important;}
 
 /* Effarig */
 
 .t-acrylic .l-effarig-shop,
 .t-acrylic .l-effarig-run {
-  background: color-mix(in srgb, var(--color-base) 40%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-effarig--base) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 40%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-effarig--base) 40%, transparent) !important;
   border-radius: 0.5rem !important;
 }
 
-.t-acrylic .c-effarig-shop-button {
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  color: white !important;
+.t-acrylic .c-effarig-shop-button {  color: white !important;
   text-shadow: 0 0 0.3rem black, 0 0 0.3rem black !important;
 }
 .t-acrylic .c-effarig-shop-button--bought {
@@ -1437,10 +1204,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .o-enslaved-mechanic-button {
   color: black !important;
   text-shadow: none !important;
-  background: color-mix(in srgb, var(--color-enslaved--base) 35%, white) !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-enslaved--base) 40%, black) !important;
+  background: color-mix(in srgb, var(--color-enslaved--base) 35%, white) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-enslaved--base) 40%, black) !important;
   box-shadow: none !important;
 }
 .t-acrylic .o-enslaved-mechanic-button--storing-time {
@@ -1450,10 +1214,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   background: color-mix(in srgb, var(--color-enslaved--base) 40%, white) !important;
 }
 
-.t-acrylic .o-enslaved-shop-button {
-  backdrop-filter: blur(18px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(200%) !important;
-  box-shadow: none !important; 
+.t-acrylic .o-enslaved-shop-button {  box-shadow: none !important; 
   border: 0.1rem solid rgba(255, 255, 255, 0.15) !important;
 }
 
@@ -1473,20 +1234,14 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-enslaved-run-button {
-  background: color-mix(in srgb, var(--color-base) 30%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-enslaved--base) 50%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 30%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-enslaved--base) 50%, transparent) !important;
 }
 
 /* V */
 
 .t-acrylic .c-v-info-text {
   background: color-mix(in srgb, #ffea00 25%, transparent) !important;
-  border: 0.12rem solid color-mix(in srgb, #ffea00 60%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-  color: #ffffff !important;
+  border: 0.12rem solid color-mix(in srgb, #ffea00 60%, transparent) !important;  color: #ffffff !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
   border-radius: 0.5rem !important;
   box-shadow: 0 0 12px rgba(255, 234, 0, 0.2) !important;
@@ -1494,10 +1249,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-v-run-button {
   background: color-mix(in srgb, #ffea00 45%, transparent) !important;
-  border: 0.18rem solid #fff066 !important;
-  backdrop-filter: blur(14px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-  box-shadow: 0 0 1.5rem rgba(255, 234, 0, 0.45) !important;
+  border: 0.18rem solid #fff066 !important;  box-shadow: 0 0 1.5rem rgba(255, 234, 0, 0.45) !important;
   color: #ffffff !important;
   font-weight: bold !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8) !important;
@@ -1518,11 +1270,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-v-unlock {
   background: color-mix(in srgb, #ffea00 30%, transparent) !important;
-  border: 0.15rem solid color-mix(in srgb, #ffea00 65%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(180%) !important;
-  box-shadow: 0 0 10px rgba(255, 234, 0, 0.25) !important;
-}
+  border: 0.15rem solid color-mix(in srgb, #ffea00 65%, transparent) !important;}
 
 .t-acrylic .c-v-unlock,
 .t-acrylic .c-v-unlock p,
@@ -1535,10 +1283,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .o-v-upgrade,
 .t-acrylic .o-v-milestone {
   background: color-mix(in srgb, #ffea00 25%, transparent) !important;
-  border: 0.15rem solid color-mix(in srgb, #ffea00 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
-  color: #ffffff !important;
+  border: 0.15rem solid color-mix(in srgb, #ffea00 50%, transparent) !important;  color: #ffffff !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
 }
 
@@ -1556,10 +1301,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .o-v-upgrade--capped,
 .t-acrylic .o-v-milestone--unlocked {
   background: color-mix(in srgb, #ffea00 35%, transparent) !important;
-  border: 0.15rem solid #ffea00 !important;
-  backdrop-filter: blur(12px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-  box-shadow: 0 0 15px rgba(255, 234, 0, 0.35), inset 0 0 12px rgba(255, 234, 0, 0.15) !important;
+  border: 0.15rem solid #ffea00 !important;  box-shadow: 0 0 15px rgba(255, 234, 0, 0.35), inset 0 0 12px rgba(255, 234, 0, 0.15) !important;
   color: #ffffff !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.8) !important;
 }
@@ -1571,23 +1313,12 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-v-unlock-bar {
   background: color-mix(in srgb, #ffea00 25%, transparent) !important;
-  border: 0.1rem solid color-mix(in srgb, #ffea00 50%, transparent) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-}
+  border: 0.1rem solid color-mix(in srgb, #ffea00 50%, transparent) !important;}
 
 /* Ra */
 
-.t-acrylic .c-celestial-quote-history--button {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-}
-
 .t-acrylic .l-ra-pet-container {
-  background: color-mix(in srgb, #2a1f10 65%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-ra--base, #f2a654) 30%, transparent) !important;
+  background: color-mix(in srgb, #2a1f10 65%, transparent) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-ra--base, #f2a654) 30%, transparent) !important;
   border-radius: 0.5rem !important;
 }
 
@@ -1596,10 +1327,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   border: 0.1rem solid color-mix(in srgb, var(--color-ra--base, #f2a654) 30%, transparent) !important;
 }
 
-.t-acrylic .c-ra-pet-upgrade {
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-}
 .t-acrylic .c-ra-pet-btn--teresa {
   background: color-mix(in srgb, #8596ea 30%, transparent) !important;
   border: 0.1rem solid color-mix(in srgb, #8596ea 50%, transparent) !important;
@@ -1616,22 +1343,15 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   background: color-mix(in srgb, #ead584 30%, transparent) !important;
   border: 0.1rem solid color-mix(in srgb, #ead584 50%, transparent) !important;
 }
-.t-acrylic .c-ra-pet-btn--available:hover { filter: brightness(1.2) !important; }
+.t-acrylic .c-ra-pet-btn--available:hover { border-color: rgba(255, 255, 255, 0.45) !important; }
 
-.t-acrylic .c-ra-exp-bar {
-  background: color-mix(in srgb, #1a1505 60%, transparent) !important;
-  border: 0.1rem solid rgba(255, 255, 255, 0.1) !important;
-}
 .t-acrylic .c-ra-level-up-btn {
   background: color-mix(in srgb, var(--color-ra--base, #f2a654) 30%, transparent) !important;
   border: 0.1rem solid color-mix(in srgb, var(--color-ra--base, #f2a654) 60%, transparent) !important;
 }
 
 .t-acrylic .c-ra-upgrade-icon {
-  background: color-mix(in srgb, #2a1f10 60%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  border: 0.1rem solid rgba(255, 255, 255, 0.15) !important;
+  background: color-mix(in srgb, #2a1f10 60%, transparent) !important;  border: 0.1rem solid rgba(255, 255, 255, 0.15) !important;
 }
 .t-acrylic .c-ra-upgrade-icon--teresa { border-color: color-mix(in srgb, #8596ea 50%, transparent) !important; }
 .t-acrylic .c-ra-upgrade-icon--effarig { border-color: color-mix(in srgb, #ea8585 50%, transparent) !important; }
@@ -1639,10 +1359,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .c-ra-upgrade-icon--v { border-color: color-mix(in srgb, #ead584 50%, transparent) !important; }
 
 .t-acrylic .c-ra-run-button {
-  background: color-mix(in srgb, var(--color-ra--base, #f2a654) 10%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border: 0.15rem solid color-mix(in srgb, var(--color-ra--base, #f2a654) 70%, transparent) !important;
+  background: color-mix(in srgb, var(--color-ra--base, #f2a654) 10%, transparent) !important;  border: 0.15rem solid color-mix(in srgb, var(--color-ra--base, #f2a654) 70%, transparent) !important;
   box-shadow: 0 0 1.5rem color-mix(in srgb, var(--color-ra--base, #f2a654) 30%, transparent) !important;
 }
 .t-acrylic .c-ra-run-button:hover {
@@ -1650,16 +1367,10 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-ra-remembrance-unlock {
-  background: color-mix(in srgb, #2a1f10 60%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid rgba(255, 255, 255, 0.1) !important;
+  background: color-mix(in srgb, #2a1f10 60%, transparent) !important;  border: 0.1rem solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 0.5rem !important;
 }
-.t-acrylic .c-ra-pet-remembrance-button {
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  border: 0.1rem solid rgba(255, 255, 255, 0.2) !important;
+.t-acrylic .c-ra-pet-remembrance-button {  border: 0.1rem solid rgba(255, 255, 255, 0.2) !important;
 }
 
 .t-acrylic .c-ra-upgrade-bar,
@@ -1700,10 +1411,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .c-laitela-milestone {
   background: linear-gradient(155deg, #0b0b12 0%, #191922 55%, #0b0b12 100%) !important;
   border: 0.1rem solid #43435a !important;
-  color: #c9c9d4 !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  border-radius: 0.5rem !important;
+  color: #c9c9d4 !important;  border-radius: 0.5rem !important;
 }
 
 .t-acrylic .c-laitela-singularity,
@@ -1735,9 +1443,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .l-laitela-hadronize-button {
   background: linear-gradient(155deg, #151520 0%, #2a2a3a 55%, #151520 100%) !important;
   border: 0.15rem solid #6b6b8a !important;
-  color: #e0e0f0 !important;
-  box-shadow: 0 0 15px rgba(80, 80, 120, 0.2) !important;
-}
+  color: #e0e0f0 !important;}
 .t-acrylic .o-laitela-run-button:hover,
 .t-acrylic .l-laitela-hadronize-button:hover {
   background: linear-gradient(155deg, #1f1f2e 0%, #3a3a50 55%, #1f1f2e 100%) !important;
@@ -1774,10 +1480,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .pelle-doom-button {
   color: var(--color-pelle--base) !important;
-  background: color-mix(in srgb, #1a0505 55%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border: 0.15rem solid color-mix(in srgb, var(--color-pelle--base) 60%, transparent) !important;
+  background: color-mix(in srgb, #1a0505 55%, transparent) !important;  border: 0.15rem solid color-mix(in srgb, var(--color-pelle--base) 60%, transparent) !important;
 }
 .t-acrylic .pelle-doom-button:hover {
   color: white !important;
@@ -1791,18 +1494,12 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 .t-acrylic .c-pelle-upgrade--unavailable.c-pelle-upgrade--galaxyGenerator {
   color: #999 !important;
-  background: color-mix(in srgb, #2a2a2a 55%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(120%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(120%) !important;
-  border-color: color-mix(in srgb, #555 40%, transparent) !important;
+  background: color-mix(in srgb, #2a2a2a 55%, transparent) !important;  border-color: color-mix(in srgb, #555 40%, transparent) !important;
   cursor: default !important;
 }
 
 .t-acrylic .c-pelle-strike {
-  background: color-mix(in srgb, #1a0505 55%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-pelle--base) 45%, transparent) !important;
+  background: color-mix(in srgb, #1a0505 55%, transparent) !important;  border-color: color-mix(in srgb, var(--color-pelle--base) 45%, transparent) !important;
 }
 .t-acrylic .c-pelle-strike-header {
   color: var(--color-pelle--base) !important;
@@ -1813,10 +1510,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .o-pelle-button {
   color: var(--color-pelle--base) !important;
-  background: color-mix(in srgb, #1a0505 55%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-pelle--base) 50%, transparent) !important;
+  background: color-mix(in srgb, #1a0505 55%, transparent) !important;  border-color: color-mix(in srgb, var(--color-pelle--base) 50%, transparent) !important;
 }
 .t-acrylic .o-pelle-button:hover {
   color: white !important;
@@ -1824,10 +1518,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-pelle-rift-bar {
-  background: color-mix(in srgb, #1a0505 50%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-pelle--base) 40%, transparent) !important;
+  background: color-mix(in srgb, #1a0505 50%, transparent) !important;  border-color: color-mix(in srgb, var(--color-pelle--base) 40%, transparent) !important;
 }
 
 .t-acrylic .o-pelle-rift-bar-permanent {
@@ -1838,10 +1529,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-remnant-factors {
-  background: color-mix(in srgb, #1a0505 55%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-pelle--base) 45%, transparent) !important;
+  background: color-mix(in srgb, #1a0505 55%, transparent) !important;  border-color: color-mix(in srgb, var(--color-pelle--base) 45%, transparent) !important;
 }
 .t-acrylic .c-remnant-factors .l-expanding-control-box__button {
   color: var(--color-pelle--base) !important;
@@ -1850,10 +1538,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   color: var(--color-text) !important;
 }
 
-.t-acrylic .c-increase-cap {
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-pelle--base) 40%, transparent) !important;
+.t-acrylic .c-increase-cap {  border-color: color-mix(in srgb, var(--color-pelle--base) 40%, transparent) !important;
 }
 
 .t-acrylic .c-increase-cap-text {
@@ -1863,10 +1548,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Alpha */
 
 .t-acrylic .l-alpha-unlocks {
-  background: linear-gradient(155deg, rgba(10, 20, 25, 0.85) 0%, rgba(15, 30, 40, 0.85) 55%, rgba(10, 20, 25, 0.85) 100%) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-alpha--base, #00bcd4) 30%, transparent) !important;
+  background: linear-gradient(155deg, rgba(10, 20, 25, 0.85) 0%, rgba(15, 30, 40, 0.85) 55%, rgba(10, 20, 25, 0.85) 100%) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-alpha--base, #00bcd4) 30%, transparent) !important;
   border-radius: 0.5rem !important;
   padding: 1rem !important;
   color: #c9d4d4 !important;
@@ -1882,10 +1564,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .l-alpha-run {
-  background: linear-gradient(155deg, rgba(10, 25, 30, 0.85) 0%, rgba(20, 40, 50, 0.85) 55%, rgba(10, 25, 30, 0.85) 100%) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 0.1rem solid color-mix(in srgb, var(--color-alpha--base, #00bcd4) 40%, transparent) !important;
+  background: linear-gradient(155deg, rgba(10, 25, 30, 0.85) 0%, rgba(20, 40, 50, 0.85) 55%, rgba(10, 25, 30, 0.85) 100%) !important;  border: 0.1rem solid color-mix(in srgb, var(--color-alpha--base, #00bcd4) 40%, transparent) !important;
   border-radius: 0.5rem !important;
   padding: 1rem !important;
 }
@@ -1893,10 +1572,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-alpha-run-button {
   outline: 2px solid color-mix(in srgb, var(--color-alpha--base, #00bcd4) 60%, transparent) !important;
-  outline-offset: -2px !important;
-  backdrop-filter: blur(4px) saturate(120%) !important;
-  -webkit-backdrop-filter: blur(4px) saturate(120%) !important;
-}
+  outline-offset: -2px !important;}
 
 .t-acrylic .c-alpha-run-button:hover {
   outline-color: color-mix(in srgb, var(--color-alpha--base, #00bcd4) 90%, transparent) !important;
@@ -1910,10 +1586,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Alchemy */
 
 .t-acrylic .c-alchemy-resource-info {
-  background: linear-gradient(155deg, rgba(11, 11, 18, 0.85) 0%, rgba(25, 25, 34, 0.85) 55%, rgba(11, 11, 18, 0.85) 100%) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 0.1rem solid rgba(90, 90, 120, 0.4) !important;
+  background: linear-gradient(155deg, rgba(11, 11, 18, 0.85) 0%, rgba(25, 25, 34, 0.85) 55%, rgba(11, 11, 18, 0.85) 100%) !important;  border: 0.1rem solid rgba(90, 90, 120, 0.4) !important;
   border-radius: 0.5rem !important;
   padding: 1rem !important;
   margin-bottom: 1rem !important;
@@ -1929,19 +1602,13 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Accelerator & The Void */
 
 .t-acrylic .l-accelerator-panel-container {
-  background: color-mix(in srgb, var(--color-base) 55%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-alpha--base) 35%, transparent) !important
+  background: color-mix(in srgb, var(--color-base) 55%, transparent) !important;  border-color: color-mix(in srgb, var(--color-alpha--base) 35%, transparent) !important
 }
 
 .t-acrylic .c-large-hadron-collider-description,
 .t-acrylic .c-accelerator-panel-description,
 .t-acrylic .c-large-hadron-collider-entropy {
-  background: color-mix(in srgb, #15151e 80%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid rgba(120, 120, 150, 0.3) !important;
+  background: color-mix(in srgb, #15151e 80%, transparent) !important;  border: 0.1rem solid rgba(120, 120, 150, 0.3) !important;
   border-radius: 0.5rem !important;
   padding: 1rem !important;
   margin-bottom: 1rem !important;
@@ -1949,10 +1616,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-accelerator-single-bar {
-  background: color-mix(in srgb, #1a1a24 75%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: 0.1rem solid rgba(100, 100, 130, 0.4) !important;
+  background: color-mix(in srgb, #1a1a24 75%, transparent) !important;  border: 0.1rem solid rgba(100, 100, 130, 0.4) !important;
   border-radius: 0.5rem !important;
   margin-bottom: 0.5rem !important;
 }
@@ -1967,10 +1631,6 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   background: color-mix(in srgb, var(--color-reality) 65%, transparent) !important;
 }
 
-.t-acrylic .o-power-core-upgrade {
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-}
 .t-acrylic .o-power-core-upgrade--available {
   background: color-mix(in srgb, #2a2a3a 80%, transparent) !important;
   border: 0.1rem solid rgba(150, 200, 255, 0.6) !important;
@@ -1982,10 +1642,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 .t-acrylic .c-void-antimatter-amount,
 .t-acrylic .c-null {
-  background: color-mix(in srgb, #101015 85%, transparent) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  border: 0.1rem solid rgba(80, 80, 100, 0.4) !important;
+  background: color-mix(in srgb, #101015 85%, transparent) !important;  border: 0.1rem solid rgba(80, 80, 100, 0.4) !important;
   border-radius: 0.3rem !important;
   padding: 0.5rem 1rem !important;
   display: inline-block !important;
@@ -1994,20 +1651,12 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .l-void-run-button {
-  background: color-mix(in srgb, #0a0a10 80%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 0.15rem solid rgba(255, 50, 50, 0.3) !important;
+  background: color-mix(in srgb, #0a0a10 80%, transparent) !important;  border: 0.15rem solid rgba(255, 50, 50, 0.3) !important;
   box-shadow: 0 0 2rem rgba(255, 0, 0, 0.05), 0 0 2rem rgba(0, 0, 255, 0.05) !important;
 }
 .t-acrylic .l-void-run-button:hover {
   background: color-mix(in srgb, #1a0a0a 85%, transparent) !important;
   border-color: rgba(255, 100, 100, 0.5) !important;
-}
-
-.t-acrylic .o-null-upgrade {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
 }
 
 .t-acrylic .o-null-upgrade--available {
@@ -2038,27 +1687,18 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Glyphs */
 
 .t-acrylic .c-glyph-peek {
-  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: var(--var-border-width, 0.2rem) solid color-mix(in srgb, var(--color-reality) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;  border: var(--var-border-width, 0.2rem) solid color-mix(in srgb, var(--color-reality) 35%, transparent) !important;
   border-radius: var(--var-border-radius, 0.5rem) !important;
 }
 
 .t-acrylic .l-reality-button-group .l-reality-amplify-button {
   background: color-mix(in srgb, #fdd3b0 40%, transparent) !important;
   border-color: color-mix(in srgb, sandybrown 50%, transparent) !important;
-  box-shadow: 0 0 1.5rem inset color-mix(in srgb, rgba(244, 164, 96, 50%) 40%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
-}
+  box-shadow: 0 0 1.5rem inset color-mix(in srgb, rgba(244, 164, 96, 50%) 40%, transparent) !important;}
 
 .t-acrylic .l-reality-button-group .c-reset-reality-button {
   background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  border-color: color-mix(in srgb, var(--color-bad) 50%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
-}
+  border-color: color-mix(in srgb, var(--color-bad) 50%, transparent) !important;}
 
 .t-acrylic .l-reality-button-group .c-reset-reality-button:hover {
   color: black !important;
@@ -2070,15 +1710,8 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   border-color: color-mix(in srgb, var(--color-reality) 30%, transparent) !important;
 }
 
-.t-acrylic .c-equipped-glyphs__empty {
-  border-color: color-mix(in srgb, var(--color-reality) 25%, transparent) !important;
-}
-
 .t-acrylic .c-current-glyph-effects {
-  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border: var(--var-border-width, 0.2rem) solid color-mix(in srgb, var(--color-reality) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;  border: var(--var-border-width, 0.2rem) solid color-mix(in srgb, var(--color-reality) 35%, transparent) !important;
   border-radius: var(--var-border-radius, 0.5rem) !important;
 }
 
@@ -2091,25 +1724,14 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   border-color: color-mix(in srgb, var(--color-reality) 30%, transparent) !important;
 }
 
-.t-acrylic .c-glyph-inventory__protected-slot {
-  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  border-color: color-mix(in srgb, var(--color-reality-dark) 50%, transparent) !important;
-}
-
 .t-acrylic .l-glyph-inventory {
-  background: color-mix(in srgb, var(--color-base) 40%, transparent) !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
-  border: var(--var-border-width, 0.2rem) solid color-mix(in srgb, var(--color-reality) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 40%, transparent) !important;  border: var(--var-border-width, 0.2rem) solid color-mix(in srgb, var(--color-reality) 30%, transparent) !important;
   border-radius: var(--var-border-radius, 0.5rem) !important;
 }
 
 
 .t-acrylic .c-glyph-level-factors-dropdown-header {
-  background: color-mix(in srgb, var(--color-base) 55%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border-color: color-mix(in srgb, var(--color-reality) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 55%, transparent) !important;  border-color: color-mix(in srgb, var(--color-reality) 40%, transparent) !important;
 }
 .t-acrylic .c-glyph-levels-and-weights {
   background: transparent !important;
@@ -2129,10 +1751,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .c-glyph-sidebar-button {
   background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
   border-color: color-mix(in srgb, var(--color-reality) 35%, transparent) !important;
-  color: var(--color-reality) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-}
+  color: var(--color-reality) !important;}
 
 .t-acrylic .c-glyph-sidebar-button--active {
   background: color-mix(in srgb, var(--color-reality) 60%, transparent) !important;
@@ -2140,10 +1759,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .c-glyph-sacrifice-options {
-  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-color: color-mix(in srgb, var(--color-reality) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;  border-color: color-mix(in srgb, var(--color-reality) 35%, transparent) !important;
 }
 
 .t-acrylic .c-glyph-inventory-option {
@@ -2160,10 +1776,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .l-equipped-glyphs__buttons .c-reality-upgrade-btn {
   background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
   border-color: color-mix(in srgb, var(--color-reality) 40%, transparent) !important;
-  color: var(--color-reality) !important;
-  backdrop-filter: blur(8px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-}
+  color: var(--color-reality) !important;}
 .t-acrylic .l-equipped-glyphs__buttons .c-reality-upgrade-btn:hover {
   background: color-mix(in srgb, var(--color-reality) 60%, transparent) !important;
   color: black !important;
@@ -2203,18 +1816,15 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .l-glyph-inventory__slot.c-glyph-inventory__protected-slot {
-  background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 56%, transparent) !important;
   border: 0.15rem solid color-mix(in srgb, var(--color-reality) 60%, transparent) !important;
-  box-shadow: inset 0 0 0.4rem color-mix(in srgb, var(--color-reality) 30%, transparent) !important;
 }
 
 /* Tooltips */
 
 .t-acrylic .c-modal__confirmation-toggle__tooltip {
   color: var(--color-text) !important;
-  background-color: color-mix(in srgb, var(--color-base) 60%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
+  background-color: rgba(14, 18, 28, 0.94) !important;
   border-color: color-mix(in srgb, var(--color-accent) 50%, transparent) !important;
 }
 
@@ -2223,10 +1833,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Tesseract */
 .t-acrylic .c-infinity-dim-tab__tesseract-button {
   color: #2ebce6 !important;
-  background: color-mix(in srgb, #111117 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-color: color-mix(in srgb, #2ebce6 50%, transparent) !important;
+  background: color-mix(in srgb, #111117 50%, transparent) !important;  border-color: color-mix(in srgb, #2ebce6 50%, transparent) !important;
 }
 .t-acrylic .c-infinity-dim-tab__tesseract-button:hover {
   color: #00c5ff !important;
@@ -2241,10 +1848,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Penteract */
 .t-acrylic .c-penteract-button {
   color: #c000e0 !important;
-  background: color-mix(in srgb, #401060 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-color: color-mix(in srgb, #c000e0 50%, transparent) !important;
+  background: color-mix(in srgb, #401060 50%, transparent) !important;  border-color: color-mix(in srgb, #c000e0 50%, transparent) !important;
 }
 .t-acrylic .c-penteract-button:hover {
   color: #d040f0 !important;
@@ -2259,10 +1863,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Hexeract */
 .t-acrylic .c-hexeract-button {
   color: #a0a0a0 !important;
-  background: color-mix(in srgb, #101010 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-color: color-mix(in srgb, #808080 50%, transparent) !important;
+  background: color-mix(in srgb, #101010 50%, transparent) !important;  border-color: color-mix(in srgb, #808080 50%, transparent) !important;
 }
 .t-acrylic .c-hexeract-button:hover {
   color: #c0c0c0 !important;
@@ -2277,10 +1878,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Hepteract */
 .t-acrylic .c-hepteract-button {
   color: #b0b0f0 !important;
-  background: color-mix(in srgb, var(--color-celestials) 40%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-color: color-mix(in srgb, #a0a0e0 50%, transparent) !important;
+  background: color-mix(in srgb, var(--color-celestials) 40%, transparent) !important;  border-color: color-mix(in srgb, #a0a0e0 50%, transparent) !important;
 }
 .t-acrylic .c-hepteract-button:hover {
   color: #b0b0f0 !important;
@@ -2295,10 +1893,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 /* Octeract */
 .t-acrylic .c-octeract-button {
   color: #ff3050 !important;
-  background: color-mix(in srgb, #801010 50%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-color: color-mix(in srgb, #ff3050 50%, transparent) !important;
+  background: color-mix(in srgb, #801010 50%, transparent) !important;  border-color: color-mix(in srgb, #ff3050 50%, transparent) !important;
 }
 .t-acrylic .c-octeract-button:hover {
   color: #ff5070 !important;
@@ -2332,14 +1927,11 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 }
 
 .t-acrylic .o-compression-btn {
-  background: color-mix(in srgb, rgb(0, 0, 80) 75%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  border: 0.15rem solid rgb(0, 0, 120) !important;
+  background: color-mix(in srgb, rgb(0, 0, 80) 75%, transparent) !important;  border: 0.15rem solid rgb(0, 0, 120) !important;
   color: #60a5fa !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8) !important;
   box-shadow: 0 0 1rem rgba(0, 0, 80, 0.3) !important;
-  transition: all 0.25s ease !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
 }
 
 .t-acrylic .o-compression-btn--unlocked {
@@ -2365,11 +1957,8 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
   color: #475569 !important;
 }
 
-.t-acrylic .o-compression-upgrade {
-  backdrop-filter: blur(10px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
-  border-radius: 0.4rem !important;
-  transition: all 0.2s ease !important;
+.t-acrylic .o-compression-upgrade {  border-radius: 0.4rem !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
 }
 
 .t-acrylic .o-compression-upgrade--bought {
@@ -2391,18 +1980,14 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .o-compression-upgrade--available {
   color: #60a5fa !important;
   background: color-mix(in srgb, color-mix(in srgb, rgb(0, 0, 80) 70%, black) 75%, transparent) !important;
-  border: 0.12rem solid color-mix(in srgb, rgb(0, 0, 130) 80%, transparent) !important;
-  box-shadow: 0 0 10px rgba(0, 0, 130, 0.4) !important;
-  cursor: pointer !important;
+  border: 0.12rem solid color-mix(in srgb, rgb(0, 0, 130) 80%, transparent) !important;  cursor: pointer !important;
 }
 
 .t-acrylic .o-compression-upgrade--rebuyable:not(.o-compression-upgrade--unavailable):hover,
 .t-acrylic .o-compression-upgrade--available:hover {
   background: color-mix(in srgb, rgb(0, 0, 120) 85%, transparent) !important;
   border-color: #60a5fa !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 15px rgba(0, 0, 130, 0.7) !important;
-}
+  color: #ffffff !important;}
 
 .t-acrylic .o-compression-upgrade__description {
   font-weight: bold !important;
@@ -2410,10 +1995,7 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 
 /* === FLOAT BUTTONS ACRYLIC ADAPTATION === */
 .t-acrylic .float-button {
-  background-color: rgba(12, 12, 18, 0.58) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background-color: rgba(12, 12, 18, 0.58) !important;  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
   color: #f0f0f8 !important;
 }
@@ -2440,6 +2022,40 @@ body.t-acrylic:has(.c-modern-sidebar) .l-modal-overlay {
 .t-acrylic .float-button--collapsed {
   opacity: 0.82 !important;
   background-color: rgba(14, 18, 30, 0.52) !important;
+}
+
+
+/* Achievements & Dense Grids GPU Relief */
+.t-acrylic .o-achievement,
+.t-acrylic .o-achievement--unlocked,
+.t-acrylic .o-achievement--locked,
+.t-acrylic .o-achievement--waiting,
+.t-acrylic .o-achievement--disabled,
+.t-acrylic .o-achievement__tooltip {
+  box-shadow: none !important;
+}
+
+.t-acrylic .c-glyph-tooltip {
+  background-color: rgba(14, 18, 28, 0.95) !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 768px) {
+  .t-acrylic .o-primary-btn,
+  .t-acrylic .o-endgame-mastery,
+  .t-acrylic .o-compression-btn,
+  .t-acrylic .o-compression-upgrade {
+    transition: none !important;
+  }
+
+  .t-acrylic .o-primary-btn:hover,
+  .t-acrylic .o-primary-btn--dimension-reset:not(.o-primary-btn--disabled):hover,
+  .t-acrylic .c-reality-button--unlocked:hover,
+  .t-acrylic .o-compression-btn--unlocked:hover,
+  .t-acrylic .o-compression-upgrade--available:hover {
+    box-shadow: none !important;
+    transform: none !important;
+  }
 }
 
 /* acrylic parts end */

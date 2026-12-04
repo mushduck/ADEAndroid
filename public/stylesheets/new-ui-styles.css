@@ -4558,6 +4558,7 @@ body.t-s12 {
     padding: 0.8rem 0.4rem !important;
     font-size: 1.25rem !important;
     box-sizing: border-box !important;
+    overflow-x: hidden !important;
   }
   .c-modal__title {
     width: auto !important;
@@ -10772,16 +10773,32 @@ body.t-s12 {
 /* === MOBILE CATCHUP MODAL ADAPTATION === */
 @media (max-width: 768px) and (orientation: portrait) {
   .c-modal-away-progress {
-    width: 94vw !important;
-    max-width: 94vw !important;
+    width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     max-height: 82vh !important;
-    padding: 0.75rem 0.5rem 0.6rem 0.5rem !important;
+    padding: 0.75rem 0.4rem 0.6rem 0.4rem !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+  .c-modal-away-progress__resources {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+  .c-modal-away-progress__resources div {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    font-size: 0.92rem !important;
+    box-sizing: border-box !important;
   }
   .c-modal-away-progress__header {
     font-size: 1.25rem !important;
@@ -10838,17 +10855,18 @@ body.t-s12 {
 /* === MOBILE H2P MODAL ADAPTATION === */
 @media (max-width: 768px) and (orientation: portrait) {
   .l-h2p-modal {
-    width: 95vw !important;
-    max-width: 95vw !important;
+    width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
-    height: 85vh !important;
-    max-height: 85vh !important;
-    margin: 0 auto !important;
-    padding: 0.6rem 0.4rem !important;
+    height: 80vh !important;
+    max-height: 80vh !important;
+    margin: 0 !important;
+    padding: 0.35rem 0.25rem !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
+    overflow: hidden !important;
   }
   .c-h2p-title {
     font-size: 1.35rem !important;
@@ -10962,6 +10980,9 @@ body.t-s12 {
     font-size: 1.15rem !important;
     line-height: 1.5 !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
     padding: 0.2rem 0.2rem 1.0rem 0.2rem !important;
     margin: 0 !important;
     box-sizing: border-box !important;
@@ -12167,19 +12188,6 @@ body.t-s5 .c-modern-sidebar .subtabs {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-
-  body.t-acrylic .c-modern-sidebar::before {
-    content: "" !important;
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 2.5rem !important;
-    height: 2.7rem !important;
-    z-index: -1 !important;
-    pointer-events: none !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  }
 }
 
 @media (max-width: 768px) and (orientation: portrait) {
@@ -12369,9 +12377,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   body.t-acrylic .c-modern-sidebar .subtabs,
   body.t-acrylic .c-modern-sidebar .o-tab-btn--active .subtabs,
   body.t-acrylic .c-modern-sidebar .o-tab-btn--active:hover .subtabs {
-    background: rgba(29, 27, 34, 0.5) !important;
-    backdrop-filter: blur(16px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    background: rgba(20, 22, 32, 0.88) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
 
@@ -12387,18 +12393,13 @@ body.t-s5 .c-modern-sidebar .subtabs {
 
 /* === MOBILE ACRYLIC REALITY BUTTON FIX === */
 @media (max-width: 768px) and (orientation: portrait) {
-  body.t-acrylic .c-mobile-prestige-matrix .o-prestige-button {
-    backdrop-filter: blur(12px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  }
-
   body.t-acrylic .c-mobile-prestige-matrix .o-infinity-button,
   body.t-acrylic .c-mobile-prestige-matrix .o-celestial-infinity-button,
   body.t-acrylic .c-mobile-prestige-matrix .o-eternity-button,
   body.t-acrylic .c-mobile-prestige-matrix .o-celestial-eternity-button,
   body.t-acrylic .c-mobile-prestige-matrix .o-condense-button,
   body.t-acrylic .c-mobile-prestige-matrix .o-supernova-button {
-    background-color: color-mix(in srgb, var(--color-prestige--accent) 40%, transparent) !important;
+    background-color: color-mix(in srgb, var(--color-prestige--accent) 68%, transparent) !important;
   }
 
   body.t-acrylic .c-mobile-prestige-matrix .o-infinity-button span,
@@ -12413,25 +12414,19 @@ body.t-s5 .c-modern-sidebar .subtabs {
 
   body.t-acrylic .c-reality-button--unlocked {
     color: #0d8716 !important;
-    background: color-mix(in srgb, var(--color-prestige--accent, #111116) 40%, transparent) !important;
+    background: color-mix(in srgb, var(--color-prestige--accent, #111116) 72%, transparent) !important;
     border-color: #0d8716 !important;
-    backdrop-filter: blur(12px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75) !important;
   }
 
   body.t-acrylic .c-reality-button--unlocked:hover,
   body.t-acrylic .c-reality-button--unlocked.force-hover {
     color: #ffffff !important;
-    background: color-mix(in srgb, #0d8716 45%, transparent) !important;
-    backdrop-filter: blur(16px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(200%) !important;
+    background: color-mix(in srgb, #0d8716 65%, transparent) !important;
   }
 
   body.t-acrylic .c-reality-button--locked {
-    background: color-mix(in srgb, var(--color-base) 50%, transparent) !important;
-    backdrop-filter: blur(12px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+    background: color-mix(in srgb, var(--color-base) 72%, transparent) !important;
   }
 }
 
@@ -13062,9 +13057,18 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
 
   .c-speedrun-status {
+    position: fixed !important;
     top: calc(54px + env(safe-area-inset-top, 0px)) !important;
     left: 6px !important;
-    z-index: 88 !important;
+    right: auto !important;
+    bottom: auto !important;
+    max-width: calc(100vw - 12px) !important;
+    white-space: normal !important;
+    padding: 0.45rem 0.7rem !important;
+    font-size: 0.85rem !important;
+    line-height: 1.35 !important;
+    z-index: 95 !important;
+    box-sizing: border-box !important;
   }
 
   .c-mobile-prestige-matrix {
@@ -13526,6 +13530,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78) !important;
     font-size: 1.25rem !important;
     box-sizing: border-box !important;
+    overflow-x: hidden !important;
   }
 
   body.t-normal .c-modal.l-modal,

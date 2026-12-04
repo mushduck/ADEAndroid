@@ -116,10 +116,8 @@ export default {
   flex: 0 0 min(54px, calc((100vw - 44px) / 6));
   box-sizing: border-box;
   padding: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: radial-gradient(circle at 38% 28%, rgba(84, 84, 92, 0.72), rgba(22, 22, 26, 0.88));
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: radial-gradient(circle at 38% 28%, rgba(74, 78, 92, 0.88), rgba(18, 20, 26, 0.94));
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
   color: #f0f0f6;
   font-size: clamp(8.2px, 2.25vw, 10.5px);

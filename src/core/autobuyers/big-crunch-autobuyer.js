@@ -93,7 +93,7 @@ export class BigCrunchAutobuyerState extends UpgradeableAutobuyerState {
   }
 
   get canTick() {
-    return Player.canCrunch && super.canTick;
+    return super.canTick && Player.canCrunch;
   }
 
   get resetTickOn() {

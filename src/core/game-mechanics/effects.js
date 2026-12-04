@@ -57,6 +57,31 @@ export const Effects = {
     let result = defaultValue;
     applyEffectsOf(effectSources, v => result = Math.min(result, v));
     return result;
+  },
+  decimalProduct(...effectSources) {
+    let num = 1;
+    let dec = null;
+    for (let i = 0; i < effectSources.length; i++) {
+      const src = effectSources[i];
+      if (src !== null && src !== undefined && src.canBeApplied) {
+        const v = src.effectValue;
+        if (typeof v === "number") {
+          num *= v;
+        } else {
+          dec = dec === null ? new Decimal(v) : dec.times(v);
+        }
+      }
+    }
+    return dec === null ? num : (num === 1 ? dec : dec.times(num));
+  },
+  mulFactor(acc, val) {
+    if (val === 1) return acc;
+    if (typeof acc === "number" && typeof val === "number") return acc * val;
+    return Decimal.times(acc, val);
+  },
+  applyPow(mult, exp) {
+    if (typeof exp === "number") return exp === 1 ? mult : mult.pow(exp);
+    return exp.eq(1) ? mult : mult.pow(exp);
   }
 };
 

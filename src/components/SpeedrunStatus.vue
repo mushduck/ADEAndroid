@@ -84,6 +84,7 @@ export default {
     },
     toggleCollapse() {
       player.speedrun.hideInfo = !this.isCollapsed;
+      this.isCollapsed = player.speedrun.hideInfo;
     },
     openSeedModal() {
       if (!this.canModifySeed) return;
