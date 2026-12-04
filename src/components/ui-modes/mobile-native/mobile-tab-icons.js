@@ -30,7 +30,7 @@ export const MOBILE_TAB_META = {
   },
   endgame: {
     iconHtml: "<span class='c-mobile-tab-glyph'>∮</span>",
-    color: "#d81b60"
+    color: "#ffd54f"
   },
   cdexpansion: {
     iconHtml: "<i class='fas fa-atom'></i>",
@@ -38,7 +38,7 @@ export const MOBILE_TAB_META = {
   },
   divinity: {
     iconHtml: "<i class='fas fa-sun'></i>",
-    color: "#ffd54f"
+    color: "#d81b60"
   },
   universes: {
     iconHtml: "<i class='fas fa-globe'></i>",

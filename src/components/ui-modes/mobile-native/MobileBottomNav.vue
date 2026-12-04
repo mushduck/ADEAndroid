@@ -170,7 +170,7 @@ export default {
 
 .c-mobile-bottom-main__btn {
   position: relative;
-  flex: 0 0 10%;
+  flex: 1 0 10%;
   min-width: 10%;
   height: 40px;
   padding: 0 2px;

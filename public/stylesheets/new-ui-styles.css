@@ -13499,13 +13499,19 @@ body.t-s5 .c-modern-sidebar .subtabs {
     color: #ffe680 !important;
   }
 
-  /* Glyph square inventory grid & action buttons (Screenshots 12-13) */
+  /* Glyph square inventory grid & action buttons (keep equipped ring glyphs circular) */
   .l-glyph-equip-button,
   .l-glyph-equip-button-short,
   .c-glyph-info-button,
-  .c-glyph-component,
-  .l-glyph-component {
+  .l-glyph-inventory__slot .c-glyph-component,
+  .l-glyph-inventory__slot .l-glyph-component,
+  .c-glyph-choice-single-glyph .c-glyph-component,
+  .c-glyph-choice-single-glyph .l-glyph-component {
     border-radius: 2px !important;
+  }
+  .c-equipped-glyph,
+  .c-equipped-glyph.l-glyph-component {
+    border-radius: 50% !important;
   }
 
   /* Unified native button & card corners for Endgame-only tabs */

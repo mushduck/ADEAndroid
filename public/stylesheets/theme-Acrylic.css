@@ -127,36 +127,48 @@
 
 /* Scroller */
 
-body.t-acrylic::-webkit-scrollbar,
-.t-acrylic .l-modal-overlay::-webkit-scrollbar,
-.t-acrylic .c-modal__inner::-webkit-scrollbar,
-.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar {
-  width: 8px !important;
-  height: 8px !important;
+@media (min-width: 769px) {
+  body.t-acrylic::-webkit-scrollbar,
+  .t-acrylic .l-modal-overlay::-webkit-scrollbar,
+  .t-acrylic .c-modal__inner::-webkit-scrollbar,
+  .t-acrylic .c-mobile-drawer-list::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  body.t-acrylic::-webkit-scrollbar-track,
+  .t-acrylic .l-modal-overlay::-webkit-scrollbar-track,
+  .t-acrylic .c-modal__inner::-webkit-scrollbar-track,
+  .t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+
+  body.t-acrylic::-webkit-scrollbar-thumb,
+  .t-acrylic .l-modal-overlay::-webkit-scrollbar-thumb,
+  .t-acrylic .c-modal__inner::-webkit-scrollbar-thumb,
+  .t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22) !important;
+    border-radius: 4px !important;
+    border: 2px solid transparent !important;
+    background-clip: content-box !important;
+  }
+
+  body.t-acrylic::-webkit-scrollbar-thumb:hover,
+  .t-acrylic .l-modal-overlay::-webkit-scrollbar-thumb:hover,
+  .t-acrylic .c-modal__inner::-webkit-scrollbar-thumb:hover,
+  .t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4) !important;
+  }
 }
 
-body.t-acrylic::-webkit-scrollbar-track,
-.t-acrylic .l-modal-overlay::-webkit-scrollbar-track,
-.t-acrylic .c-modal__inner::-webkit-scrollbar-track,
-.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-track {
-  background: transparent !important;
-}
-
-body.t-acrylic::-webkit-scrollbar-thumb,
-.t-acrylic .l-modal-overlay::-webkit-scrollbar-thumb,
-.t-acrylic .c-modal__inner::-webkit-scrollbar-thumb,
-.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22) !important;
-  border-radius: 4px !important;
-  border: 2px solid transparent !important;
-  background-clip: content-box !important;
-}
-
-body.t-acrylic::-webkit-scrollbar-thumb:hover,
-.t-acrylic .l-modal-overlay::-webkit-scrollbar-thumb:hover,
-.t-acrylic .c-modal__inner::-webkit-scrollbar-thumb:hover,
-.t-acrylic .c-mobile-drawer-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.4) !important;
+@media (max-width: 768px) {
+  body.t-acrylic::-webkit-scrollbar,
+  .t-acrylic #page::-webkit-scrollbar,
+  .t-acrylic #ui::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
 }
 
 /* Better Texts Display */

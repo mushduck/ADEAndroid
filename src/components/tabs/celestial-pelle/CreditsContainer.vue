@@ -55,9 +55,8 @@ export default {
   watch: {
     rolling(newVal, oldVal) {
       if (GameEnd.creditsEverClosed) return;
-      if (!oldVal && newVal && this.audio === null) {
-        this.audio = new Audio(`audio/credits.mp3`);
-        this.audio.play();
+      if (!oldVal && newVal) {
+        this.startAudio();
       }
     }
   },
@@ -70,11 +69,52 @@ export default {
     GameOptions.refreshUpdateRate();
     player.options.updateRate = oldRate;
   },
+  beforeDestroy() {
+    this.removeAudioRetry();
+    if (this.audio) {
+      this.audio.pause();
+      this.audio = null;
+    }
+  },
   methods: {
+    removeAudioRetry() {
+      if (this._retryAudioHandler) {
+        window.removeEventListener("pointerdown", this._retryAudioHandler);
+        window.removeEventListener("keydown", this._retryAudioHandler);
+        this._retryAudioHandler = null;
+      }
+    },
+    startAudio() {
+      if (GameEnd.creditsEverClosed) return;
+      if (this.audio === null) {
+        this.audio = new Audio(`audio/credits.mp3`);
+        this.audio.preload = "auto";
+      }
+      this.audio.volume = this.isMuted
+        ? 0
+        : Math.clamp((GameEnd.endState - END_STATE_MARKERS.CREDITS_START), 0, 0.3);
+      const playPromise = this.audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          if (this._retryAudioHandler) return;
+          this._retryAudioHandler = () => {
+            this.removeAudioRetry();
+            if (this.audio && !GameEnd.creditsEverClosed) {
+              this.audio.play().catch(() => {});
+            }
+          };
+          window.addEventListener("pointerdown", this._retryAudioHandler, { once: true });
+          window.addEventListener("keydown", this._retryAudioHandler, { once: true });
+        });
+      }
+    },
     update() {
       const height = (this.$refs.creditsDisplay?.offsetHeight || 0) + innerHeight;
       const fast = this.isFastForward ? 10 : 1;
       this.rolling = GameEnd.endState > END_STATE_MARKERS.CREDITS_START;
+      if (this.rolling && !GameEnd.creditsEverClosed && this.audio === null) {
+        this.startAudio();
+      }
       this.scroll = (
         Math.clampMax(GameEnd.endState, END_STATE_MARKERS.CREDITS_END) - END_STATE_MARKERS.CREDITS_START
       ) / (END_STATE_MARKERS.SONG_END - END_STATE_MARKERS.CREDITS_START) * height * fast;
