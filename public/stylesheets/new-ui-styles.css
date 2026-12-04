@@ -2380,7 +2380,12 @@ body.t-s12 {
     margin: 0.15rem 0 !important;
   }
 
-  .c-time-dim-description__accent,
+  .c-time-dim-description__accent {
+    font-size: 1.28rem !important;
+    font-weight: 700 !important;
+    display: inline-block !important;
+    line-height: 1.25 !important;
+  }
   .c-celestial-dim-description__accent,
   .c-celestial-dim-description__accent-unstable,
   .c-celestial-eternity-text,
@@ -2392,18 +2397,29 @@ body.t-s12 {
     line-height: 1.25 !important;
   }
   .c-time-dim-compression-description__accent {
-    font-size: 1.05rem !important;
+    font-size: 1.12rem !important;
     font-weight: 700 !important;
   }
 
-  .l-time-dim-tab p,
+  .l-time-dim-tab br {
+    display: inline !important;
+  }
+  .l-time-dim-tab p {
+    font-size: 0.92rem !important;
+    line-height: 1.42 !important;
+    margin: 0.15rem 0 !important;
+  }
   .l-celestial-dim-tab p,
   .l-divine-dim-tab p {
     font-size: 0.85rem !important;
     line-height: 1.35 !important;
     margin: 0.15rem 0 !important;
   }
-  .l-time-dim-tab > div:not(.l-dimensions-container):not(.c-subtab-option-container),
+  .l-time-dim-tab > div:not(.l-dimensions-container):not(.c-subtab-option-container) {
+    font-size: 0.86rem !important;
+    line-height: 1.38 !important;
+    margin: 0.08rem 0 !important;
+  }
   .l-celestial-dim-tab > div:not(.l-dimensions-container):not(.c-subtab-option-container):not(.l-celestial-tickspeed-container),
   .l-divine-dim-tab > div:not(.l-dimensions-container):not(.c-subtab-option-container) {
     font-size: 0.78rem !important;
@@ -5092,6 +5108,7 @@ body.t-s12 {
     contain: layout paint !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    touch-action: none !important;
   }
 }
 
@@ -12876,16 +12893,16 @@ body.t-s5 .c-modern-sidebar .subtabs {
     display: none !important;
   }
   .l-replicanti-tab .c-replicanti-description {
-    font-size: 0.84rem !important;
+    font-size: 0.78rem !important;
     line-height: 1.45 !important;
     margin: 0.2rem 0 0.15rem 0 !important;
     color: var(--color-text, #e0e0ea) !important;
   }
   .l-replicanti-tab .c-replicanti-description__accent,
   .l-replicanti-tab .max-accent {
-    font-size: 1.15rem !important;
+    font-size: 1.02rem !important;
     font-weight: 700 !important;
-    margin: 0 0.12rem !important;
+    margin: 0 0.1rem !important;
   }
   .l-replicanti-tab .l-replicanti-upgrade-row {
     display: grid !important;
@@ -13268,6 +13285,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-challenge-box {
     min-height: 0 !important;
     height: auto !important;
+    flex: 1 1 auto !important;
     padding-bottom: 0.55rem !important;
     background-color: #050507 !important;
     overflow: visible !important;
@@ -13329,6 +13347,12 @@ body.t-s5 .c-modern-sidebar .subtabs {
     position: static !important;
     min-height: 5.2rem !important;
     border-width: 1.5px !important;
+  }
+
+  .tutorial--glow,
+  .c-reality-upgrade-btn.tutorial--glow,
+  .l-reality-upgrade-btn.tutorial--glow {
+    position: relative !important;
   }
 
   .l-reality-upgrade-btn .l-hint-text--reality-upgrade,
@@ -13394,9 +13418,29 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
 
   .l-antimatter-dim-tab .reset-container {
-    min-height: 12.2rem !important;
+    min-height: 8.8rem !important;
     justify-content: flex-start !important;
     box-sizing: border-box !important;
+  }
+
+  .c-break-infinity-charge-info {
+    font-size: 0.76rem !important;
+    line-height: 1.35 !important;
+    margin: 0.15rem 0.25rem !important;
+  }
+
+  .c-break-infinity-charge-info br {
+    display: inline !important;
+  }
+
+  .c-glyph-instability-info {
+    font-size: 0.72rem !important;
+    line-height: 1.32 !important;
+    margin: 0.2rem 0 !important;
+  }
+
+  .c-glyph-instability-info br {
+    display: inline !important;
   }
 
   .l-antimatter-dim-tab .reset-container h4 {
@@ -13515,9 +13559,9 @@ body.t-s5 .c-modern-sidebar .subtabs {
 
   .c-modal .c-modal__close-btn {
     position: absolute !important;
-    top: 50% !important;
-    right: 0 !important;
-    transform: translateY(-50%) !important;
+    top: 0.7rem !important;
+    right: 0.7rem !important;
+    transform: none !important;
     width: 2.6rem !important;
     height: 2.6rem !important;
     min-width: 2.6rem !important;
@@ -13530,6 +13574,14 @@ body.t-s5 .c-modern-sidebar .subtabs {
     font-size: 1.65rem !important;
     line-height: 1 !important;
     border-radius: 6px !important;
+    z-index: 5 !important;
+  }
+
+  .c-modal .c-modal__header > .c-modal__close-btn {
+    top: 50% !important;
+    right: 0 !important;
+    transform: translateY(-50%) !important;
+  }
   }
 
   .c-modal__confirmation-toggle {

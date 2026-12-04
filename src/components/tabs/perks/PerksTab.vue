@@ -33,6 +33,9 @@ export default {
     PerkNetwork.updatePerkSize();
     this.$refs.tab.appendChild(PerkNetwork.container);
     PerkNetwork.moveToDefaultLayoutPositions(player.options.perkLayout);
+    if (isMobilePerksViewport() && PerkLayouts[player.options.perkLayout]?.forcePhysics !== true) {
+      PerkNetwork.network?.stopSimulation();
+    }
   }
 };
 
@@ -167,25 +170,30 @@ export const PerkNetwork = {
       if (tooltip !== undefined) {
         tooltip.style.visibility = "hidden";
       }
+      const isPan = !params.nodes || params.nodes.length === 0;
+      if (isMobilePerksViewport()) {
+        if (isPan) {
+          this.network.stopSimulation();
+          return;
+        }
+        if (!this.initialStabilization) {
+          this.setPhysics(player.options.perkPhysicsEnabled);
+          this.initialStabilization = true;
+        }
+        return;
+      }
       if (!this.initialStabilization) {
         this.setPhysics(player.options.perkPhysicsEnabled);
         this.initialStabilization = true;
-      }
-      if (isMobilePerksViewport() && (!params.nodes || params.nodes.length === 0)) {
-        const physicsShouldRun = this.currentLayout.forcePhysics === undefined
-          ? player.options.perkPhysicsEnabled
-          : this.currentLayout.forcePhysics;
-        if (physicsShouldRun) {
-          this.pausedPhysicsForPan = true;
-          this.network.setOptions({ physics: { enabled: false } });
-        }
       }
     });
 
     this.network.on("dragEnd", () => {
       if (this.pausedPhysicsForPan) {
         this.pausedPhysicsForPan = false;
-        this.setPhysics(player.options.perkPhysicsEnabled);
+        if (!isMobilePerksViewport()) {
+          this.setPhysics(player.options.perkPhysicsEnabled);
+        }
       }
     });
 
@@ -267,6 +275,10 @@ export const PerkNetwork = {
         hover: !isMobile,
         hoverConnectedEdges: false,
         selectConnectedEdges: false,
+        dragNodes: true,
+        dragView: true,
+        zoomView: true,
+        hideEdgesOnZoom: false,
         tooltipDelay: isMobile ? 300 : 0,
       },
       nodes: {
@@ -290,7 +302,9 @@ export const PerkNetwork = {
         hidden: ui.view.theme === "S9"
       },
       physics: {
-        minVelocity: isMobile ? 2 : 0.75,
+        minVelocity: isMobile ? 4 : 0.75,
+        maxVelocity: isMobile ? 40 : 50,
+        timestep: 0.5,
         stabilization: {
           enabled: true,
           iterations: isMobile ? 100 : 500,

@@ -149,7 +149,7 @@ export default {
 
 <template>
   <div
-    v-show="showRow"
+    v-if="showRow"
     class="c-dimension-row l-dimension-row-time-dim l-dimension-single-row"
     :class="{ 'c-dim-row--not-reached': !isUnlocked && !requirementReached }"
   >

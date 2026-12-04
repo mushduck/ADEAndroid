@@ -85,12 +85,15 @@ export default {
     <div>
       <p>
         You have gained
-        <span class="c-time-dim-description__accent">{{ formatHybridLarge(totalUpgrades, 3) }}</span> Tickspeed upgrades from
-        <span class="c-time-dim-description__accent">{{ format(timeShards, 2, 1) }}</span> Time Shards.
+        <span class="c-time-dim-description__accent">{{ formatHybridLarge(totalUpgrades, 3) }}</span> Tickspeed upgrades
+        <br>
+        from <span class="c-time-dim-description__accent">{{ format(timeShards, 2, 1) }}</span> Time Shards.
       </p>
       <p>
         Next Tickspeed upgrade at
-        <span class="c-time-dim-description__accent">{{ format(upgradeThreshold, 2, 1) }}</span>, increasing by
+        <span class="c-time-dim-description__accent">{{ format(upgradeThreshold, 2, 1) }}</span>,
+        <br>
+        increasing by
         <span class="c-time-dim-description__accent">{{ formatX(multPerTickspeed, 2, 2) }}</span> per
         Tickspeed upgrade gained.
       </p>
@@ -100,8 +103,10 @@ export default {
         <span v-if="isEndgameUnlocked">
           Your Time Dimension Compression Magnitude is
           <span class="c-time-dim-compression-description__accent">{{ format(timeDimCompressionMagnitude, 2, 3) }}</span>,
+          <br>
           which raises all Time Dimension Multipliers' Exponents to the power of
           <span class="c-time-dim-compression-description__accent">{{ format(timeDimOverflow, 2, 3) }}</span>
+          <br>
           while above
           <span>{{ formatPostBreak(timeDimStart, 2, 1) }}</span>.
         </span>
@@ -112,8 +117,10 @@ export default {
         <span v-if="hasSecond">
           Your Time Dimension Compression^2 Magnitude is
           <span class="c-time-dim-compression-description__accent">{{ format(timeDimCompressionMagnitude2, 2, 3) }}</span>,
+          <br>
           which raises all Time Dimension Multipliers' Exponents to the power of
           <span class="c-time-dim-compression-description__accent">{{ format(timeDimOverflow2, 2, 3) }}</span>
+          <br>
           while above
           <span>{{ formatPostBreak(timeDimStart2, 2, 1) }}</span>.
         </span>

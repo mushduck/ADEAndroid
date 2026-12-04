@@ -41,7 +41,14 @@ export default {
       return this.view.newUI ? "new-ui" : "old-ui";
     },
     keepAliveTabs() {
-      return ["TimeStudiesTab", "EndgameMasteriesTab", "GlyphsTab", "CelestialNavigationTab", "AutomatorTab"];
+      return [
+        "TimeStudiesTab",
+        "EndgameMasteriesTab",
+        "GlyphsTab",
+        "CelestialNavigationTab",
+        "AutomatorTab",
+        "NormalAchievementsTab"
+      ];
     },
     page() {
       const subtab = Tabs.current[this.$viewModel.subtab];

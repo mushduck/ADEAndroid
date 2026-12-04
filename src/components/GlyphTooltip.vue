@@ -64,6 +64,21 @@ export default {
     changeWatcher: {
       type: Number,
       required: true
+    },
+    visible: {
+      type: Boolean,
+      required: false,
+      default: true
+    },
+    zIndex: {
+      type: Number,
+      required: false,
+      default: 6
+    },
+    tooltipClass: {
+      type: String,
+      required: false,
+      default: ""
     }
   },
   data() {
@@ -162,7 +177,8 @@ export default {
         "box-shadow": `0 0 0.5rem ${borderColor}, 0 0 0.5rem ${borderColor} inset`,
         animation: this.type === "reality" ? "a-reality-glyph-tooltip-cycle 10s infinite" : undefined,
         color: this.textColor,
-        background: this.baseColor
+        background: this.baseColor,
+        "z-index": this.zIndex
       };
     },
     glyphHeaderStyle() {
@@ -187,17 +203,14 @@ export default {
     }
   },
   mounted() {
-    // By attaching the tooltip to the body element, we make sure it ends up on top of anything
-    // else, with no z order shenanigans
-    document.body.appendChild(this.$el);
+    if (this.$refs.tooltipEl) {
+      document.body.appendChild(this.$refs.tooltipEl);
+    }
   },
-  destroyed() {
-    try {
-      document.body.removeChild(this.$el);
-    } catch (e) {
-      // If the tooltip isn't visible, then it can't be removed on account of not being there in the first place.
-      // Trying to remove it anyway causes an exception to be thrown but otherwise nothing seems to actually affect
-      // the game. Nevertheless, including this try/catch no-op suppresses console error spam.
+  beforeDestroy() {
+    const el = this.$refs.tooltipEl;
+    if (el && el.parentNode) {
+      el.parentNode.removeChild(el);
     }
   },
   methods: {
@@ -208,6 +221,7 @@ export default {
       }
     },
     touchStart() {
+      if (window.innerWidth <= 768) return;
       // We _don't_ preventDefault here because we want the event to turn into a local
       // dragstart that we can intercept
       this.$parent.$emit("tooltip-touched");
@@ -263,55 +277,64 @@ export default {
 </script>
 
 <template>
-  <div
-    class="l-glyph-tooltip c-glyph-tooltip"
-    :style="glyphTooltipStyle"
-    v-on="eventHandlers"
-    @click="handleTooltipClick"
-  >
+  <span class="l-glyph-tooltip-anchor">
     <div
-      class="c-glyph-tooltip__header"
-      :style="glyphHeaderStyle"
+      v-show="visible"
+      ref="tooltipEl"
+      class="l-glyph-tooltip c-glyph-tooltip"
+      :class="tooltipClass"
+      :style="glyphTooltipStyle"
+      v-on="eventHandlers"
+      @click.stop="handleTooltipClick"
     >
-      <span
-        class="c-glyph-tooltip__description"
-        :style="descriptionStyle"
-        v-html="description"
-      />
-      <span class="l-glyph-tooltip__info">
-        <span v-html="levelText" />
-        <span v-html="rarityText" />
-      </span>
-      <span v-if="showDeletionText">
-        <span
-          class="c-glyph-tooltip__sacrifice"
-          v-on="onTouchDevice ? { click: removeGlyph } : {}"
-        >
-          <span v-html="sacrificeText()" />
-          <span v-if="sacrificeText() && refineText()"> | </span>
-          <span v-html="refineText()" />
-        </span>
-      </span>
-      <span class="c-glyph-tooltip__sacrifice">{{ scoreText() }}</span>
-    </div>
-    <div class="l-glyph-tooltip__effects">
-      <GlyphTooltipEffect
-        v-for="e in sortedEffects"
-        :key="e.id + changeWatcher"
-        :effect="e.id"
-        :value="e.value"
-      />
       <div
-        v-if="showChaosText"
-        class="pelle-current-glyph-effects c-glyph-tooltip__effect"
+        class="c-glyph-tooltip__header"
+        :style="glyphHeaderStyle"
       >
-        {{ chaosDescription }}
+        <span
+          class="c-glyph-tooltip__description"
+          :style="descriptionStyle"
+          v-html="description"
+        />
+        <span class="l-glyph-tooltip__info">
+          <span v-html="levelText" />
+          <span v-html="rarityText" />
+        </span>
+        <span v-if="showDeletionText">
+          <span
+            class="c-glyph-tooltip__sacrifice"
+            v-on="onTouchDevice ? { click: removeGlyph } : {}"
+          >
+            <span v-html="sacrificeText()" />
+            <span v-if="sacrificeText() && refineText()"> | </span>
+            <span v-html="refineText()" />
+          </span>
+        </span>
+        <span class="c-glyph-tooltip__sacrifice">{{ scoreText() }}</span>
+      </div>
+      <div class="l-glyph-tooltip__effects">
+        <GlyphTooltipEffect
+          v-for="e in sortedEffects"
+          :key="e.id + changeWatcher"
+          :effect="e.id"
+          :value="e.value"
+        />
+        <div
+          v-if="showChaosText"
+          class="pelle-current-glyph-effects c-glyph-tooltip__effect"
+        >
+          {{ chaosDescription }}
+        </div>
       </div>
     </div>
-  </div>
+  </span>
 </template>
 
 <style scoped>
+.l-glyph-tooltip-anchor {
+  display: none;
+}
+
 .c-glyph-tooltip__sacrifice {
   font-size: 1rem;
   font-weight: normal;

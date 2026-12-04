@@ -1,74 +1,76 @@
 // Temporarily aggregate tab components here until GameUI is migrated to SFC
-import AlchemyTab from "./alchemy/AlchemyTab";
-import AlphaTab from "./celestial-alpha/AlphaTab";
+/* eslint-disable no-inline-comments, capitalized-comments, max-len */
 import AntimatterDimensionsTab from "./antimatter-dimensions/AntimatterDimensionsTab";
-import AscensionTab from "./ascension/AscensionTab";
-import AutobuyersTab from "./autobuyers/AutobuyersTab";
 import AutomatorTab from "./automator/AutomatorTab";
-import BlackHoleTab from "./black-hole/BlackHoleTab";
-import BreakInfinityTab from "./break-infinity/BreakInfinityTab";
-import BreakEternityTab from "./break-eternity/BreakEternityTab";
-import CelestialBreakInfinityTab from "./celestial-dimension-expansion/CelestialBreakInfinityTab";
-import CelestialDimensionsTab from "./celestial-dimensions/CelestialDimensionsTab";
-import CelestialEternityPlusUpgradesTab from "./celestial-dimension-expansion/CelestialEternityPlusUpgradesTab";
-import CelestialEternityUpgradesTab from "./celestial-dimension-expansion/CelestialEternityUpgradesTab";
-import CelestialInfinityUpgradesTab from "./celestial-dimension-expansion/CelestialInfinityUpgradesTab";
-import CelestialNavigationTab from "./celestial-navigation/CelestialNavigationTab";
-import ChallengeRecordsTab from "./challenge-records/ChallengeRecordsTab";
-import DivineDimensionsTab from "./divine-dimensions/DivineDimensionsTab";
-import DivinityMilestonesTab from "./divinity-milestones/DivinityMilestonesTab";
-import DivinityUpgradesTab from "./divinity-upgrades/DivinityUpgradesTab";
-import DualityUpgradesTab from "./duality-upgrades/DualityUpgradesTab";
-import EffarigTab from "./celestial-effarig/EffarigTab";
-import EndgameTab from "./endgame/EndgameTab";
-import EndgameMasteriesTab from "./endgame-masteries/EndgameMasteriesTab";
-import EndgameMilestonesTab from "./endgame-milestones/EndgameMilestonesTab";
-import EndgameUpgradesTab from "./endgame-upgrades/EndgameUpgradesTab";
-import EnslavedTab from "./celestial-enslaved/EnslavedTab";
-import EternityChallengesTab from "./eternity-challenges/EternityChallengesTab";
-import EternityMilestonesTab from "./eternity-milestones/EternityMilestonesTab";
-import EternityUpgradesTab from "./eternity-upgrades/EternityUpgradesTab";
-import EtherealTab from "./ethereal/EtherealTab";
-import ExpansionPacksTab from "./endgame/ExpansionPacksTab";
-import GalacticPowerTab from "./galactic-power/GalacticPowerTab";
-import GlyphSetRecordsTab from "./glyph-set-records/GlyphSetRecordsTab";
-import GlyphsTab from "./glyphs/GlyphsTab";
-import HypercubesTab from "./hypercubes/HypercubesTab";
-import ImaginaryUpgradesTab from "./imaginary-upgrades/ImaginaryUpgradesTab";
-import InfinityChallengesTab from "./infinity-challenges/InfinityChallengesTab";
-import InfinityDimensionsTab from "./infinity-dimensions/InfinityDimensionsTab";
-import InfinityUpgradesTab from "./infinity-upgrades/InfinityUpgradesTab";
-import LaitelaTab from "./celestial-laitela/LaitelaTab";
-import LargeHadronColliderTab from "./large-hadron-collider/LargeHadronColliderTab";
-import MultiplierBreakdownTab from "./statistics/MultiplierBreakdownTab";
-import NormalAchievementsTab from "./normal-achievements/NormalAchievementsTab";
-import NormalChallengesTab from "./normal-challenges/NormalChallengesTab";
-import OptionsGameplayTab from "./options-gameplay/OptionsGameplayTab";
-import OptionsSavingTab from "./options-saving/OptionsSavingTab";
-import OptionsVisualTab from "./options-visual/OptionsVisualTab";
-import PastPrestigeRunsTab from "./past-prestige-runs/PastPrestigeRunsTab";
-import PelleDestructionTab from "./celestial-pelle/PelleDestructionTab";
-import PelleTab from "./celestial-pelle/PelleTab";
 import PerksTab from "./perks/PerksTab";
-import PreviousSpeedrunTab from "./speedrun-milestones/PreviousSpeedrunTab";
-import RaTab from "./celestial-ra/RaTab";
-import RealityUpgradesTab from "./reality-upgrades/RealityUpgradesTab";
-import ReplicantiTab from "./replicanti/ReplicantiTab";
-import ResurgenceUpgradesTab from "./resurgence-upgrades/ResurgenceUpgradesTab";
-import SecretAchievementTab from "./secret-achievements/SecretAchievementTab";
-import ShopTab from "./shop/ShopTab";
-import SlabdrillTab from "./celestial-slabdrill/SlabdrillTab";
-import SpeedrunMilestonesTab from "./speedrun-milestones/SpeedrunMilestonesTab";
-import StatisticsTab from "./statistics/StatisticsTab";
-import StoredTimeTab from "./statistics/StoredTimeTab";
-import TangibleUniverseTab from "./tangible-universe/TangibleUniverseTab";
-import TeresaTab from "./celestial-teresa/TeresaTab";
-import TimeCompressionTab from "./time-compression/TimeCompressionTab";
-import TimeDilationTab from "./time-dilation/TimeDilationTab";
-import TimeDimensionsTab from "./time-dimensions/TimeDimensionsTab";
-import TimeStudiesTab from "./time-studies/TimeStudiesTab";
-import TransientUniverseTab from "./transient-universe/TransientUniverseTab";
-import VTab from "./celestial-v/VTab";
+
+const AlchemyTab = () => import(/* webpackChunkName: "tab-reality" */ "./alchemy/AlchemyTab");
+const AlphaTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-alpha/AlphaTab");
+const AscensionTab = () => import(/* webpackChunkName: "tab-endgame" */ "./ascension/AscensionTab");
+const AutobuyersTab = () => import(/* webpackChunkName: "tab-secondary" */ "./autobuyers/AutobuyersTab");
+const BlackHoleTab = () => import(/* webpackChunkName: "tab-reality" */ "./black-hole/BlackHoleTab");
+const BreakInfinityTab = () => import(/* webpackChunkName: "tab-early" */ "./break-infinity/BreakInfinityTab");
+const BreakEternityTab = () => import(/* webpackChunkName: "tab-endgame" */ "./break-eternity/BreakEternityTab");
+const CelestialBreakInfinityTab = () => import(/* webpackChunkName: "tab-cde" */ "./celestial-dimension-expansion/CelestialBreakInfinityTab");
+const CelestialDimensionsTab = () => import(/* webpackChunkName: "tab-dims" */ "./celestial-dimensions/CelestialDimensionsTab");
+const CelestialEternityPlusUpgradesTab = () => import(/* webpackChunkName: "tab-cde" */ "./celestial-dimension-expansion/CelestialEternityPlusUpgradesTab");
+const CelestialEternityUpgradesTab = () => import(/* webpackChunkName: "tab-cde" */ "./celestial-dimension-expansion/CelestialEternityUpgradesTab");
+const CelestialInfinityUpgradesTab = () => import(/* webpackChunkName: "tab-cde" */ "./celestial-dimension-expansion/CelestialInfinityUpgradesTab");
+const CelestialNavigationTab = () => import(/* webpackChunkName: "tab-celestial-nav" */ "./celestial-navigation/CelestialNavigationTab");
+const ChallengeRecordsTab = () => import(/* webpackChunkName: "tab-stats" */ "./challenge-records/ChallengeRecordsTab");
+const DivineDimensionsTab = () => import(/* webpackChunkName: "tab-dims" */ "./divine-dimensions/DivineDimensionsTab");
+const DivinityMilestonesTab = () => import(/* webpackChunkName: "tab-divinity" */ "./divinity-milestones/DivinityMilestonesTab");
+const DivinityUpgradesTab = () => import(/* webpackChunkName: "tab-divinity" */ "./divinity-upgrades/DivinityUpgradesTab");
+const DualityUpgradesTab = () => import(/* webpackChunkName: "tab-reality" */ "./duality-upgrades/DualityUpgradesTab");
+const EffarigTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-effarig/EffarigTab");
+const EndgameTab = () => import(/* webpackChunkName: "tab-endgame" */ "./endgame/EndgameTab");
+const EndgameMasteriesTab = () => import(/* webpackChunkName: "tab-endgame" */ "./endgame-masteries/EndgameMasteriesTab");
+const EndgameMilestonesTab = () => import(/* webpackChunkName: "tab-endgame" */ "./endgame-milestones/EndgameMilestonesTab");
+const EndgameUpgradesTab = () => import(/* webpackChunkName: "tab-endgame" */ "./endgame-upgrades/EndgameUpgradesTab");
+const EnslavedTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-enslaved/EnslavedTab");
+const EternityChallengesTab = () => import(/* webpackChunkName: "tab-early" */ "./eternity-challenges/EternityChallengesTab");
+const EternityMilestonesTab = () => import(/* webpackChunkName: "tab-early" */ "./eternity-milestones/EternityMilestonesTab");
+const EternityUpgradesTab = () => import(/* webpackChunkName: "tab-early" */ "./eternity-upgrades/EternityUpgradesTab");
+const EtherealTab = () => import(/* webpackChunkName: "tab-endgame" */ "./ethereal/EtherealTab");
+const ExpansionPacksTab = () => import(/* webpackChunkName: "tab-endgame" */ "./endgame/ExpansionPacksTab");
+const GalacticPowerTab = () => import(/* webpackChunkName: "tab-endgame" */ "./galactic-power/GalacticPowerTab");
+const GlyphSetRecordsTab = () => import(/* webpackChunkName: "tab-stats" */ "./glyph-set-records/GlyphSetRecordsTab");
+const GlyphsTab = () => import(/* webpackChunkName: "tab-reality" */ "./glyphs/GlyphsTab");
+const HypercubesTab = () => import(/* webpackChunkName: "tab-endgame" */ "./hypercubes/HypercubesTab");
+const ImaginaryUpgradesTab = () => import(/* webpackChunkName: "tab-reality" */ "./imaginary-upgrades/ImaginaryUpgradesTab");
+const InfinityChallengesTab = () => import(/* webpackChunkName: "tab-early" */ "./infinity-challenges/InfinityChallengesTab");
+const InfinityDimensionsTab = () => import(/* webpackChunkName: "tab-dims" */ "./infinity-dimensions/InfinityDimensionsTab");
+const InfinityUpgradesTab = () => import(/* webpackChunkName: "tab-early" */ "./infinity-upgrades/InfinityUpgradesTab");
+const LaitelaTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-laitela/LaitelaTab");
+const LargeHadronColliderTab = () => import(/* webpackChunkName: "tab-endgame" */ "./large-hadron-collider/LargeHadronColliderTab");
+const MultiplierBreakdownTab = () => import(/* webpackChunkName: "tab-stats" */ "./statistics/MultiplierBreakdownTab");
+const NormalAchievementsTab = () => import(/* webpackChunkName: "tab-secondary" */ "./normal-achievements/NormalAchievementsTab");
+const NormalChallengesTab = () => import(/* webpackChunkName: "tab-early" */ "./normal-challenges/NormalChallengesTab");
+const OptionsGameplayTab = () => import(/* webpackChunkName: "tab-secondary" */ "./options-gameplay/OptionsGameplayTab");
+const OptionsSavingTab = () => import(/* webpackChunkName: "tab-secondary" */ "./options-saving/OptionsSavingTab");
+const OptionsVisualTab = () => import(/* webpackChunkName: "tab-secondary" */ "./options-visual/OptionsVisualTab");
+const PastPrestigeRunsTab = () => import(/* webpackChunkName: "tab-stats" */ "./past-prestige-runs/PastPrestigeRunsTab");
+const PelleDestructionTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-pelle/PelleDestructionTab");
+const PelleTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-pelle/PelleTab");
+const PreviousSpeedrunTab = () => import(/* webpackChunkName: "tab-stats" */ "./speedrun-milestones/PreviousSpeedrunTab");
+const RaTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-ra/RaTab");
+const RealityUpgradesTab = () => import(/* webpackChunkName: "tab-reality" */ "./reality-upgrades/RealityUpgradesTab");
+const ReplicantiTab = () => import(/* webpackChunkName: "tab-early" */ "./replicanti/ReplicantiTab");
+const ResurgenceUpgradesTab = () => import(/* webpackChunkName: "tab-divinity" */ "./resurgence-upgrades/ResurgenceUpgradesTab");
+const SecretAchievementTab = () => import(/* webpackChunkName: "tab-secondary" */ "./secret-achievements/SecretAchievementTab");
+const ShopTab = () => import(/* webpackChunkName: "tab-secondary" */ "./shop/ShopTab");
+const SlabdrillTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-slabdrill/SlabdrillTab");
+const SpeedrunMilestonesTab = () => import(/* webpackChunkName: "tab-stats" */ "./speedrun-milestones/SpeedrunMilestonesTab");
+const StatisticsTab = () => import(/* webpackChunkName: "tab-stats" */ "./statistics/StatisticsTab");
+const StoredTimeTab = () => import(/* webpackChunkName: "tab-stats" */ "./statistics/StoredTimeTab");
+const TangibleUniverseTab = () => import(/* webpackChunkName: "tab-divinity" */ "./tangible-universe/TangibleUniverseTab");
+const TeresaTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-teresa/TeresaTab");
+const TimeCompressionTab = () => import(/* webpackChunkName: "tab-endgame" */ "./time-compression/TimeCompressionTab");
+const TimeDilationTab = () => import(/* webpackChunkName: "tab-early" */ "./time-dilation/TimeDilationTab");
+const TimeDimensionsTab = () => import(/* webpackChunkName: "tab-dims" */ "./time-dimensions/TimeDimensionsTab");
+const TimeStudiesTab = () => import(/* webpackChunkName: "tab-early" */ "./time-studies/TimeStudiesTab");
+const TransientUniverseTab = () => import(/* webpackChunkName: "tab-divinity" */ "./transient-universe/TransientUniverseTab");
+const VTab = () => import(/* webpackChunkName: "tab-celestials" */ "./celestial-v/VTab");
 
 const TabComponents = {
   AntimatterDimensionsTab,
@@ -144,3 +146,36 @@ const TabComponents = {
 };
 
 export default TabComponents;
+
+const PRELOAD_CHUNK_LOADERS = [
+  InfinityUpgradesTab,
+  InfinityDimensionsTab,
+  NormalAchievementsTab,
+  StatisticsTab,
+  GlyphsTab,
+  TeresaTab,
+  EndgameTab,
+  CelestialNavigationTab,
+  DivinityMilestonesTab,
+  CelestialInfinityUpgradesTab
+];
+
+if (typeof window !== "undefined") {
+  const scheduleNextChunk = index => {
+    if (index >= PRELOAD_CHUNK_LOADERS.length) return;
+    const run = () => {
+      try {
+        PRELOAD_CHUNK_LOADERS[index]().catch(() => undefined);
+      } catch {
+        // Ignore preload failure; tab navigation retries dynamically.
+      }
+      setTimeout(() => scheduleNextChunk(index + 1), 250);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 1000 });
+    } else {
+      run();
+    }
+  };
+  setTimeout(() => scheduleNextChunk(0), 2500);
+}

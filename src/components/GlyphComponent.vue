@@ -606,9 +606,11 @@ export default {
     if (this.$viewModel.draggingUIID === this.componentID) this.$viewModel.draggingUIID = -1;
   },
   methods: {
+    getTooltipEl() {
+      return this.$refs.tooltip?.$refs?.tooltipEl || null;
+    },
     positionTooltipAtGlyph() {
-      if (!this.$refs.tooltip) return;
-      const tooltipEl = this.$refs.tooltip.$el || this.$refs.tooltip;
+      const tooltipEl = this.getTooltipEl();
       if (!tooltipEl || !this.$el) return;
       const targetRect = this.$el.getBoundingClientRect();
       const vw = window.innerWidth;
@@ -623,13 +625,15 @@ export default {
         transformY = "0%";
       }
       tooltipEl.style.position = "fixed";
-      tooltipEl.style.left = clampedX + "px";
-      tooltipEl.style.top = Math.max(10, Math.min(topY, vh - 20)) + "px";
-      tooltipEl.style.transform = "translate(-50%, " + transformY + ")";
+      tooltipEl.style.pointerEvents = "auto";
+      tooltipEl.style.left = `${clampedX}px`;
+      tooltipEl.style.top = `${Math.max(10, Math.min(topY, vh - 20))}px`;
+      tooltipEl.style.transform = `translate(-50%, ${transformY})`;
       tooltipEl.style.zIndex = "99999";
     },
-    handleGlyphClick() {
+    handleGlyphClick(e) {
       if (GameUI.touchDevice || window.innerWidth <= 768) {
+        if (e) e.stopPropagation();
         if (this.isCurrentTooltip) {
           this.hideTooltip();
         } else {
@@ -640,6 +644,7 @@ export default {
       this.$emit("clicked", this.glyph.id);
     },
     update() {
+      if (this.$viewModel.draggingUIID !== -1) return;
       this.logTotalSacrifice = GameCache.logTotalGlyphSacrifice.value;
       // This needs to be reactive in order to animate while using our low-lag workaround, but we also need to make
       // sure it only animates when that color is actually active
@@ -704,11 +709,11 @@ export default {
         this.currentAction = "refine";
       }
       this.scoreMode = AutoGlyphProcessor.scoreMode;
+      this.updateDisplayLevel();
     },
     moveTooltipTo(x, y) {
       // If we are just creating the tooltip now, we can't move it yet.
-      if (!this.$refs.tooltip) return;
-      const tooltipEl = this.$refs.tooltip.$el;
+      const tooltipEl = this.getTooltipEl();
       if (tooltipEl) {
         const rect = document.body.getBoundingClientRect();
         tooltipEl.style.left = `${x - rect.left}px`;
@@ -724,20 +729,24 @@ export default {
       }
     },
     mouseEnter(ev) {
+      if (this._lastTouchTime && Date.now() - this._lastTouchTime < 600) return;
       if (this.$viewModel.draggingUIID !== -1) return;
-      this.moveTooltipTo(ev.clientX, ev.clientY);
       this.showTooltip();
+      this.$nextTick(() => this.moveTooltipTo(ev.clientX, ev.clientY));
     },
     mouseLeave() {
+      if (this._lastTouchTime && Date.now() - this._lastTouchTime < 600) return;
       if (this.isCurrentTooltip) {
         this.hideTooltip();
       }
     },
     mouseDown() {
+      if (this._lastTouchTime && Date.now() - this._lastTouchTime < 600) return;
       if (this.isTouched) return;
       this.hideTooltip();
     },
     mouseMove(ev) {
+      if (this._lastTouchTime && Date.now() - this._lastTouchTime < 600) return;
       if (this.isTouched) return;
       this.moveTooltipTo(ev.clientX, ev.clientY);
     },
@@ -781,6 +790,7 @@ export default {
       }
     },
     touchStart(e) {
+      this._lastTouchTime = Date.now();
       this.isTouched = true;
       if (!this.draggable || !e.touches || e.touches.length !== 1) return;
       e.stopPropagation();
@@ -789,6 +799,7 @@ export default {
       this._touchDragging = false;
     },
     touchEnd(e) {
+      this._lastTouchTime = Date.now();
       if (this.draggable) {
         e.stopPropagation();
         const wasDragging = this._touchDragging;
@@ -883,6 +894,7 @@ export default {
       document.body.appendChild(ghost);
       this._dragGhost = ghost;
       this._dragLastTarget = null;
+      this._lastHitTest = 0;
       this._dragDataTransfer = {
         types: [GLYPH_MIME_TYPE],
         dropEffect: "move",
@@ -896,13 +908,17 @@ export default {
       if (!pt || !this._touchDragging || !this._dragGhost) return;
       this._dragGhost.style.transform =
         `translate3d(${Math.round(pt.x - this._dragHalfW)}px,${Math.round(pt.y - this._dragHalfH)}px,0)`;
-      const target = document.elementFromPoint(pt.x, pt.y);
-      if (target !== this._dragLastTarget) {
-        if (this._dragLastTarget) this._dispatchTouchDragEvent(this._dragLastTarget, "dragleave");
-        if (target) this._dispatchTouchDragEvent(target, "dragenter");
-        this._dragLastTarget = target;
+      const now = performance.now();
+      if (!this._lastHitTest || now - this._lastHitTest >= 60) {
+        this._lastHitTest = now;
+        const target = document.elementFromPoint(pt.x, pt.y);
+        if (target !== this._dragLastTarget) {
+          if (this._dragLastTarget) this._dispatchTouchDragEvent(this._dragLastTarget, "dragleave");
+          if (target) this._dispatchTouchDragEvent(target, "dragenter");
+          this._dragLastTarget = target;
+        }
+        if (target) this._dispatchTouchDragEvent(target, "dragover");
       }
-      if (target) this._dispatchTouchDragEvent(target, "dragover");
       let dy = 0;
       if (pt.y < 80) dy = -10;
       else if (pt.y > window.innerHeight - 80) dy = 10;
@@ -922,6 +938,7 @@ export default {
         this._dragRafId = null;
       }
       this._pendingTouchDrag = null;
+      this._lastHitTest = 0;
       if (this._dragLastTarget) {
         this._dispatchTouchDragEvent(this._dragLastTarget, "dragleave");
         this._dragLastTarget = null;
@@ -1007,11 +1024,11 @@ export default {
     <div :style="glyphBorderStyle()" />
     <GlyphTooltip
       v-if="hasTooltip && tooltipLoaded"
-      v-show="isCurrentTooltip"
       ref="tooltip"
       v-bind="glyph"
-      :class="tooltipDirectionClass"
-      :style="zIndexStyle"
+      :visible="isCurrentTooltip"
+      :tooltip-class="tooltipDirectionClass"
+      :z-index="isInModal ? 7 : 6"
       :sacrifice-reward="sacrificeReward"
       :refine-reward="refineReward"
       :uncapped-refine-reward="uncappedRefineReward"

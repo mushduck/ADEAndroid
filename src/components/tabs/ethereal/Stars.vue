@@ -18,6 +18,7 @@ export default {
       lcount: 0,
       acount: 0,
       initialized: false,
+      sizeEpoch: 0,
       bounds: {
         x: 0,
         y: 0
@@ -26,12 +27,23 @@ export default {
     };
   },
   mounted() {
-    this.$nextTick(this.updateSize);
     window.addEventListener("resize", this.updateSize);
-    this.initialized = true;
+    this.$nextTick(() => {
+      requestAnimationFrame(() => {
+        this.updateSize();
+        this.initialized = true;
+        this.$nextTick(() => {
+          if (typeof ResizeObserver !== "undefined" && this.$el?.nodeType === 1) {
+            this._ro = new ResizeObserver(() => this.updateSize());
+            this._ro.observe(this.$el);
+          }
+        });
+      });
+    });
   },
   destroyed() {
     window.removeEventListener("resize", this.updateSize);
+    this._ro?.disconnect();
   },
   methods: {
     update() {
@@ -45,10 +57,22 @@ export default {
       this.lcount = Decimal.floor(player.endgame.ethereal.stars.black.add(1).log10().sqrt().add(0.5)).min(100).toNumber();
       this.acount = Decimal.floor(player.endgame.ethereal.stars.gray.add(1).log10().sqrt().add(0.5)).min(100).toNumber();
       this.isBlob = Theme.currentName() === "S11";
+      this.updateSize();
     },
     updateSize() {
-      this.bounds.x = this.$el.clientWidth;
-      this.bounds.y = this.$el.clientHeight;
+      const host = (this.$el && this.$el.nodeType === 1) ? this.$el : this.$el?.parentElement;
+      if (!host) return;
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      if (!w || !h) return;
+      const prevY = this.bounds.y;
+      if (this.bounds.x !== w || this.bounds.y !== h) {
+        this.bounds.x = w;
+        this.bounds.y = h;
+        if (prevY > 0 && h > prevY * 1.15) {
+          this.sizeEpoch++;
+        }
+      }
     }
   }
 };
@@ -57,6 +81,7 @@ export default {
 <template>
   <svg
     v-if="initialized"
+    :key="sizeEpoch"
     class="c-tachyon-particle-container"
   >
     <Star

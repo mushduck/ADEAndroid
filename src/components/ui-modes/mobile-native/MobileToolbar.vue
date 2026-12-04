@@ -13,6 +13,9 @@ export default {
       newGameKey: ""
     };
   },
+  created() {
+    this.on$(GAME_EVENT.TAB_CHANGED, () => this.update());
+  },
   methods: {
     update() {
       this.newsEnabled = Boolean(this.$viewModel.news);

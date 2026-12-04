@@ -17,6 +17,9 @@ export default {
       return this.visibleSubtabs.length <= 7;
     }
   },
+  created() {
+    this.on$(GAME_EVENT.TAB_CHANGED, () => this.update());
+  },
   methods: {
     update() {
       this.isHidden = AutomatorData.isEditorFullscreen;
@@ -57,9 +60,11 @@ export default {
     },
     selectTab(tabEntry) {
       tabEntry.ref.show(true);
+      this.update();
     },
     selectSubtab(subEntry) {
       subEntry.ref.show(true);
+      this.update();
     },
     openH2P() {
       Modal.h2p.show();
@@ -167,8 +172,8 @@ export default {
 
 .c-mobile-bottom-main__btn {
   position: relative;
-  flex: 1 0 28px;
-  min-width: 28px;
+  flex: 0 0 10%;
+  min-width: 10%;
   height: 40px;
   padding: 0 2px;
   margin: 0;

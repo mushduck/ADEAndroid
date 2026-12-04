@@ -140,8 +140,8 @@ export default {
 
       // This uses key-swapping to force the garbled achievements to re-render their text, because otherwise they
       // would remain static. Keys for non-garbled achievements won't change, and all keys remain unique.
-      this.garbleTimer++;
       if (this.isObscured) {
+        this.garbleTimer++;
         this.garbleKey = 10 * this.id + Math.floor(this.garbleTimer / 3);
       } else {
         this.garbleKey = this.id;

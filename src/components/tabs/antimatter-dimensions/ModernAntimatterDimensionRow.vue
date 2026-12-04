@@ -153,7 +153,7 @@ export default {
 
 <template>
   <div
-    v-show="showRow"
+    v-if="showRow"
     class="c-dimension-row l-dimension-row-antimatter-dim c-antimatter-dim-row"
     :class="{ 'c-dim-row--not-reached': !isUnlocked, 'l-dimension-single-row': !isCursedCore, 'l-cursed-style': isCursedCore }"
   >

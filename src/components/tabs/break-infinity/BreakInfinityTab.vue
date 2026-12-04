@@ -94,7 +94,10 @@ export default {
         Respec Charged Break Infinity Upgrades on next Endgame
       </PrimaryButton>
     </div>
-    <div v-if="chargeUnlocked">
+    <div
+      v-if="chargeUnlocked"
+      class="c-break-infinity-charge-info"
+    >
       You have charged {{ formatInt(chargesUsed) }}/{{ formatInt(totalCharges) }} Break Infinity Upgrades.
       Charged Break Infinity Upgrades have their effect altered.
       <br>

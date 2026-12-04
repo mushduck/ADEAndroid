@@ -31,7 +31,11 @@ const DEFAULT_UPDATE_PERIODS = {
   PelleDestructionTab: 8, PelleDestructionUpgrade: 8, PelleAchievementUpgrade: 8,
   PelleRealityUpgrade: 8, PelleImaginaryUpgrade: 8, PelleCelestialUpgrade: 8,
   PellePerkUpgrade: 8, PelleAlchemyUpgrade: 8, PelleStrikeUpgrade: 8,
-  AlphaTab: 6, SlabdrillTab: 4, SlabdrillStrike: 8
+  AlphaTab: 6, SlabdrillTab: 4, SlabdrillStrike: 8,
+  GlyphsTab: 6, EquippedGlyphs: 6, GlyphInventory: 6, GlyphComponent: 10,
+  CurrentGlyphEffects: 8, SacrificedGlyphs: 8, RealityReminder: 10, GlyphPeek: 8,
+  NormalAchievementsTab: 8, NormalAchievementRow: 12, NormalAchievement: 12,
+  SecretAchievementTab: 8, SecretAchievementRow: 12, SecretAchievement: 12
 };
 
 Vue.mixin({
@@ -293,16 +297,23 @@ export const ui = new Vue({
   },
   watch: {
     currentGlyphTooltip(newVal) {
-      if (newVal !== -1 && !GameUI.globalClickListener) {
-        GameUI.globalClickListener = () => {
+      clearTimeout(GameUI._tooltipClickTimer);
+      if (GameUI.globalClickListener) {
+        document.removeEventListener("click", GameUI.globalClickListener);
+        GameUI.globalClickListener = null;
+      }
+      if (newVal !== -1) {
+        GameUI.globalClickListener = ev => {
+          if (ev?.target?.closest?.(".l-glyph-component, .c-glyph-tooltip")) return;
           this.view.tabs.reality.currentGlyphTooltip = -1;
           document.removeEventListener("click", GameUI.globalClickListener);
           GameUI.globalClickListener = null;
         };
-        document.addEventListener("click", GameUI.globalClickListener);
-      } else if (newVal === -1 && GameUI.globalClickListener) {
-        document.removeEventListener("click", GameUI.globalClickListener);
-        GameUI.globalClickListener = null;
+        GameUI._tooltipClickTimer = setTimeout(() => {
+          if (this.view.tabs.reality.currentGlyphTooltip !== -1 && GameUI.globalClickListener) {
+            document.addEventListener("click", GameUI.globalClickListener);
+          }
+        }, 0);
       }
     },
     scrollWindow(newVal, oldVal) {
