@@ -16,7 +16,8 @@ export default {
       undoAvailable: false,
       undoVisible: false,
       cosmeticGlow: false,
-      hasCursedGlyphs: false
+      hasCursedGlyphs: false,
+      isDoomed: false
     };
   },
   computed: {
@@ -30,7 +31,7 @@ export default {
       return this.slotCount + 1;
     },
     respecTooltip() {
-      const reset = this.hasCursedGlyphs ? "Entering Core" : (Pelle.isDoomed ? "Armageddon" : "Reality");
+      const reset = this.hasCursedGlyphs ? "Entering Core" : (this.isDoomed ? "Armageddon" : "Reality");
       return this.respec
         ? `Respec is active and will place your currently - equipped Glyphs into your inventory after ${reset}.`
         : `Your currently-equipped Glyphs will stay equipped on ${reset}.`;
@@ -44,11 +45,8 @@ export default {
     },
     unequipText() {
       if (this.hasCursedGlyphs) return "Unequip Glyphs on Entering Core";
-      if (Pelle.isDoomed) return "Unequip Glyphs on Armageddon";
+      if (this.isDoomed) return "Unequip Glyphs on Armageddon";
       return "Unequip Glyphs on Reality";
-    },
-    isDoomed() {
-      return Pelle.isDoomed;
     },
     glyphRespecStyle() {
       if (this.respec) {
@@ -74,6 +72,7 @@ export default {
   },
   created() {
     this.on$(GAME_EVENT.GLYPHS_EQUIPPED_CHANGED, this.glyphsChanged);
+    this.on$(GAME_EVENT.GAME_LOAD, this.glyphsChanged);
     this.glyphsChanged();
   },
   methods: {
@@ -87,6 +86,11 @@ export default {
       this.undoAvailable = this.undoVisible && this.undoSlotsAvailable && player.reality.glyphs.undo.length > 0;
       this.cosmeticGlow = player.reality.glyphs.cosmetics.glowNotification;
       this.hasCursedGlyphs = SlabdrillUnlocks.breakInfinity.isUnlocked;
+      this.isDoomed = Pelle.isDoomed;
+      if (this.glyphs.length !== Glyphs.activeSlotCount) {
+        Glyphs.refreshActive();
+        this.glyphsChanged();
+      }
     },
     glyphPositionStyle(idx) {
       const angle = 2 * Math.PI * idx / this.slotCount;
@@ -122,7 +126,7 @@ export default {
     },
     glyphsChanged() {
       this.glyphs = Glyphs.active.map(GlyphGenerator.copy);
-      this.$recompute("slotCount");
+      if (this.$recompute) this.$recompute("slotCount");
     },
     undo() {
       if (!this.undoAvailable || Pelle.isDoomed || Slabdrill.isCursed) return;

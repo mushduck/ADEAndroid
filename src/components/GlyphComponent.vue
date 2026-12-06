@@ -632,7 +632,7 @@ export default {
       tooltipEl.style.zIndex = "99999";
     },
     handleGlyphClick(e) {
-      if (GameUI.touchDevice || window.innerWidth <= 768) {
+      if (this.hasTooltip && (GameUI.touchDevice || window.innerWidth <= 768)) {
         if (e) e.stopPropagation();
         if (this.isCurrentTooltip) {
           this.hideTooltip();
@@ -679,7 +679,8 @@ export default {
       if (this.isActiveGlyph) this.displayLevel = getAdjustedGlyphLevel(this.glyph);
       else if (this.isInventoryGlyph) this.displayLevel = getAdjustedGlyphLevel(this.glyph, 0);
       else {
-        this.displayLevel = this.glyph.level.add(
+        const baseLevel = this.glyph.level ?? DC.D0;
+        this.displayLevel = baseLevel.add(
           (BASIC_GLYPH_TYPES.includes(this.glyph.type) ? this.realityGlyphBoost : 0));
       }
     },
@@ -690,7 +691,7 @@ export default {
       this.$viewModel.tabs.reality.currentGlyphTooltip = -1;
     },
     showTooltip() {
-      if (!this.tooltipEnabled) return;
+      if (!this.tooltipEnabled || !this.hasTooltip) return;
       Glyphs.removeVisualFlag("unseen", this.glyph);
       Glyphs.removeVisualFlag("unequipped", this.glyph);
       this.tooltipLoaded = true;

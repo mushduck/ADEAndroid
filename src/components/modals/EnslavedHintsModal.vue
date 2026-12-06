@@ -133,7 +133,7 @@ export default {
         divide the cost by {{ formatInt(2) }}. The cost can't be reduced below {{ format(1e40) }} years.
         <br><br>
         The next hint will cost {{ hintCost }} of Stored Time. You currently have {{ formattedStored }}.
-        <span v-if="currentStored < nextHintCost">
+        <span v-if="currentStored.lt(nextHintCost)">
           You will reach this if you charge your Black Hole for {{ timeEstimate }}.
         </span>
         <br><br>

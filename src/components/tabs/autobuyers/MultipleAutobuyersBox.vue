@@ -67,8 +67,8 @@ export default {
   methods: {
     update() {
       this.continuumActive = Laitela.continuumActive;
-      this.infinityContinuumUnlocked = Alpha.currentStage >= 9 && !Alpha.isRunning;
-      this.timeContinuumUnlocked = Alpha.currentStage >= 17 && !Alpha.isRunning;
+      this.infinityContinuumUnlocked = Alpha.currentStage >= 9 && !player.disablePostReality;
+      this.timeContinuumUnlocked = Alpha.currentStage >= 17 && !player.disablePostReality;
       const type = this.type;
       this.anyUnlocked = type.anyUnlocked;
       this.displayLabelAsGroup = (type.allMaxedInterval ?? true) && (type.allUnlimitedBulk ?? true);

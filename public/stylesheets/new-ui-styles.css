@@ -2056,26 +2056,37 @@ body.t-s12 {
   }
   .l-game-header__challenge-text button,
   .l-game-header__challenge-text .o-primary-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
     height: 1.55rem !important;
     min-height: 1.55rem !important;
     line-height: 1.55rem !important;
     font-size: 0.72rem !important;
     padding: 0 0.45rem !important;
-    margin: 0 0.2rem !important;
+    margin: 0.1rem 0.2rem !important;
     border-radius: 4px !important;
     vertical-align: middle !important;
     box-sizing: border-box !important;
   }
   .l-game-header__challenge-text {
+    display: block !important;
+    text-align: center !important;
     height: auto !important;
     min-height: 0 !important;
-    margin: 0.08rem 0 !important;
+    margin: 0.08rem 0.2rem !important;
     padding: 0 !important;
-    font-size: 0.95rem !important;
-    line-height: 1.25 !important;
+    font-size: 0.92rem !important;
+    line-height: 1.35 !important;
   }
   .l-challenge-display {
-    padding: 0.1rem 0.2rem !important;
+    display: inline !important;
+    padding: 0 !important;
+  }
+  .l-game-header__challenge-text .l-padding-line {
+    display: inline !important;
+    padding: 0 0.15rem !important;
   }
   .c-gamespeed {
     display: block !important;
@@ -4318,58 +4329,66 @@ body.t-s12 {
   .c-glyph-info-options {
     display: flex !important;
     flex-direction: row !important;
-    justify-content: center !important;
-    gap: 0.3rem !important;
+    justify-content: space-between !important;
+    gap: 0.4rem !important;
     width: 100% !important;
-    margin-bottom: 0.2rem !important;
+    margin-bottom: 0 !important;
   }
   .l-glyph-info-button {
-    width: 48% !important;
-    height: 2.0rem !important;
-    font-size: 0.74rem !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    height: 2.5rem !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
     padding: 0 0.4rem !important;
-    border-radius: 4px !important;
+    border-radius: 2px 2px 0 0 !important;
+    border-bottom: none !important;
   }
   .c-current-glyph-effects,
-  .l-current-glyph-effects {
+  .l-current-glyph-effects,
+  .l-sacrificed-glyphs {
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
-    max-height: 14rem !important;
+    min-height: 11rem !important;
+    max-height: 16rem !important;
     overflow-y: auto !important;
-    font-size: 0.72rem !important;
-    line-height: 1.3 !important;
-    padding: 0.4rem !important;
+    font-size: 0.82rem !important;
+    line-height: 1.35 !important;
+    padding: 0.45rem 0.5rem !important;
     box-sizing: border-box !important;
-    border-radius: 6px !important;
+    border-radius: 0 0 2px 2px !important;
   }
   .l-equipped-glyphs {
     display: flex !important;
     flex-direction: row !important;
     justify-content: space-between !important;
-    align-items: flex-start !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    padding: 0 0.2rem !important;
-    margin: 0.1rem auto 0 auto !important;
+    padding: 0.2rem 0.15rem !important;
+    margin: 0.15rem auto 0 auto !important;
   }
   .l-equipped-glyphs__slots {
-    width: 14rem !important;
-    height: 9.4rem !important;
+    flex: 0 0 48% !important;
+    width: 48% !important;
+    height: 15.5rem !important;
     position: relative !important;
-    top: 2.3rem !important;
-    margin: 0 auto !important;
+    top: 0 !important;
+    margin: 0 !important;
     flex-shrink: 0 !important;
-    transform: scale(0.58) !important;
+    transform: scale(0.62) !important;
     transform-origin: center center !important;
   }
   .l-equipped-glyphs__buttons {
-    width: calc(100% - 14.5rem) !important;
+    flex: 1 1 50% !important;
+    width: 50% !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-start !important;
-    gap: 0.2rem !important;
+    justify-content: center !important;
+    gap: 0.35rem !important;
     margin: 0 !important;
   }
   .l-equipped-glyphs__buttons .c-reality-upgrade-btn,
@@ -4378,38 +4397,50 @@ body.t-s12 {
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
-    min-height: 2.2rem !important;
-    font-size: 0.72rem !important;
-    line-height: 1.2 !important;
-    padding: 0.2rem 0.3rem !important;
+    min-height: 3.3rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    padding: 0.35rem 0.45rem !important;
     margin: 0 !important;
-    border-radius: 6px !important;
+    border-radius: 2px !important;
     box-sizing: border-box !important;
     white-space: normal !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
   }
   .l-reality-button-group {
     order: 4 !important;
-    width: calc(100% - 14.5rem) !important;
-    max-width: calc(100% - 14.5rem) !important;
-    align-self: flex-end !important;
-    margin: 0.2rem 0.2rem 0.3rem auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    align-self: center !important;
+    margin: 0.35rem auto 0.25rem auto !important;
+    padding: 0 0.15rem !important;
     display: flex !important;
-    flex-direction: column !important;
-    gap: 0.2rem !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    gap: 0.4rem !important;
     box-sizing: border-box !important;
   }
   .l-reality-button-group > * {
-    width: 100% !important;
-    max-width: 100% !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    max-width: none !important;
     height: auto !important;
-    min-height: 2.2rem !important;
-    font-size: 0.72rem !important;
-    line-height: 1.2 !important;
-    padding: 0.2rem 0.3rem !important;
+    min-height: 3.3rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    padding: 0.35rem 0.45rem !important;
     margin: 0 !important;
-    border-radius: 6px !important;
+    border-radius: 2px !important;
     box-sizing: border-box !important;
     white-space: normal !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
   }
   .l-glyph-inventory {
     order: 5 !important;
@@ -4509,11 +4540,11 @@ body.t-s12 {
   .l-glyph-sidebar-button,
   .c-glyph-sidebar-button {
     width: 100% !important;
-    height: 2.2rem !important;
-    font-size: 0.74rem !important;
+    height: 2.6rem !important;
+    font-size: 0.8rem !important;
     padding: 0 !important;
     margin: 0 !important;
-    border-radius: 4px !important;
+    border-radius: 2px !important;
     white-space: nowrap !important;
   }
   .l-glyph-inventory-management,

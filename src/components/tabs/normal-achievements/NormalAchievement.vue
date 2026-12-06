@@ -127,7 +127,7 @@ export default {
     update() {
       this.nameplate = this.config.name;
       this.name = Array.isArray(this.nameplate) ? wordShift.wordCycle(this.nameplate) : this.nameplate;
-      this.isDisabled = Pelle.disabledAchievements.includes(this.id) && Pelle.isDoomed;
+      this.isDisabled = this.achievement.isDisabled;
       this.isUnlocked = this.achievement.isUnlocked && !this.isDisabled;
       this.isCancer = Theme.current().name === "S4" || player.secretUnlocks.cancerAchievements;
       this.showUnlockState = player.options.showHintText.achievementUnlockStates;

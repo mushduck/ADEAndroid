@@ -31,7 +31,7 @@ export class TimeDimensionAutobuyerState extends IntervaledAutobuyerState {
   }
 
   get disabledByContinuum() {
-    return Laitela.continuumActive && Alpha.currentStage >= 17 && !Alpha.isRunning;
+    return Laitela.continuumActive && Alpha.currentStage >= 17 && !player.disablePostReality;
   }
 
   get hasUnlimitedBulk() {

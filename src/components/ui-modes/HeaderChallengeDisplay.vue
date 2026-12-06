@@ -288,7 +288,9 @@ export default {
 <style scoped>
 .l-game-header__challenge-text {
   display: flex;
-  height: 2rem;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 2rem;
   top: 50%;
   justify-content: center;
   align-items: center;
@@ -296,6 +298,11 @@ export default {
   font-weight: bold;
   color: var(--color-text);
   margin: 0.5rem;
+}
+
+.l-game-header__challenge-text .o-primary-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .l-challenge-display {

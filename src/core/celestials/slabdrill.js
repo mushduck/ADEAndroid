@@ -100,6 +100,8 @@ export const Slabdrill = {
   },
   advanceLayer() {
     player.celestials.slabdrill.stage++;
+    Glyphs.refreshActive();
+    EventHub.dispatch(GAME_EVENT.GLYPHS_EQUIPPED_CHANGED);
   },
   enterCore(coreJump = false) {
     player.celestials.slabdrill.records = matchOnlyDeepmerge(player, player.celestials.slabdrill.records, "eternityChalls");
@@ -116,7 +118,6 @@ export const Slabdrill = {
     }
     player.celestials.slabdrill.core.isActive = true;
     player.break = true;
-    Laitela.setContinuum(false);
     syncPostRealityLock();
     Tab.dimensions.antimatter.show(!coreJump);
   },

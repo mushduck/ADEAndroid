@@ -69,23 +69,42 @@ export default {
       if (nextNewsMessageId && GameDatabase.news.find(message => message.id === nextNewsMessageId)) {
         this.currentNews = GameDatabase.news.find(message => message.id === nextNewsMessageId);
         nextNewsMessageId = undefined;
-      } else if (this.currentNews && this.currentNews.id === "a236") {
-        this.currentNews = GameDatabase.news
-          .filter(message => message.isAdvertising && canShow(message))
-          .randomElement();
       } else {
-        const isAI = Math.random() < player.options.news.AIChance;
-        const isEND = Math.random() < player.options.news.ENDChance;
-        const isStory = Math.random() < player.options.news.StoryChance;
-        const isMature = Math.random() < player.options.news.MatureChance;
-        this.currentNews = GameDatabase.news
-          .filter(message => message.id.includes("ai") === isAI)
-          .filter(message => message.id.includes("e") === isEND)
-          .filter(message => message.id.includes("se") === isStory)
-          .filter(message => message.id.includes("m") === isMature)
-          .filter(message => canShow(message))
-          .randomElement();
+        let candidates = null;
+        if (this.currentNews && this.currentNews.id === "a236") {
+          candidates = GameDatabase.news.filter(message => message.isAdvertising && canShow(message));
+        }
+        if (!candidates || candidates.length === 0) {
+          const isAI = Math.random() < player.options.news.AIChance;
+          const isEND = Math.random() < player.options.news.ENDChance;
+          const isStory = Math.random() < player.options.news.StoryChance;
+          const isMature = Math.random() < player.options.news.MatureChance;
+          candidates = GameDatabase.news
+            .filter(message => message.id.includes("ai") === isAI)
+            .filter(message => message.id.includes("e") === isEND)
+            .filter(message => message.id.includes("se") === isStory)
+            .filter(message => message.id.includes("m") === isMature)
+            .filter(message => canShow(message));
+          if (candidates.length === 0 && isStory) {
+            candidates = GameDatabase.news.filter(message => message.id.includes("se") && canShow(message));
+            if (candidates.length === 0) {
+              candidates = GameDatabase.news.filter(message => message.id.includes("se") && (message.unlocked ?? true));
+            }
+          }
+          if (candidates.length === 0) {
+            candidates = GameDatabase.news.filter(message => canShow(message));
+          }
+          if (candidates.length === 0) {
+            candidates = GameDatabase.news.filter(message => message.unlocked ?? true);
+          }
+          if (candidates.length === 0) {
+            candidates = GameDatabase.news;
+          }
+        }
+        this.currentNews = candidates.randomElement();
       }
+
+      if (!this.currentNews) return;
 
       this.recentTickers.push(this.currentNews.id);
       while (this.recentTickers.length > player.options.news.repeatBuffer) this.recentTickers.shift();

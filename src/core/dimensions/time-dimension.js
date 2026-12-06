@@ -428,7 +428,7 @@ class TimeDimensionState extends DimensionState {
   }
 
   get continuumValue() {
-    if (!this.isAvailableForPurchase) return DC.D0;
+    if (!this.isUnlocked || Currency.eternityPoints.lt(this.baseCost)) return DC.D0;
     // Nameless limits dim purchases to 1 only
     // Continuum should be no different
     if (Enslaved.isRunning) return DC.D1;

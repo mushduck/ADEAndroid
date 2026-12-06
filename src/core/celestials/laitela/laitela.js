@@ -36,7 +36,7 @@ export const Laitela = {
     return ImaginaryUpgrade(15).isBought;
   },
   get continuumActive() {
-    return this.continuumUnlocked && !player.auto.disableContinuum;
+    return this.continuumUnlocked && (Slabdrill.coreActive || !player.auto.disableContinuum);
   },
   setContinuum(x) {
     player.auto.disableContinuum = !x;

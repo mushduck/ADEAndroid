@@ -123,27 +123,27 @@ export default {
     },
     adjustSliderValueRepeatBuffer(value) {
       this.repeatBuffer = value;
-      player.options.repeatBuffer = this.repeatBuffer;
+      player.options.news.repeatBuffer = parseInt(this.repeatBuffer, 10);
     },
     adjustSliderValueAIChance(value) {
       this.AIChance = value;
-      player.options.AIChance = this.AIChance;
+      player.options.news.AIChance = parseFloat(this.AIChance, 10);
     },
     adjustSliderValueENDChance(value) {
       this.ENDChance = value;
-      player.options.ENDChance = this.ENDChance;
+      player.options.news.ENDChance = parseFloat(this.ENDChance, 10);
     },
     adjustSliderValueStoryChance(value) {
       this.StoryChance = value;
-      player.options.StoryChance = this.StoryChance;
+      player.options.news.StoryChance = parseFloat(this.StoryChance, 10);
     },
     adjustSliderValueMatureChance(value) {
       this.MatureChance = value;
-      player.options.MatureChance = this.MatureChance;
+      player.options.news.MatureChance = parseFloat(this.MatureChance, 10);
     },
     adjustSliderValueSpeed(value) {
       this.speed = value;
-      player.options.speed = this.speed;
+      player.options.news.speed = parseFloat(this.speed, 10);
     }
   }
 };

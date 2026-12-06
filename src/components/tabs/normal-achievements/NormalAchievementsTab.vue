@@ -39,12 +39,13 @@ export default {
       achPowToCD: 0,
       achPowToVD: 0,
       achPowToEn: 0,
-      isFlipped: false
+      isFlipped: false,
+      isDoomed: false,
+      isDestroyed: false,
+      obscuredStartRow: 17
     };
   },
   computed: {
-    isDoomed: () => Pelle.isDoomed,
-    isDestroyed: () => PelleDestructionUpgrade.achievementMultiplier.canBeApplied,
     rows: () => Achievements.allRows,
     renderedRows() {
       return this.rows.filter((_, i) => this.renderedRowIndices.includes(i));
@@ -108,6 +109,7 @@ export default {
     }
   },
   created() {
+    this.on$(GAME_EVENT.GAME_LOAD, this.startRowRendering);
     this.startRowRendering();
   },
   beforeDestroy() {
@@ -144,6 +146,21 @@ export default {
       this.achPowToVD = Achievements.powerConv(EndgameMastery(192).effectOrDefault(DC.D1));
       this.achPowToEn = Achievements.powerConv(EndgameMastery(201).effectOrDefault(DC.D1));
       this.isFlipped = player.universes.current === 2;
+      this.isDoomed = Pelle.isDoomed;
+      this.isDestroyed = PelleDestructionUpgrade.achievementMultiplier.canBeApplied;
+      if (PlayerProgress.celestialPlusUnlocked()) {
+        this.obscuredStartRow = 30;
+      } else if (Slabdrill.isCursed || Slabdrill.isDestroyed) {
+        this.obscuredStartRow = 25;
+      } else if (ImaginaryUpgrade(30).isBought) {
+        this.obscuredStartRow = 24;
+      } else if (PlayerProgress.endgameUnlocked()) {
+        this.obscuredStartRow = 20;
+      } else if (this.isDoomed) {
+        this.obscuredStartRow = 18;
+      } else {
+        this.obscuredStartRow = 17;
+      }
     },
     startRowRendering() {
       const unlockedRows = [];
@@ -178,24 +195,7 @@ export default {
       return this.renderedRowIndices.includes(row);
     },
     isObscured(row) {
-      if (PlayerProgress.celestialPlusUnlocked()) {
-        return row >= 30;
-      }
-      if (Slabdrill.isCursed || Slabdrill.isDestroyed) {
-        return row >= 25;
-      }
-      if (ImaginaryUpgrade(30).isBought) {
-        return row >= 24;
-      }
-      if (PlayerProgress.endgameUnlocked()) {
-        return row >= 20;
-      }
-      if (this.isDoomed && !PlayerProgress.endgameUnlocked()) {
-        return row >= 18;
-      }
-      else {
-        return row >= 17;
-      }
+      return row >= this.obscuredStartRow;
     },
     timeDisplay,
     timeDisplayNoDecimals,
@@ -255,10 +255,10 @@ export default {
     </div>
     <div class="l-achievement-grid">
       <NormalAchievementRow
-        v-for="(row, i) in renderedRows"
-        :key="i"
+        v-for="row in renderedRows"
+        :key="row[0].row"
         :row="row"
-        :is-obscured="isObscured(i)"
+        :is-obscured="isObscured(row[0].row - 1)"
       />
     </div>
   </div>

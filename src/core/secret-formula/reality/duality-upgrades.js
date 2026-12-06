@@ -295,7 +295,8 @@ export const dualityUpgrades = [
     cost: new Decimal(1e20),
     requirement: () => `Have ${formatInt(32)} fully empowered Dark Hadrons`,
     hasFailed: () => false,
-    checkRequirement: () => player.celestials.laitela.hadrons.dark >= 32 && Hadrons.timeFactor.div(5).gte(100),
+    checkRequirement: () => player.celestials.laitela.hadrons.totalDark >= 32 &&
+      Hadrons.timeFactor.div(2).times(Hadrons.speedFactor).gte(100),
     checkEvent: GAME_EVENT.GAME_TICK_AFTER,
     description: "Unlock Hypercubes",
   },
