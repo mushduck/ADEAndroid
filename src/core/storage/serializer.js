@@ -1,6 +1,7 @@
 /* eslint-disable import/extensions */
 import pako from "pako/dist/pako.esm.mjs";
 /* eslint-enable import/extensions */
+import { convertMobileSaveIfNeeded } from "./mobile-save-converter";
 
 export const GameSaveSerializer = {
   serialize(save) {
@@ -19,10 +20,15 @@ export const GameSaveSerializer = {
   },
   deserialize(data) {
     if (typeof data !== "string") return undefined;
+    data = data.trim();
     try {
+      const sourcePlatform = data.startsWith("AntimatterDimensionsAndroidSaveFormat")
+        ? "android"
+        : (data.startsWith("AntimatterDimensionsAppleSaveFormat") ? "apple" : undefined);
       const json = this.decodeText(data, "savefile");
       // eslint-disable-next-line no-unused-vars
-      return JSON.parse(json, (k, v) => ((v === Infinity) ? "Infinity" : v));
+      const parsed = JSON.parse(json, (k, v) => ((v === Infinity) ? "Infinity" : v));
+      return convertMobileSaveIfNeeded(parsed, sourcePlatform);
     } catch (e) {
       return undefined;
     }
@@ -93,16 +99,25 @@ export const GameSaveSerializer = {
     },
     {
       encode: (x, type) => x + GameSaveSerializer.endingString[type],
-      decode: (x, type) => x.slice(0, x.length - GameSaveSerializer.endingString[type].length),
-      condition: version => version >= "AAB"
+      decode: (x, type, version) => {
+        const suffix = GameSaveSerializer.endingString[type];
+        if (x.endsWith(suffix)) {
+          return x.slice(0, x.length - suffix.length);
+        }
+        if (version >= "AAB") {
+          return x.slice(0, x.length - suffix.length);
+        }
+        return x;
+      },
+      condition: (version, isDecode) => version >= "AAB" || isDecode
     }
   ],
-  getSteps(type, version) {
+  getSteps(type, version, isDecode = false) {
     // This is a version marker, as well as indicating to players that this is from AD
     // and whether it's a save or automator script. We can change the last 3 letters
     // of the string savefiles start with from AAA to something else,
     // if we want a new version of savefile encoding.
-    return this.steps.filter(i => (!i.condition) || i.condition(version)).concat({
+    return this.steps.filter(i => (!i.condition) || i.condition(version, isDecode)).concat({
       encode: x => `${GameSaveSerializer.startingString[type] + GameSaveSerializer.version}${x}`,
       decode: x => x.slice(GameSaveSerializer.startingString[type].length + 3)
     });
@@ -122,14 +137,30 @@ export const GameSaveSerializer = {
   // old automator scripts (where this function is also used) are very unlikely
   // to start with our magic string because it is longer than a few characters.
   decodeText(text, type) {
-    if (text.startsWith("AntimatterDimensionsSavefileFormat")) {
-      text = text.replace("AntimatterDimensionsSavefileFormat", "AntimatterDimensionsEndgameSavefileFormat");
+    let requireSuffix = false;
+    if (type === "savefile") {
+      if (text.startsWith("AntimatterDimensionsAndroidSaveFormat")) {
+        text = text.replace("AntimatterDimensionsAndroidSaveFormat", "AntimatterDimensionsEndgameSavefileFormat");
+        requireSuffix = true;
+      } else if (text.startsWith("AntimatterDimensionsAppleSaveFormat")) {
+        text = text.replace("AntimatterDimensionsAppleSaveFormat", "AntimatterDimensionsEndgameSavefileFormat");
+        requireSuffix = true;
+      } else if (text.startsWith("AntimatterDimensionsSavefileFormat")) {
+        text = text.replace("AntimatterDimensionsSavefileFormat", "AntimatterDimensionsEndgameSavefileFormat");
+      }
     }
     if (text.startsWith(this.startingString[type])) {
+      if (requireSuffix && !text.endsWith(this.endingString[type])) {
+        throw new Error("Mobile save is missing footer");
+      }
       const len = this.startingString[type].length;
       const version = text.slice(len, len + 3);
-      return this.getSteps(type, version).reduceRight((x, step) => step.decode(x, type), text);
+      return this.getSteps(type, version, true).reduceRight((x, step) => step.decode(x, type, version), text);
     }
-    return atob(text);
+    const raw = atob(text);
+    if (raw.length >= 2 && raw.charCodeAt(0) === 0x1f && raw.charCodeAt(1) === 0x8b) {
+      return this.decoder.decode(pako.inflate(Uint8Array.from(raw, c => c.charCodeAt(0))));
+    }
+    return raw;
   }
 };
