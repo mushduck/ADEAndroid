@@ -9,6 +9,7 @@ import { Cloud } from "./core/storage";
 import { supportedBrowsers } from "./supported-browsers";
 
 import Payments from "./core/payments";
+import { UpdateChecker } from "./core/update-checker";
 
 import { sha512_256 } from "js-sha512";
 
@@ -2185,6 +2186,7 @@ export function init() {
   GameStorage.load();
   Tabs.all.find(t => t.config.id === player.options.lastOpenTab).show(true);
   Payments.init();
+  UpdateChecker.checkOnStartup();
 }
 
 window.tweenTime = 0;

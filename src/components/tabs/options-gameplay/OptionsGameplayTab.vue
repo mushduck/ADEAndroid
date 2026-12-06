@@ -3,6 +3,7 @@ import OpenModalHotkeysButton from "@/components/OpenModalHotkeysButton";
 import OptionsButton from "@/components/OptionsButton";
 import PrimaryToggleButton from "@/components/PrimaryToggleButton";
 import SliderComponent from "@/components/SliderComponent";
+import { APP_VERSION, UpdateChecker } from "@/core/update-checker";
 
 export default {
   name: "OptionsGameplayTab",
@@ -23,9 +24,13 @@ export default {
       infinityUnlocked: false,
       automatorUnlocked: false,
       automatorLogSize: 0,
+      checkUpdates: true,
     };
   },
   computed: {
+    appVersion() {
+      return APP_VERSION;
+    },
     sliderPropsOfflineTicks() {
       return {
         min: 22,
@@ -64,6 +69,9 @@ export default {
     automatorLogSize(newValue) {
       player.options.automatorEvents.maxEntries = parseInt(newValue, 10);
     },
+    checkUpdates(newValue) {
+      player.options.checkUpdates = newValue;
+    },
   },
   // This puts the slider in the right spot on initialization
   created() {
@@ -83,6 +91,10 @@ export default {
       this.infinityUnlocked = PlayerProgress.current.isInfinityUnlocked;
       this.automatorUnlocked = Player.automatorUnlocked;
       this.automatorLogSize = options.automatorEvents.maxEntries;
+      this.checkUpdates = options.checkUpdates !== false;
+    },
+    checkForUpdates() {
+      UpdateChecker.check({ manual: true });
     },
     // Given the endpoints of 22-54, this produces 500, 600, ... , 900, 1000, 2000, ... , 1e6 ticks
     // It's essentially 10^(x/10) but with the mantissa spaced linearly instead of logarithmically
@@ -171,6 +183,19 @@ export default {
         >
           Information
         </OptionsButton>
+      </div>
+      <div class="l-options-grid__row">
+        <OptionsButton
+          class="o-primary-btn--option"
+          @click="checkForUpdates"
+        >
+          Check Updates (v{{ appVersion }})
+        </OptionsButton>
+        <PrimaryToggleButton
+          v-model="checkUpdates"
+          class="o-primary-btn--option l-options-grid__button"
+          label="Check Updates on Launch:"
+        />
       </div>
       <OpenModalHotkeysButton />
     </div>

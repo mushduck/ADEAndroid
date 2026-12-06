@@ -249,7 +249,7 @@ export default {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(95px + env(safe-area-inset-bottom, 0px));
     padding: 0 6px;
     box-sizing: border-box;
     display: flex;

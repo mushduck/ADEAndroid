@@ -13624,7 +13624,6 @@ body.t-s5 .c-modern-sidebar .subtabs {
     right: 0 !important;
     transform: translateY(-50%) !important;
   }
-  }
 
   .c-modal__confirmation-toggle {
     display: inline-flex !important;
@@ -13760,5 +13759,610 @@ body.t-s5 .c-modern-sidebar .subtabs {
 
   .c-reality-modal__shift-tip {
     display: none !important;
+  }
+}
+
+/* === MOBILE ANDROID GLOBAL BUTTON & LAYOUT ALIGNMENT === */
+@media (max-width: 768px) and (orientation: portrait) {
+  /* Light / Metro Android Material bar polarity (matches ad-mobile-remake) */
+  :is(body.t-metro, body.t-s8) .c-mobile-toolbar {
+    background: #008577 !important;
+    color: #ffffff !important;
+    border-bottom: none !important;
+  }
+  :is(body.t-metro, body.t-s8) .c-mobile-toolbar__title,
+  :is(body.t-metro, body.t-s8) .c-mobile-toolbar__news {
+    color: #ffffff !important;
+  }
+  :is(body.t-metro, body.t-s8) .c-mobile-toolbar__hamburger,
+  :is(body.t-metro, body.t-s8) .c-mobile-toolbar__hamburger::before,
+  :is(body.t-metro, body.t-s8) .c-mobile-toolbar__hamburger::after {
+    background: #ffffff !important;
+  }
+  :is(body.t-metro, body.t-s8) .c-mobile-bottom-dock {
+    background: #008577 !important;
+    border-top: none !important;
+  }
+  :is(body.t-metro, body.t-s8) .c-mobile-bottom-sub {
+    background: #00796b !important;
+  }
+  :is(body.t-metro, body.t-s8) .c-mobile-bottom-main__btn,
+  :is(body.t-metro, body.t-s8) .c-mobile-bottom-sub__btn {
+    color: rgba(255, 255, 255, 0.86) !important;
+  }
+  :is(body.t-metro, body.t-s8) .c-mobile-bottom-main__btn.is-active,
+  :is(body.t-metro, body.t-s8) .c-mobile-bottom-sub__btn.is-active {
+    color: #ffffff !important;
+  }
+
+  /* Unified Android crisp corners (2px-4px) across all action, toggle & upgrade buttons */
+  .o-primary-btn,
+  .o-primary-btn--subtab-option,
+  .o-primary-btn--option,
+  .o-primary-btn--option-wide,
+  .l-options-grid__button,
+  .l-options-grid__notations-header,
+  .o-primary-btn--small-spoon,
+  .o-primary-btn--replicanti-upgrade,
+  .o-primary-btn--replicanti-upgrade-toggle,
+  .o-primary-btn--replicanti-galaxy,
+  .o-primary-btn--replicanti-galaxy-toggle,
+  .o-primary-btn--dilation-upgrade-toggle,
+  .o-primary-btn--reality-upgrade-toggle,
+  .o-primary-btn--endgame-upgrade-toggle,
+  .o-primary-btn--tesseract-toggle,
+  .l-antimatter-dim-tab .o-primary-btn,
+  .l-dimensions-container .o-primary-btn,
+  .l-infinity-dim-tab .o-primary-btn,
+  .l-time-dim-tab .o-primary-btn,
+  .l-antimatter-dim-tab .reset-container button,
+  .l-antimatter-dim-tab .reset-container button.o-primary-btn--dimension-reset,
+  .c-challenge-box,
+  .l-challenge-box,
+  .o-challenge-btn,
+  .c-autobuyer-box-row,
+  .c-autobuyer-box,
+  .o-autobuyer-toggle-checkbox__label,
+  .o-autobuyer-toggle-checkbox__label-modal,
+  .c-autobuyer-box__mode-select,
+  .o-autobuyer-input,
+  .o-autobuyer-btn,
+  .c-mobile-ts-btn-green,
+  .c-mobile-ts-row-presets .l-tt-save-load-btn,
+  .c-mobile-ts-row-actions > .o-primary-btn--subtab-option,
+  .o-time-study,
+  .c-study-btn,
+  .o-endgame-mastery,
+  .c-mobile-alchemy-reality-btn,
+  .c-mobile-alchemy-info-btn,
+  .c-mobile-alchemy-toggle-all-btn,
+  .c-alchemy-resource-info,
+  .c-celestial-quote-history--button,
+  .c-teresa-shop .o-teresa-shop-button,
+  .c-teresa-run-button,
+  .l-rm-container > button,
+  .c-teresa-pour,
+  .c-rm-store,
+  .c-teresa-unlock-description,
+  .c-teresa-unlock:not(.c-teresa-run-button),
+  .c-effarig-shop-button,
+  .c-mobile-effarig-run-card,
+  .l-enslaved-upgrades-column > .o-primary-btn,
+  .l-enslaved-celestial-tab .o-enslaved-mechanic-button,
+  .c-enslaved-run-button,
+  .l-enslaved-celestial-tab .o-enslaved-shop-button,
+  .c-mobile-v-top-btns .o-primary-btn--subtab-option,
+  .c-mobile-v-top-btns .l-cursed-glyph-creation,
+  .o-v-upgrade,
+  .o-v-milestone,
+  .c-ra-run-button,
+  .c-ra-remembrance-unlock,
+  .c-ra-pet-remembrance-button,
+  .c-ra-pet-header,
+  .l-accelerator-panel-container,
+  .c-accelerator,
+  .o-power-core-upgrade,
+  .l-power-core-box .o-primary-btn--small-spoon,
+  .l-null-upgrade-grid .l-null-upgrade-btn,
+  .l-null-upgrade-grid .o-null-upgrade,
+  .o-star__container,
+  .o-star__container .o-reset-btn,
+  .o-transient-universe-btn,
+  .o-tangible-universe-btn,
+  .c-h2p-search-bar,
+  .o-h2p-tab-button,
+  .progress-bar-modal .c-modal,
+  .modal-progress-bar__bg,
+  .modal-progress-bar__buttons button,
+  .modal-progress-bar__buttons .o-primary-btn,
+  .l-confirm-padding button,
+  .l-confirm-padding .o-primary-btn,
+  .c-hide-modal-tab-button,
+  .c-modal-message .l-modal-buttons .o-primary-btn--width-medium,
+  .l-modal .l-modal-buttons .o-primary-btn--width-medium,
+  .c-modal-message__OK-btn,
+  .c-reality-modal,
+  .c-reality-modal__details,
+  .c-pelle-strike,
+  .c-pelle-strike-container .l-expanding-control-box__container,
+  .c-pelle-panel-container,
+  .c-pelle-rift,
+  .c-pelle-upgrade,
+  .c-pelle-destruction-upgrade,
+  .c-pelle-rift-bar,
+  .l-pelle-all-content-container > .button-container > .o-pelle-button,
+  .l-pelle-content-container > .o-pelle-button,
+  .c-increase-cap,
+  .o-infinity-upgrade-btn,
+  .o-infinity-upgrade-btn--multiplier,
+  .o-eternity-upgrade,
+  .o-eternity-milestone__reward,
+  .o-dilation-btn,
+  .o-dilation-upgrade,
+  .c-reality-upgrade-btn,
+  .l-reality-upgrade-btn,
+  .c-resurgence-upgrade-btn,
+  .l-resurgence-upgrade-btn,
+  .l-break-infinity-tab .l-break-infinity-tab__break-btn,
+  .l-break-eternity-tab .l-break-eternity-tab__break-btn,
+  .o-break-eternity-upgrade,
+  .l-break-eternity-upgrade-btn,
+  .c-endgame-upgrade-btn,
+  .o-endgame-milestone__reward,
+  .o-celestial-infinity-upgrade,
+  .o-celestial-eternity-upgrade,
+  .o-break-celestial-infinity-upgrade-btn,
+  .o-divinity-upgrade-btn,
+  .o-divinity-milestone__reward,
+  .l-hypercubes-button,
+  .o-primary-btn--tesseract-toggle,
+  .c-infinity-dim-tab__tesseract-button,
+  .o-compression-btn,
+  .o-compression-upgrade {
+    border-radius: 3px !important;
+  }
+
+  /* Android dimension boost / galaxy & progress bar proportions */
+  .l-antimatter-dim-tab .reset-container button,
+  .l-antimatter-dim-tab .reset-container button.o-primary-btn--dimension-reset {
+    flex: 0 0 3.1rem !important;
+    height: 3.1rem !important;
+    min-height: 3.1rem !important;
+    max-height: 3.1rem !important;
+    font-size: 0.72rem !important;
+    border-width: 1.5px !important;
+  }
+  .l-antimatter-dim-tab .c-progress-bar {
+    height: 1.75rem !important;
+    line-height: 1.75rem !important;
+    border-radius: 3px !important;
+  }
+  .l-antimatter-dim-tab .c-progress-bar .c-progress-bar__percents,
+  .l-antimatter-dim-tab .c-progress-bar span,
+  .l-antimatter-dim-tab .c-progress-bar div {
+    line-height: 1.75rem !important;
+  }
+
+  /* Infinity Upgrades: preserve 2-column vertical progression chain (Col 1 | Col 2, then Col 3 | Col 4) */
+  .l-infinity-upgrade-grid,
+  .l-infinity-upgrades-tab__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 0.4rem !important;
+    row-gap: 0.65rem !important;
+  }
+  .c-infinity-upgrade-grid__column {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.38rem !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  .l-infinity-upgrade-grid .o-infinity-upgrade-btn {
+    min-height: 5.4rem !important;
+    height: 5.4rem !important;
+    border-width: 1.5px !important;
+    border-radius: 4px !important;
+  }
+  .l-infinity-upgrades-bottom-row .o-infinity-upgrade-btn--multiplier,
+  .l-infinity-upgrades-bottom-row > .o-infinity-upgrade-btn {
+    min-height: 5.4rem !important;
+    border-width: 1.5px !important;
+    border-radius: 4px !important;
+  }
+
+  /* Symmetrical Android Options Grid (removes bulky wrapper box & uneven row button sizes) */
+  .tab-container > .l-options-tab {
+    justify-content: flex-start !important;
+    padding: 0.45rem 0.35rem 4rem 0.35rem !important;
+  }
+  .l-options-tab .l-options-grid {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    gap: 0.32rem !important;
+  }
+  .l-options-tab .l-options-grid__row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.32rem !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+  .l-options-tab .l-options-grid__row:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .l-options-tab .l-options-grid__row:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .l-options-tab .o-primary-btn--option,
+  .l-options-tab .o-primary-btn--option-wide,
+  .l-options-tab .l-options-grid__button,
+  .l-options-tab .c-options-grid__notations,
+  .l-options-tab .l-options-grid__notations-header {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 3.7rem !important;
+    padding: 0.3rem 0.25rem !important;
+    margin: 0 !important;
+    border-radius: 3px !important;
+    border-width: 1.5px !important;
+    font-size: 0.72rem !important;
+    line-height: 1.24 !important;
+  }
+  .l-options-tab .c-background-uploader-btn,
+  .l-options-tab .l-options-grid__button > button,
+  .l-options-tab .l-options-grid__button > .o-primary-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 3.7rem !important;
+    border-radius: 3px !important;
+    border-width: 1.5px !important;
+  }
+  .l-options-tab .c-bg-uploader {
+    display: contents !important;
+  }
+  .l-options-tab .c-options-tab__hotkeys-link {
+    display: inline-flex !important;
+    width: auto !important;
+    min-width: 12rem !important;
+    min-height: 2.3rem !important;
+    padding: 0.3rem 0.9rem !important;
+    margin: 0.45rem auto 0 auto !important;
+    border-radius: 3px !important;
+    font-size: 0.74rem !important;
+  }
+
+  /* Challenges Android box & center button balance */
+  .c-challenge-box > span:nth-of-type(1) {
+    min-height: 3.8rem !important;
+    flex: 1 1 auto !important;
+  }
+  .c-challenge-box > span:last-of-type {
+    flex: 1 1 auto !important;
+  }
+  .c-challenge-box button.o-challenge-btn,
+  .c-challenge-box .o-challenge-btn,
+  .o-challenge-btn {
+    width: 78% !important;
+    max-width: 78% !important;
+    min-width: 0 !important;
+    height: 2.3rem !important;
+    line-height: 2.3rem !important;
+    border-radius: 3px !important;
+    border-width: 1.5px !important;
+  }
+
+  /* Prevent fixed-height upgrade cards from clipping wrapped Chinese/English text */
+  .l-eternity-upgrades-grid .l-spoon-btn-group > button:first-child,
+  .l-eternity-upgrades-grid .l-spoon-btn-group > button.o-eternity-upgrade,
+  .l-eternity-upgrades-grid .l-eternity-upgrades-grid__row .o-eternity-upgrade,
+  .l-celestial-eternity-upgrades-grid .l-spoon-btn-group > button:first-child,
+  .l-celestial-eternity-upgrades-grid .l-spoon-btn-group > button.o-celestial-eternity-upgrade,
+  .l-celestial-eternity-upgrades-grid .l-celestial-eternity-upgrades-grid__row .o-celestial-eternity-upgrade {
+    height: auto !important;
+    min-height: 5.2rem !important;
+    max-height: none !important;
+    border-radius: 4px !important;
+    border-width: 1.5px !important;
+  }
+  .l-eternity-upgrades-grid .l-eternity-upgrades-grid__row .o-eternity-upgrade,
+  .l-celestial-eternity-upgrades-grid .l-celestial-eternity-upgrades-grid__row .o-celestial-eternity-upgrade {
+    height: 100% !important;
+  }
+
+  /* === GLYPHS TAB ANDROID NATIVE PROPORTIONS & 2-COL LAYOUT OVERHAUL === */
+  .l-glyphs-tab {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: 0.45rem !important;
+    row-gap: 0.45rem !important;
+    align-items: start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 0.25rem 2.5rem 0.25rem !important;
+    box-sizing: border-box !important;
+  }
+  .l-reality-button-column,
+  .l-player-glyphs-column,
+  .l-equipped-glyphs-and-effects-container,
+  .l-equipped-glyphs {
+    display: contents !important;
+  }
+
+  /* Row 1: Current Glyph Effects / Sacrifice Tabs & Box */
+  .l-glyph-info-wrapper {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    order: 1 !important;
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .l-glyph-color-box {
+    position: absolute !important;
+    top: auto !important;
+    left: auto !important;
+    right: 0.4rem !important;
+    bottom: 0.4rem !important;
+    z-index: 6 !important;
+    display: inline-flex !important;
+  }
+  .l-glyph-color-position__top,
+  .l-glyph-color-position__low {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    width: auto !important;
+  }
+  .o-glyph-color-checkbox {
+    width: 2.05rem !important;
+    height: 2.05rem !important;
+    border-radius: 2px !important;
+    border-width: 1.5px !important;
+    font-size: 0.95rem !important;
+  }
+  .c-glyph-info-options {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 0.35rem !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+  .l-glyph-info-button,
+  .c-glyph-info-button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    height: 2.35rem !important;
+    min-height: 2.35rem !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    padding: 0 0.3rem !important;
+    border-width: 1.5px !important;
+    border-bottom: none !important;
+    border-radius: 2px 2px 0 0 !important;
+    margin: 0 !important;
+  }
+  .c-current-glyph-effects,
+  .l-current-glyph-effects,
+  .l-sacrificed-glyphs {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 9.8rem !important;
+    max-height: 15.5rem !important;
+    margin: 0 !important;
+    padding: 0.45rem 0.5rem 2.2rem 0.5rem !important;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+    border-width: 1.5px !important;
+    border-radius: 0 0 2px 2px !important;
+    box-sizing: border-box !important;
+  }
+  .c-current-glyph-effects-with-top-border {
+    border-radius: 2px !important;
+  }
+
+  /* Row 2: GlyphPeek (Left) + RealityReminder (Right) side-by-side 50/50 */
+  .c-glyph-peek {
+    grid-row: 2 !important;
+    grid-column: 1 !important;
+    order: 2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 4.8rem !important;
+    align-self: stretch !important;
+    margin: 0 !important;
+    padding: 0.35rem 0.3rem !important;
+    border-width: 1.5px !important;
+    border-radius: 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.72rem !important;
+    line-height: 1.28 !important;
+    box-sizing: border-box !important;
+  }
+  .c-reality-reminder {
+    grid-row: 2 !important;
+    grid-column: 2 !important;
+    order: 2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 4.8rem !important;
+    align-self: stretch !important;
+    margin: 0 !important;
+    padding: 0.35rem 0.3rem !important;
+    border-width: 1.5px !important;
+    border-radius: 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.72rem !important;
+    line-height: 1.28 !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  .l-glyphs-tab:not(:has(.c-glyph-peek)) .c-reality-reminder {
+    grid-column: 1 / -1 !important;
+    min-height: 3.4rem !important;
+  }
+  .l-glyphs-tab:not(:has(.c-reality-reminder)) .c-glyph-peek {
+    grid-column: 1 / -1 !important;
+    min-height: 3.4rem !important;
+  }
+
+  /* Row 3 & 4: Equipped Glyphs Ring (Left) + All Stacked Action Buttons (Right) */
+  .l-equipped-glyphs__slots {
+    grid-column: 1 !important;
+    grid-row: 3 / span 2 !important;
+    order: 3 !important;
+    align-self: center !important;
+    justify-self: center !important;
+    width: 18rem !important;
+    height: 18rem !important;
+    margin: -2.2rem 0 !important;
+    transform: scale(0.72) !important;
+    transform-origin: center center !important;
+  }
+  .l-reality-button-group {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    order: 3 !important;
+    align-self: end !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.32rem !important;
+    box-sizing: border-box !important;
+  }
+  .l-reality-button-group .c-reset-reality-button {
+    order: 1 !important;
+  }
+  .l-reality-button-group .l-reality-amplify-button {
+    order: 2 !important;
+  }
+  .l-reality-button-group > * {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 2.75rem !important;
+    padding: 0.3rem 0.35rem !important;
+    margin: 0 !important;
+    border-radius: 2px !important;
+    border-width: 1.5px !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    line-height: 1.24 !important;
+    white-space: normal !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  .l-reality-amplify-button:not(.l-reality-amplify-button--clickable),
+  body.t-acrylic .l-reality-button-group .l-reality-amplify-button:not(.l-reality-amplify-button--clickable) {
+    background-color: #0b0c10 !important;
+    border-color: var(--color-bad, #b82b3f) !important;
+    color: var(--color-bad, #d84a5f) !important;
+    box-shadow: none !important;
+  }
+  .l-equipped-glyphs__buttons {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    order: 4 !important;
+    align-self: start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.32rem !important;
+    box-sizing: border-box !important;
+  }
+  .l-equipped-glyphs__buttons .c-reality-upgrade-btn,
+  .l-equipped-glyphs__buttons .l-glyph-equip-button,
+  .l-equipped-glyphs__buttons .l-glyph-equip-button-short {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 2.75rem !important;
+    padding: 0.3rem 0.35rem !important;
+    margin: 0 !important;
+    border-radius: 2px !important;
+    border-width: 1.5px !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    line-height: 1.24 !important;
+    white-space: normal !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  .l-equipped-glyphs__buttons br {
+    display: inline !important;
+  }
+
+  /* Remaining full-width glyph tab sections below hero */
+  .l-celestial-auto-restart-checkbox {
+    grid-column: 1 / -1 !important;
+    order: 5 !important;
+    justify-content: center !important;
+    font-size: 0.78rem !important;
+    margin: 0.15rem auto !important;
+  }
+  .c-glyph-instability-info {
+    grid-column: 1 / -1 !important;
+    order: 6 !important;
+  }
+  .o-teresa-quotes {
+    grid-column: 1 / -1 !important;
+    order: 7 !important;
+  }
+  .l-glyph-inventory {
+    grid-column: 1 / -1 !important;
+    order: 8 !important;
+    margin: 0.25rem auto !important;
+  }
+  .c-single-glyph-cosmetic {
+    grid-column: 1 / -1 !important;
+    order: 9 !important;
+  }
+  .l-glyph-level-factors {
+    grid-column: 1 / -1 !important;
+    order: 10 !important;
+    margin: 0.2rem auto !important;
+  }
+  .l-glyph-sidebar-option-container {
+    grid-column: 1 / -1 !important;
+    order: 11 !important;
+    margin: 0.4rem auto 1rem auto !important;
+  }
+  .l-glyph-sidebar-button,
+  .c-glyph-sidebar-button {
+    border-radius: 2px 2px 0 0 !important;
+    border-width: 1.5px !important;
+    height: 2.4rem !important;
+    font-size: 0.76rem !important;
   }
 }
