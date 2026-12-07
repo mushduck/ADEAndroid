@@ -10,33 +10,30 @@ import { state } from "./ui.init";
 import GameUIComponent from "@/components/GameUIComponent";
 
 const DEFAULT_UPDATE_PERIODS = {
-  ModernAntimatterDimensionRow: 2, ModernAntimatterDimensionsTab: 2,
-  ModernAntimatterGalaxyRow: 3, ModernDimensionBoostRow: 3, TickspeedRow: 2,
-  ModernInfinityDimensionRow: 2, ModernTimeDimensionRow: 2,
-  ModernCelestialDimensionRow: 2, ModernDivineDimensionRow: 2,
-  GenericDimensionRowText: 2,
-  ModernTabButton: 6, ModernSidebar: 6,
-  MobileToolbar: 12, MobileNavDrawer: 12, MobileBottomNav: 12, MobileUpgradeNotification: 8,
-  HeaderPrestigeGroup: 4, RealityButton: 6, EternityButton: 3, BigCrunchButton: 3,
-  TimeStudyButton: 8, EndgameMasteryButton: 8, DescriptionDisplay: 8,
-  CelestialNavigationTab: 10, NodeOverlay: 10,
-  TeresaTab: 4, PerkShopUpgradeButton: 6,
-  EffarigTab: 4, EffarigUnlockButton: 6,
+  ModernTabButton: 4, ModernSidebar: 4,
+  MobileToolbar: 6, MobileNavDrawer: 6, MobileBottomNav: 6, MobileUpgradeNotification: 6,
+  TimeStudyButton: 4, TimeStudySaveLoadButton: 6, DilationTimeStudy: 4,
+  EndgameMasteryButton: 4, EffectDisplay: 4, DescriptionDisplay: 4,
+  RealityUpgradeButton: 4, ImaginaryUpgradeButton: 4, DualityUpgradeButton: 4, EndgameUpgradeButton: 4,
+  CelestialNavigationTab: 6, NodeOverlay: 6,
+  TeresaTab: 4, PerkShopUpgradeButton: 4,
+  EffarigTab: 4, EffarigUnlockButton: 4,
   EnslavedTab: 4,
-  VTab: 6, VUpgradeButton: 6,
-  RaTab: 4, RaPet: 4, RaPetLevelBar: 4, RaUpgradeIcon: 12,
-  LaitelaTab: 4, DarkMatterDimensionRow: 3, SingularityPane: 4,
-  SingularityMilestonePane: 8, SingularityMilestoneComponent: 12,
-  LaitelaAutobuyerPane: 6, HadronsPane: 4,
-  PelleTab: 6, PelleUpgradePanel: 6, PelleUpgrade: 6, PelleRift: 4, PelleRiftBar: 4,
-  PelleDestructionTab: 8, PelleDestructionUpgrade: 8, PelleAchievementUpgrade: 8,
-  PelleRealityUpgrade: 8, PelleImaginaryUpgrade: 8, PelleCelestialUpgrade: 8,
-  PellePerkUpgrade: 8, PelleAlchemyUpgrade: 8, PelleStrikeUpgrade: 8,
-  AlphaTab: 6, SlabdrillTab: 4, SlabdrillStrike: 8,
-  GlyphsTab: 6, EquippedGlyphs: 6, GlyphInventory: 6, GlyphComponent: 10,
-  CurrentGlyphEffects: 8, SacrificedGlyphs: 8, RealityReminder: 10, GlyphPeek: 8,
-  NormalAchievementsTab: 8, NormalAchievementRow: 12, NormalAchievement: 12,
-  SecretAchievementTab: 8, SecretAchievementRow: 12, SecretAchievement: 12
+  VTab: 4, VUpgradeButton: 4,
+  RaTab: 4, RaPet: 4, RaPetLevelBar: 4, RaUpgradeIcon: 8,
+  LaitelaTab: 4, SingularityPane: 4,
+  SingularityMilestonePane: 6, SingularityMilestoneComponent: 8,
+  LaitelaAutobuyerPane: 4, HadronsPane: 4,
+  PelleTab: 4, PelleUpgradePanel: 4, PelleUpgrade: 4, PelleRift: 4, PelleRiftBar: 4,
+  PelleDestructionTab: 6, PelleDestructionUpgrade: 6, PelleAchievementUpgrade: 6,
+  PelleRealityUpgrade: 6, PelleImaginaryUpgrade: 6, PelleCelestialUpgrade: 6,
+  PellePerkUpgrade: 6, PelleAlchemyUpgrade: 6, PelleStrikeUpgrade: 6,
+  AlphaTab: 4, SlabdrillTab: 4, SlabdrillStrike: 6,
+  GlyphsTab: 4, EquippedGlyphs: 4, GlyphInventory: 4, GlyphComponent: 6,
+  GlyphSetPreview: 8, GlyphSetName: 8,
+  CurrentGlyphEffects: 4, SacrificedGlyphs: 4, RealityReminder: 6, GlyphPeek: 4,
+  NormalAchievementsTab: 6, NormalAchievementRow: 8, NormalAchievement: 8,
+  SecretAchievementTab: 6, SecretAchievementRow: 8, SecretAchievement: 8
 };
 
 Vue.mixin({
@@ -58,14 +55,31 @@ Vue.mixin({
     }
 
     if (this.update) {
-      // Running Vue component update() every frame causes severe lag; gate updates and skip inactive keep-alive tabs
-      this.on$(GAME_EVENT.UPDATE, () => {
-        if (this._inactive) return;
-        if (this._defaultUpdateGate()) this.update();
-      });
+      const tag = this.$options && this.$options.name;
+      const period = this.updateEveryTick ? 1 : ((tag && DEFAULT_UPDATE_PERIODS[tag]) || 1);
+      if (period <= 1) {
+        this.on$(GAME_EVENT.UPDATE, () => this.update());
+      } else {
+        const phase = (this._uid || 0) % period;
+        let ran = false;
+        this.on$(GAME_EVENT.UPDATE, () => {
+          if (ran && (GameUI._uiTick + phase) % period !== 0) return;
+          ran = true;
+          this.update();
+        });
+      }
       if (GameUI.initialized) {
         this.update();
       }
+    }
+  },
+  deactivated() {
+    EventHub.ui.pauseUpdate(this);
+  },
+  activated() {
+    EventHub.ui.resumeUpdate(this);
+    if (this.update && GameUI.initialized) {
+      this.update();
     }
   },
   destroyed() {
@@ -85,22 +99,13 @@ Vue.mixin({
       EventHub.ui.on(event, fn, this);
     },
     _defaultUpdateGate() {
-      if (this.updateEveryTick || this._usesOwnThrottle) return true;
+      if (this.updateEveryTick) return true;
       const tag = this.$options && this.$options.name;
-      const period = (tag && DEFAULT_UPDATE_PERIODS[tag]) || 2;
+      const period = (tag && DEFAULT_UPDATE_PERIODS[tag]) || 1;
       if (period <= 1) return true;
       if (this._gatePhase === undefined) this._gatePhase = (this._uid || 0) % period;
-      if (((window._uiTick || 0) + this._gatePhase) % period !== 0 && this._gateRan) return false;
+      if ((GameUI._uiTick + this._gatePhase) % period !== 0 && this._gateRan) return false;
       this._gateRan = true;
-      return true;
-    },
-    _throttleUpdate(period) {
-      this._usesOwnThrottle = true;
-      if (this._updatePhase === undefined) {
-        this._updatePhase = (this._uid || 0) % period;
-      }
-      if (((window._uiTick || 0) + this._updatePhase) % period !== 0 && this._hasUpdated) return false;
-      this._hasUpdated = true;
       return true;
     },
     format(value, places, placesUnder1000) {
@@ -178,8 +183,10 @@ const ReactivityComplainer = {
 
 export const GameUI = {
   notify,
+  _uiTick: 0,
   events: [],
   flushPromise: undefined,
+  _flushRafId: undefined,
   initialized: false,
   globalClickListener: null,
   touchDevice: ("ontouchstart" in window ||
@@ -194,12 +201,26 @@ export const GameUI = {
       this.events.push([event, args]);
     }
     if (this.suppressUpdates) return;
+    if (this.events.length === 0 && typeof requestAnimationFrame === "function" &&
+        document.visibilityState !== "hidden") {
+      if (this.flushPromise || this._flushRafId !== undefined) return;
+      this._flushRafId = requestAnimationFrame(() => {
+        this._flushRafId = undefined;
+        this.flushEvents();
+      });
+      return;
+    }
+    if (this._flushRafId !== undefined) {
+      cancelAnimationFrame(this._flushRafId);
+      this._flushRafId = undefined;
+    }
     if (this.flushPromise) return;
     this.flushPromise = Promise.resolve()
       .then(this.flushEvents.bind(this));
   },
   flushEvents() {
     this.flushPromise = undefined;
+    this._flushRafId = undefined;
     if (this.suppressUpdates) return;
     if (DEV) {
       if (PerformanceStats.isOn && PerformanceStats.currentBlocks.length > 0) {
@@ -210,7 +231,7 @@ export const GameUI = {
     for (const event of this.events) {
       EventHub.ui.dispatch(event[0], event[1]);
     }
-    window._uiTick = (window._uiTick || 0) + 1;
+    this._uiTick++;
     EventHub.ui.dispatch(GAME_EVENT.UPDATE);
     if (DEV) {
       

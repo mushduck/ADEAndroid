@@ -46,7 +46,11 @@ export default {
       this.hasStrike = this.strike.hasStrike;
       if (!this.hasStrike) return;
       const rift = this.rift;
-      this.effects = this.rift.effects;
+      const nextEffects = this.rift.effects;
+      if (this.effects.length !== nextEffects.length ||
+        nextEffects.some((e, i) => e !== this.effects[i])) {
+        this.effects = nextEffects;
+      }
       this.isActive = rift.isActive;
       this.isMaxed = rift.isMaxed || Pelle.hasGalaxyGenerator;
       this.setValue("totalFill", rift.totalFill);

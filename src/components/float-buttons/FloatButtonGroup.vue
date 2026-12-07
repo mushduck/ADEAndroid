@@ -76,7 +76,7 @@ export default {
         (GameEnd.endState >= END_STATE_MARKERS.FADE_AWAY && !GameEnd.creditsClosed)) {
         return;
       }
-      const curTick = window._tickCounter || 0;
+      const curTick = Lazy._tickCounter;
       if (this._lastStickyTick === curTick) return;
       this._lastStickyTick = curTick;
       pressAKeyOnce(stuckKey.actionID);

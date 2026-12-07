@@ -20,7 +20,17 @@ export default {
   methods: {
     update() {
       this.isHidden = AutomatorData.isEditorFullscreen;
-      this.tabVisibilities = Tabs.newUI.map(x => x.isAvailable);
+      const tabs = Tabs.newUI;
+      if (this.tabVisibilities.length !== tabs.length) {
+        this.tabVisibilities = tabs.map(x => x.isAvailable);
+        return;
+      }
+      for (let i = 0; i < tabs.length; i++) {
+        if (this.tabVisibilities[i] !== tabs[i].isAvailable) {
+          this.tabVisibilities = tabs.map(x => x.isAvailable);
+          return;
+        }
+      }
     },
   },
 };

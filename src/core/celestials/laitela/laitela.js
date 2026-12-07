@@ -46,24 +46,19 @@ export const Laitela = {
       player.requirementChecks.endgame.noContinuum = false;
     }
   },
-  // Every dimension recomputes matterExtraPurchaseFactor when computing continuumValue; cache it
-  _inMatterFactorCache: false,
-  _matterFactorCache: new Lazy(() => {
-    Laitela._inMatterFactorCache = true;
-    try {
-      return Laitela.matterExtraPurchaseFactor;
-    } finally {
-      Laitela._inMatterFactorCache = false;
-    }
-  }).invalidateOn(
-    GAME_EVENT.SINGULARITY_RESET_AFTER,
-    GAME_EVENT.REALITY_UPGRADE_BOUGHT,
-    GAME_EVENT.REALITY_RESET_AFTER,
-    GAME_EVENT.ENDGAME_RESET_AFTER,
-    GAME_EVENT.GAME_LOAD
-  ),
+  _matterFactorCache: new Lazy(() => Laitela._calcMatterExtraPurchaseFactor())
+    .invalidateEveryTick()
+    .invalidateOn(
+      GAME_EVENT.SINGULARITY_RESET_AFTER,
+      GAME_EVENT.REALITY_UPGRADE_BOUGHT,
+      GAME_EVENT.REALITY_RESET_AFTER,
+      GAME_EVENT.ENDGAME_RESET_AFTER,
+      GAME_EVENT.GAME_LOAD
+    ),
   get matterExtraPurchaseFactor() {
-    if (!this._inMatterFactorCache) return this._matterFactorCache.value;
+    return this._matterFactorCache.value;
+  },
+  _calcMatterExtraPurchaseFactor() {
     if (Slabdrill.isCursed && SlabdrillUnlocks.infinityChallengeFour.isUnlocked) {
       return DC.D1.add(Slabdrill.power.max(1).log10().div(100));
     }

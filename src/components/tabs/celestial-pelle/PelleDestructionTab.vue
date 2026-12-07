@@ -148,22 +148,42 @@ export default {
   },
   methods: {
     update() {
-      this.achievements = PelleAchievementUpgrade.all.filter(u => !u.isBought);
-      this.boughtAchievements = PelleAchievementUpgrade.all.filter(u => u.isBought);
-      this.upgrades = PelleDestructionUpgrade.all.filter(u => !u.isBought);
-      this.boughtUpgrades = PelleDestructionUpgrade.all.filter(u => u.isBought);
-      this.realityUpgrades = PelleRealityUpgrade.all.filter(u => !u.isBought);
-      this.boughtRealityUpgrades = PelleRealityUpgrade.all.filter(u => u.isBought);
-      this.imaginaryUpgrades = PelleImaginaryUpgrade.all.filter(u => !u.isBought);
-      this.boughtImaginaryUpgrades = PelleImaginaryUpgrade.all.filter(u => u.isBought);
-      this.celestialUpgrades = PelleCelestialUpgrade.all.filter(u => !u.isBought);
-      this.boughtCelestialUpgrades = PelleCelestialUpgrade.all.filter(u => u.isBought);
-      this.perkUpgrades = PellePerkUpgrade.all.filter(u => !u.isBought);
-      this.boughtPerkUpgrades = PellePerkUpgrade.all.filter(u => u.isBought);
-      this.alchemyUpgrades = PelleAlchemyUpgrade.all.filter(u => !u.isBought);
-      this.boughtAlchemyUpgrades = PelleAlchemyUpgrade.all.filter(u => u.isBought);
-      this.strikeUpgrades = PelleStrikeUpgrade.all.filter(u => !u.isBought);
-      this.boughtStrikeUpgrades = PelleStrikeUpgrade.all.filter(u => u.isBought);
+      const pools = [
+        PelleAchievementUpgrade.all,
+        PelleDestructionUpgrade.all,
+        PelleRealityUpgrade.all,
+        PelleImaginaryUpgrade.all,
+        PelleCelestialUpgrade.all,
+        PellePerkUpgrade.all,
+        PelleAlchemyUpgrade.all,
+        PelleStrikeUpgrade.all,
+      ];
+      let sig = "";
+      for (let i = 0; i < pools.length; i++) {
+        const list = pools[i];
+        for (let j = 0; j < list.length; j++) {
+          sig += list[j].isBought ? "1" : "0";
+        }
+      }
+      if (this._poolSig !== sig) {
+        this._poolSig = sig;
+        this.achievements = PelleAchievementUpgrade.all.filter(u => !u.isBought);
+        this.boughtAchievements = PelleAchievementUpgrade.all.filter(u => u.isBought);
+        this.upgrades = PelleDestructionUpgrade.all.filter(u => !u.isBought);
+        this.boughtUpgrades = PelleDestructionUpgrade.all.filter(u => u.isBought);
+        this.realityUpgrades = PelleRealityUpgrade.all.filter(u => !u.isBought);
+        this.boughtRealityUpgrades = PelleRealityUpgrade.all.filter(u => u.isBought);
+        this.imaginaryUpgrades = PelleImaginaryUpgrade.all.filter(u => !u.isBought);
+        this.boughtImaginaryUpgrades = PelleImaginaryUpgrade.all.filter(u => u.isBought);
+        this.celestialUpgrades = PelleCelestialUpgrade.all.filter(u => !u.isBought);
+        this.boughtCelestialUpgrades = PelleCelestialUpgrade.all.filter(u => u.isBought);
+        this.perkUpgrades = PellePerkUpgrade.all.filter(u => !u.isBought);
+        this.boughtPerkUpgrades = PellePerkUpgrade.all.filter(u => u.isBought);
+        this.alchemyUpgrades = PelleAlchemyUpgrade.all.filter(u => !u.isBought);
+        this.boughtAlchemyUpgrades = PelleAlchemyUpgrade.all.filter(u => u.isBought);
+        this.strikeUpgrades = PelleStrikeUpgrade.all.filter(u => !u.isBought);
+        this.boughtStrikeUpgrades = PelleStrikeUpgrade.all.filter(u => u.isBought);
+      }
       this.isCollapsed1 = player.celestials.pelle.collapsed.destruction[0];
       this.isCollapsed2 = player.celestials.pelle.collapsed.destruction[1];
       this.isCollapsed3 = player.celestials.pelle.collapsed.destruction[2];

@@ -43,9 +43,14 @@ export default {
   methods: {
     update() {
       const unlock = this.unlock;
-      this.isUnlocked = unlock.isUnlocked;
-      this.level = unlock.level;
-      this.description = unlock.reward;
+      const unlocked = unlock.isUnlocked;
+      const univ = player.universes.current;
+      if (this.isUnlocked !== unlocked || this._lastUniv !== univ || this.description === "") {
+        this.isUnlocked = unlocked;
+        this._lastUniv = univ;
+        this.level = unlock.level;
+        this.description = unlock.reward;
+      }
     }
   }
 };

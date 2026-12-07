@@ -45,13 +45,16 @@ export function actualBaseGalaxiesBeforeOverflow() {
       GalacticPower.freeGalaxies);
 }
 
-export function galacticInstability() {
-  if (!Tickspeed._inGalacticInstabilityCache) return Tickspeed._galacticInstabilityCache.value;
+function calcGalacticInstability() {
   const withoutGeneration = GalacticPowers.galacticAscension.isUnlocked
     ? Replicanti.galaxies.total.max(1).times(player.galaxies.max(1)).times(player.dilation.totalTachyonGalaxies.max(1)).times(
       GalacticPower.freeGalaxies.max(1))
     : Replicanti.galaxies.total.add(player.galaxies).add(player.dilation.totalTachyonGalaxies).add(GalacticPower.freeGalaxies);
   return withoutGeneration.div(DC.NUMMAX).max(1).pow(2/3);
+}
+
+export function galacticInstability() {
+  return Tickspeed._galacticInstabilityCache.value;
 }
 
 export function actualBaseGalaxies() {
@@ -64,8 +67,7 @@ export function actualBaseGalaxiesWithoutGeneration() {
     : actualBaseGalaxies().sub(GalaxyGenerator.galaxies);
 }
 
-export function getTickSpeedMultiplier() {
-  if (!Tickspeed._inMultCache) return Tickspeed._multiplierCache.value;
+function calcTickSpeedMultiplier() {
   if (InfinityChallenge(3).isRunning) return DC.D1;
   if (Ra.isRunning) return DC.C1D1_1245;
   let galaxies = effectiveBaseGalaxies();
@@ -128,6 +130,10 @@ export function getTickSpeedMultiplier() {
   return perGalaxy.pow(galaxies.sub(2)).times(baseMultiplier);
 }
 
+export function getTickSpeedMultiplier() {
+  return Tickspeed._multiplierCache.value;
+}
+
 export function buyTickSpeed() {
   if (!Tickspeed.isAvailableForPurchase || !Tickspeed.isAffordable) return false;
 
@@ -184,49 +190,38 @@ export function resetTickspeed() {
 }
 
 export const Tickspeed = {
-  _inGalacticInstabilityCache: false,
-  _galacticInstabilityCache: new Lazy(() => {
-    Tickspeed._inGalacticInstabilityCache = true;
-    try { return galacticInstability(); } finally { Tickspeed._inGalacticInstabilityCache = false; }
-  }).invalidateOn(
-    GAME_EVENT.GALAXY_RESET_AFTER,
-    GAME_EVENT.BIG_CRUNCH_AFTER,
-    GAME_EVENT.ETERNITY_RESET_AFTER,
-    GAME_EVENT.REALITY_RESET_AFTER,
-    GAME_EVENT.ENDGAME_RESET_AFTER,
-    GAME_EVENT.GAME_LOAD
-  ),
-  // ADs read Tickspeed.current and effectiveBaseGalaxies() every tick; cache both with event invalidation
-  _inMultCache: false,
-  _multiplierCache: new Lazy(() => {
-    Tickspeed._inMultCache = true;
-    try { return getTickSpeedMultiplier(); } finally { Tickspeed._inMultCache = false; }
-  }).invalidateOn(
-    GAME_EVENT.GALAXY_RESET_AFTER,
-    GAME_EVENT.BIG_CRUNCH_AFTER,
-    GAME_EVENT.ETERNITY_RESET_AFTER,
-    GAME_EVENT.REALITY_RESET_AFTER,
-    GAME_EVENT.ENDGAME_RESET_AFTER,
-    GAME_EVENT.GLYPHS_CHANGED,
-    GAME_EVENT.GAME_LOAD
-  ),
-  _inCurrentCache: false,
-  _currentCache: new Lazy(() => {
-    Tickspeed._inCurrentCache = true;
-    try {
-      return Tickspeed.current;
-    } finally {
-      Tickspeed._inCurrentCache = false;
-    }
-  }).invalidateOn(
-    GAME_EVENT.GALAXY_RESET_AFTER,
-    GAME_EVENT.BIG_CRUNCH_AFTER,
-    GAME_EVENT.ETERNITY_RESET_AFTER,
-    GAME_EVENT.REALITY_RESET_AFTER,
-    GAME_EVENT.ENDGAME_RESET_AFTER,
-    GAME_EVENT.GLYPHS_CHANGED,
-    GAME_EVENT.GAME_LOAD
-  ),
+  _galacticInstabilityCache: new Lazy(calcGalacticInstability)
+    .invalidateEveryTick()
+    .invalidateOn(
+      GAME_EVENT.GALAXY_RESET_AFTER,
+      GAME_EVENT.BIG_CRUNCH_AFTER,
+      GAME_EVENT.ETERNITY_RESET_AFTER,
+      GAME_EVENT.REALITY_RESET_AFTER,
+      GAME_EVENT.ENDGAME_RESET_AFTER,
+      GAME_EVENT.GAME_LOAD
+    ),
+  _multiplierCache: new Lazy(calcTickSpeedMultiplier)
+    .invalidateEveryTick()
+    .invalidateOn(
+      GAME_EVENT.GALAXY_RESET_AFTER,
+      GAME_EVENT.BIG_CRUNCH_AFTER,
+      GAME_EVENT.ETERNITY_RESET_AFTER,
+      GAME_EVENT.REALITY_RESET_AFTER,
+      GAME_EVENT.ENDGAME_RESET_AFTER,
+      GAME_EVENT.GLYPHS_CHANGED,
+      GAME_EVENT.GAME_LOAD
+    ),
+  _currentCache: new Lazy(() => Tickspeed._calcCurrent())
+    .invalidateEveryTick()
+    .invalidateOn(
+      GAME_EVENT.GALAXY_RESET_AFTER,
+      GAME_EVENT.BIG_CRUNCH_AFTER,
+      GAME_EVENT.ETERNITY_RESET_AFTER,
+      GAME_EVENT.REALITY_RESET_AFTER,
+      GAME_EVENT.ENDGAME_RESET_AFTER,
+      GAME_EVENT.GLYPHS_CHANGED,
+      GAME_EVENT.GAME_LOAD
+    ),
 
   get isUnlocked() {
     return (AntimatterDimension(2).bought.gt(0) || EternityMilestone.unlockAllND.isReached ||
@@ -250,7 +245,10 @@ export const Tickspeed = {
   },
 
   get current() {
-    if (!this._inCurrentCache) return this._currentCache.value;
+    return this._currentCache.value;
+  },
+
+  _calcCurrent() {
     let tickspeed = Effarig.isRunning
       ? Effarig.tickspeed
       : this.baseValue.powEffectOf(DilationUpgrade.tickspeedPower);

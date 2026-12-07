@@ -44,6 +44,14 @@ export const Theme = function Theme(name, config) {
     } else {
       document.getElementById("background-animations").style.display = "none";
     }
+    const stars = document.getElementById("stars");
+    if (stars) {
+      if (this.isAnimated && player.options.animations.background && (name === "S6" || name === "S10")) {
+        stars.play().catch(() => undefined);
+      } else {
+        stars.pause();
+      }
+    }
     if (player.options.newUI) {
       player.options.themeModern = name;
     } else {
@@ -69,9 +77,69 @@ Theme.current = function() {
   return Themes.find(Theme.currentName());
 };
 
+Theme._cachedTextColorKey = "";
+Theme._cachedTextColorRGB = null;
+
+Theme.invalidateTextColorCache = function() {
+  Theme._cachedTextColorKey = "";
+  Theme._cachedTextColorRGB = null;
+};
+
+Theme.getTextColorRGB = function() {
+  const key = `${document.body.className}|${ui?.view?.theme || ""}|${player?.options?.newUI ? 1 : 0}`;
+  if (Theme._cachedTextColorRGB && Theme._cachedTextColorKey === key) {
+    return Theme._cachedTextColorRGB;
+  }
+  const raw = getComputedStyle(document.body).getPropertyValue("--color-text").trim();
+  const hex = raw.startsWith("#") ? raw.slice(1) : raw;
+  const rgb = hex.length >= 6
+    ? [parseInt(hex.substring(0, 2), 16), parseInt(hex.substring(2, 4), 16), parseInt(hex.substring(4, 6), 16)]
+    : [255, 255, 255];
+  Theme._cachedTextColorKey = key;
+  Theme._cachedTextColorRGB = rgb;
+  return rgb;
+};
+
+Theme.interpolatedAmountStyle = function(gained, current, hover, headerTextColored, rateThreshold) {
+  if (!headerTextColored || current.lt(rateThreshold)) return {
+    "transition-duration": "0s"
+  };
+  if (hover) return {
+    color: "black",
+    "transition-duration": "0.2s"
+  };
+  const mid = Theme.getTextColorRGB();
+  const ratio = gained.log10().div(current.log10());
+  let rgb;
+  if (ratio.lt(0.9)) {
+    rgb = [255, 0, 0];
+  } else if (ratio.lt(1)) {
+    const r = ratio.sub(0.9).times(10).toNumber();
+    rgb = [
+      Math.round(255 * (1 - r) + mid[0] * r),
+      Math.round(mid[1] * r),
+      Math.round(mid[2] * r)
+    ];
+  } else if (ratio.lt(1.1)) {
+    const r = ratio.sub(1).times(10).toNumber();
+    rgb = [
+      Math.round(mid[0] * (1 - r)),
+      Math.round(mid[1] * (1 - r) + 255 * r),
+      Math.round(mid[2] * (1 - r))
+    ];
+  } else {
+    rgb = [0, 255, 0];
+  }
+  return {
+    color: `rgb(${rgb.join(",")})`,
+    "transition-duration": "0.2s"
+  };
+};
+
 Theme.set = function(name) {
   const theme = Themes.find(name);
   theme.set();
+  Theme.invalidateTextColorCache();
   return theme;
 };
 

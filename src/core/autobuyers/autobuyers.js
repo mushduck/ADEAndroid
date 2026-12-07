@@ -1,4 +1,5 @@
 import { AnnihilationAutobuyerState } from "./annihilation-autobuyer";
+export { AutobuyerClock } from "./autobuyer";
 import { AntimatterDimensionAutobuyerState } from "./antimatter-dimension-autobuyer";
 import { BigCrunchAutobuyerState } from "./big-crunch-autobuyer";
 import { BlackHolePowerAutobuyerState } from "./black-hole-power-autobuyer";
@@ -150,8 +151,11 @@ export const Autobuyers = (function() {
     Autobuyer.endgameUpgrade,
   ];
 
+  const allFlattened = all.flat();
+  const resettableAutobuyers = allFlattened.filter(n => n.resetTick !== undefined);
+
   return {
-    all: all.flat(),
+    all: allFlattened,
     display: [multiple, single],
     upgradeable: antimatterDimensions.concat(
       Autobuyer.tickspeed,
@@ -196,8 +200,7 @@ export const Autobuyers = (function() {
     },
 
     resetTick(prestigeEvent) {
-      const autobuyers = Autobuyers.all.filter(n => n.resetTick !== undefined);
-      for (const autobuyer of autobuyers) {
+      for (const autobuyer of resettableAutobuyers) {
         autobuyer.resetTick(prestigeEvent);
       }
     },

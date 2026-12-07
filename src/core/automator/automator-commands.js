@@ -25,19 +25,19 @@ EventHub.logic.on(GAME_EVENT.ENDGAME_RESET_AFTER, () => prestigeNotify(T.Endgame
 // Used by while and until - in order to get the text corrext, we need to invert the boolean if it's an until
 // eslint-disable-next-line max-params
 function compileConditionLoop(evalComparison, commands, ctx, isUntil) {
+  const loopStr = isUntil ? "UNTIL" : "WHILE";
   return {
     run: () => {
-      const loopStr = isUntil ? "UNTIL" : "WHILE";
       if (!evalComparison()) {
-        AutomatorData.logCommandEvent(`Checked ${parseConditionalIntoText(ctx)} (${isUntil}),
-          exiting loop at line ${AutomatorBackend.translateLineNumber(ctx.RCurly[0].startLine + 1) - 1}
-          (end of ${loopStr} loop)`, ctx.startLine);
+        if (player.options.automatorEvents.maxEntries > 0) {
+          AutomatorData.logCommandEvent(`Checked ${parseConditionalIntoText(ctx)} (${isUntil}), exiting loop at line ${AutomatorBackend.translateLineNumber(ctx.RCurly[0].startLine + 1) - 1} (end of ${loopStr} loop)`, ctx.startLine);
+        }
         return AUTOMATOR_COMMAND_STATUS.NEXT_TICK_NEXT_INSTRUCTION;
       }
       AutomatorBackend.push(commands);
-      AutomatorData.logCommandEvent(`Checked ${parseConditionalIntoText(ctx)} (${!isUntil}),
-        moving to line ${AutomatorBackend.translateLineNumber(ctx.LCurly[0].startLine + 1) - 1}
-        (start of ${loopStr} loop)`, ctx.startLine);
+      if (player.options.automatorEvents.maxEntries > 0) {
+        AutomatorData.logCommandEvent(`Checked ${parseConditionalIntoText(ctx)} (${!isUntil}), moving to line ${AutomatorBackend.translateLineNumber(ctx.LCurly[0].startLine + 1) - 1} (start of ${loopStr} loop)`, ctx.startLine);
+      }
       return AUTOMATOR_COMMAND_STATUS.SAME_INSTRUCTION;
     },
     blockCommands: commands,
@@ -755,17 +755,57 @@ export const AutomatorCommands = [
     },
     compile: ctx => {
       const presetIndex = ctx.$presetIndex;
+      let cachedPresetStr;
+      let cachedKey;
+      let cachedTree;
+      let cachedTreeTick = -1;
       return () => {
-        const imported = new TimeStudyTree(player.timestudy.presets[presetIndex - 1].studies);
-        const beforeCount = GameCache.currentStudyTree.value.purchasedStudies.length;
+        const presetStr = player.timestudy.presets[presetIndex - 1].studies;
+        const ecSpec = presetStr.split("|")[1];
+        const ecId = ecSpec ? parseInt(ecSpec, 10) : 0;
+        const ecDynamic = ecId > 0 && !Perk.studyECRequirement.isBought &&
+          !TimeStudy.eternityChallenge(ecId).isBought;
+        if (ecDynamic || cachedPresetStr !== presetStr || cachedTreeTick !== Lazy._tickCounter) {
+          const hardV = Ra.unlocks.unlockHardV.canBeApplied && !player.disablePostReality
+            ? Ra.unlocks.unlockHardV.effectOrDefault(0)
+            : -1;
+          const cacheKey = `${V.spaceTheorems}|${VUnlocks.raUnlock.effectOrDefault(0)}|${DilationUpgrade.timeStudySplit.isBought}|${hardV}|${Pelle.isDoomed}|${PelleDestructionUpgrade.spaceTheorems.canBeApplied}|${Perk.studyECRequirement.isBought}`;
+          if (ecDynamic || cachedPresetStr !== presetStr || cachedKey !== cacheKey) {
+            cachedPresetStr = presetStr;
+            cachedKey = cacheKey;
+            cachedTree = new TimeStudyTree(presetStr);
+          }
+          cachedTreeTick = ecDynamic ? -1 : Lazy._tickCounter;
+        }
+        const imported = cachedTree;
+        const presetRepresentation = ctx.Name ? ctx.Name[0].image : ctx.Id[0].image;
+        if (!imported.startEC) {
+          let allBought = true;
+          for (let i = 0; i < imported.purchasedStudies.length; i++) {
+            if (!imported.purchasedStudies[i].isBought) {
+              allBought = false;
+              break;
+            }
+          }
+          if (allBought) {
+            if (player.options.automatorEvents.maxEntries > 0) {
+              AutomatorData.logCommandEvent(`Fully loaded study preset ${presetRepresentation}`, ctx.startLine);
+            }
+            return AUTOMATOR_COMMAND_STATUS.NEXT_INSTRUCTION;
+          }
+        }
+        const currentTree = GameCache.currentStudyTree.value;
+        const beforeCount = currentTree.purchasedStudies.length;
         TimeStudyTree.commitToGameState(imported.purchasedStudies, true, imported.startEC);
-        const afterCount = GameCache.currentStudyTree.value.purchasedStudies.length;
+        const updatedTree = GameCache.currentStudyTree.value;
+        const afterCount = updatedTree.purchasedStudies.length;
         // Check if there are still any unbought studies from the preset after attempting to commit it all;
         // if there are then we keep trying on this line until there aren't, unless we are given nowait
-        const missingStudyCount = imported.purchasedStudies
-          .filter(s => !GameCache.currentStudyTree.value.purchasedStudies.includes(s)).length;
-
-        const presetRepresentation = ctx.Name ? ctx.Name[0].image : ctx.Id[0].image;
+        let missingStudyCount = 0;
+        for (let i = 0; i < imported.purchasedStudies.length; i++) {
+          const s = imported.purchasedStudies[i];
+          if (!s.isBought && !updatedTree.purchasedStudies.includes(s)) missingStudyCount++;
+        }
 
         if (missingStudyCount === 0) {
           AutomatorData.logCommandEvent(`Fully loaded study preset ${presetRepresentation}`, ctx.startLine);

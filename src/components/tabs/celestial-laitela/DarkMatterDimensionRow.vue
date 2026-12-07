@@ -63,36 +63,31 @@ export default {
         "o-dark-matter-dimension-button--accent": this.hoverOverAscension
       };
     },
-    intervalText() {
+    intervalLine1() {
       const interval = this.hoverOverAscension ? this.intervalAfterAscension : this.interval;
-      const str = `${TimeSpan.fromMilliseconds(interval, 2, 2).toStringShort()}`;
-      const line1 = this.hoverOverAscension ? `<b>${str}</b>` : str;
-
-      let line2;
-      if (this.isIntervalCapped) line2 = this.hoverOverAscension ? "On ascend ➜" : "Ascend!";
-      else line2 = `Cost: ${this.formatDMCost(this.intervalCost)} DM`;
-      return ` ${line1}<br>${line2}`;
+      return TimeSpan.fromMilliseconds(interval, 2, 2).toStringShort();
     },
-    darkMatterText() {
+    intervalLine2() {
+      if (this.isIntervalCapped) return this.hoverOverAscension ? "On ascend ➜" : "Ascend!";
+      return `Cost: ${this.formatDMCost(this.intervalCost)} DM`;
+    },
+    darkMatterLine1() {
       const dm = this.powerDM.times(this.hoverOverAscension ? this.powerDMPerAscension : 1);
-      const str = `DM ${formatX(dm, 2, 2)}`;
-      const line1 = this.hoverOverAscension ? `<b>${str}</b>` : str;
-
-      const ascMult = this.powerDMPerAscension.mul(this.interval).div(this.intervalAfterAscension);
-      const line2 = this.hoverOverAscension
-        ? `${formatX(ascMult, 2, 2)} / sec`
-        : `Cost: ${this.formatDMCost(this.powerDMCost)} DM`;
-      return `${line1}<br>${line2}`;
+      return `DM ${formatX(dm, 2, 2)}`;
     },
-    darkEnergyText() {
+    darkMatterLine2() {
+      return this.hoverOverAscension
+        ? `${formatX(this.powerDMPerAscension.mul(this.interval).div(this.intervalAfterAscension), 2, 2)} / sec`
+        : `Cost: ${this.formatDMCost(this.powerDMCost)} DM`;
+    },
+    darkEnergyLine1() {
       const de = this.powerDE.mul(this.hoverOverAscension ? POWER_DE_PER_ASCENSION : 1);
-      const str = SingularityMilestone.dmdMultBooster.isUnlocked && this.tier !== 1 ? `DE ${formatX(de, 2, 4)}` : `DE +${format(de, 2, 4)}`;
-      const line1 = this.hoverOverAscension ? `<b>${str}</b>` : str;
-      const ascMult = POWER_DE_PER_ASCENSION.mul(this.interval).div(this.intervalAfterAscension);
-      const line2 = this.hoverOverAscension
-        ? `${formatX(ascMult, 2, 2)} / sec`
+      return SingularityMilestone.dmdMultBooster.isUnlocked && this.tier !== 1 ? `DE ${formatX(de, 2, 4)}` : `DE +${format(de, 2, 4)}`;
+    },
+    darkEnergyLine2() {
+      return this.hoverOverAscension
+        ? `${formatX(POWER_DE_PER_ASCENSION.mul(this.interval).div(this.intervalAfterAscension), 2, 2)} / sec`
         : `Cost: ${this.formatDMCost(this.powerDECost)} DM`;
-      return `${line1}<br>${line2}`;
     },
     ascensionTooltip() {
       return `Interval is capped at ${formatInt(DarkMatterDimension(this.tier).intervalPurchaseCap)}ms.
@@ -104,29 +99,42 @@ export default {
     update() {
       const dim = DarkMatterDimension(this.tier);
       this.isUnlocked = dim.isUnlocked;
+      if (!this.isUnlocked) return;
+      const interval = dim.interval;
+      const powerDM = dim.powerDM;
+      const powerDE = dim.powerDE;
+      const iCost = dim.intervalCost;
+      const dmCost = dim.powerDMCost;
+      const deCost = dim.powerDECost;
+      const dmVal = Currency.darkMatter.value;
       this.ascension.copyFrom(dim.ascensions);
       this.hasAscended = this.ascension.gt(0);
       this.powerDMPerAscension.copyFrom(dim.powerDMPerAscension);
-      this.interval.copyFrom(dim.interval);
-      this.powerDM.copyFrom(dim.powerDM);
-      this.powerDE.copyFrom(dim.powerDE);
-      this.intervalCost.copyFrom(dim.intervalCost);
-      this.powerDMCost.copyFrom(dim.powerDMCost);
-      this.powerDECost.copyFrom(dim.powerDECost);
+      this.interval.copyFrom(interval);
+      this.powerDM.copyFrom(powerDM);
+      this.powerDE.copyFrom(powerDE);
+      this.intervalCost.copyFrom(iCost);
+      this.powerDMCost.copyFrom(dmCost);
+      this.powerDECost.copyFrom(deCost);
       this.amount.copyFrom(dim.amount);
-      this.canBuyInterval = dim.canBuyInterval;
-      this.canBuyPowerDM = dim.canBuyPowerDM;
-      this.canBuyPowerDE = dim.canBuyPowerDE;
-      this.isIntervalCapped = dim.interval.lte(dim.intervalPurchaseCap);
+      this.canBuyInterval = dmVal.gte(iCost);
+      this.canBuyPowerDM = dmVal.gte(dmCost);
+      this.canBuyPowerDE = dmVal.gte(deCost);
+      this.isIntervalCapped = interval.lte(dim.intervalPurchaseCap);
       this.timer = dim.timeSinceLastUpdate;
-      this.timerPercent = new Decimal(this.timer).div(this.interval).toNumber();
-      this.intervalAscensionBump.copyFrom(SingularityMilestone.ascensionIntervalScaling.effectOrDefault(new Decimal(1200)));
-      this.intervalAfterAscension.copyFrom(dim.intervalAfterAscension);
-      this.darkEnergyPerSecond.copyFrom(dim.productionPerSecond);
+      if (interval.gt(200)) {
+        this.timerPercent = this.timer / interval.toNumber();
+      }
+      if (this.isIntervalCapped) {
+        this.intervalAscensionBump.copyFrom(SingularityMilestone.ascensionIntervalScaling.effectOrDefault(1200));
+        this.intervalAfterAscension.copyFrom(dim.intervalAfterAscension);
+      } else {
+        this.hoverOverAscension = false;
+      }
+      this.darkEnergyPerSecond.copyFrom(powerDE.mul(DC.E3.div(interval)));
       this.portionDE = this.darkEnergyPerSecond.div(Currency.darkEnergy.productionPerSecond).toNumber();
       this.productionPerSecond.copyFrom(this.dimensionProduction(this.tier));
       this.percentPerSecond = Decimal.divide(this.productionPerSecond, this.amount).clampMax(1).toNumber();
-      if (!this.isIntervalCapped) this.hoverOverAscension = false;
     },
     handleIntervalClick() {
       if (this.isIntervalCapped) DarkMatterDimension(this.tier).ascend();
@@ -155,13 +163,13 @@ export default {
       this.hoverOverAscension = state;
     },
     hasLongIntText() {
-      return this.intervalText.length > 20;
+      return this.intervalLine1.length + this.intervalLine2.length > 20;
     },
     hasLongDMText() {
-      return this.darkMatterText.length > 20;
+      return this.darkMatterLine1.length + this.darkMatterLine2.length > 20;
     },
     hasLongDEText() {
-      return this.darkEnergyText.length > 20;
+      return this.darkEnergyLine1.length + this.darkEnergyLine2.length > 20;
     },
   }
 };
@@ -192,19 +200,31 @@ export default {
         >
           <i class="fas fa-question-circle" />
         </span>
-        <span :class="{ 'l-dmd-interval-small-text': hasLongIntText }" v-html="intervalText" />
+        <span :class="{ 'l-dmd-interval-small-text': hasLongIntText() }">
+          <b v-if="hoverOverAscension">{{ intervalLine1 }}</b>
+          <template v-else>{{ intervalLine1 }}</template>
+          <br>{{ intervalLine2 }}
+        </span>
       </button>
       <button
         :class="darkMatterClassObject"
         @click="buyPowerDM"
       >
-        <span :class="{ 'l-dmd-dm-small-text': hasLongDMText }" v-html="darkMatterText" />
+        <span :class="{ 'l-dmd-dm-small-text': hasLongDMText() }">
+          <b v-if="hoverOverAscension">{{ darkMatterLine1 }}</b>
+          <template v-else>{{ darkMatterLine1 }}</template>
+          <br>{{ darkMatterLine2 }}
+        </span>
       </button>
       <button
         :class="darkEnergyClassObject"
         @click="buyPowerDE"
       >
-        <span :class="{ 'l-dmd-de-small-text': hasLongDEText }" v-html="darkEnergyText" />
+        <span :class="{ 'l-dmd-de-small-text': hasLongDEText() }">
+          <b v-if="hoverOverAscension">{{ darkEnergyLine1 }}</b>
+          <template v-else>{{ darkEnergyLine1 }}</template>
+          <br>{{ darkEnergyLine2 }}
+        </span>
       </button>
     </div>
     <div v-if="interval.gt(200)">

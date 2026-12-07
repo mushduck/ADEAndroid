@@ -84,42 +84,48 @@ export default {
   methods: {
     update() {
       const tier = this.tier;
-      this.canSeeNine = player.celestials.slabdrill.goodbyeTick >= 40000 || Slabdrill.isDestroyed;
+      const canSeeNine = player.celestials.slabdrill.goodbyeTick >= 40000 || Slabdrill.isDestroyed;
+      this.canSeeNine = canSeeNine;
       this.isFlipped = player.universes.current === 2;
-      if (!this.canSeeNine && ((tier > DimBoost.maxDimensionsUnlockable && !this.isDoomed) || tier === 9)) return;
+      if (!canSeeNine && ((tier > DimBoost.maxDimensionsUnlockable && !this.isDoomed) || tier === 9)) return;
       const dimension = AntimatterDimension(tier);
       this.isUnlocked = dimension.isAvailableForPurchase;
       const buyUntil10 = player.buyUntil10;
       this.isCapped = (tier === 8 && Enslaved.isRunning && dimension.bought.gte(1)) ||
-        (tier === 9 && true && Slabdrill.isDestroyed && dimension.bought.gte(1));
-      this.multiplier.copyFrom(AntimatterDimension(tier).multiplier);
+        (tier === 9 && Slabdrill.isDestroyed && dimension.bought.gte(1));
+      this.multiplier.copyFrom(dimension.multiplier);
       this.amount.copyFrom(dimension.totalAmount);
       this.bought.copyFrom(dimension.bought);
       this.boughtBefore10 = dimension.boughtBefore10;
       this.buyUntil10 = buyUntil10;
       this.isContinuumActive = Laitela.continuumActive;
       if (!this.isContinuumActive || tier === 9) {
-        this.howManyCanBuy = (this.tier === 9 && true && Slabdrill.isDestroyed) ? Math.min(dimension.howManyCanBuy, 1) :
-          (buyUntil10 ? dimension.howManyCanBuy : Math.min(dimension.howManyCanBuy, 1));
-        this.singleCost.copyFrom(this.tier === 9 ? dimension.cost.pow(dimension.boughtBefore10 + 1) : dimension.cost);
+        const canBuy = dimension.howManyCanBuy;
+        const cost = dimension.cost;
+        this.howManyCanBuy = (tier === 9 && Slabdrill.isDestroyed) ? Math.min(canBuy, 1) :
+          (buyUntil10 ? canBuy : Math.min(canBuy, 1));
+        this.singleCost.copyFrom(tier === 9 ? cost.pow(this.boughtBefore10 + 1) : cost);
         this.until10Cost.copyFrom(
-          this.tier === 9
-            ? dimension.cost.pow(dimension.boughtBefore10 + Math.max(dimension.howManyCanBuy, 1))
-            : dimension.cost.times(Math.max(dimension.howManyCanBuy, 1))
+          tier === 9
+            ? cost.pow(this.boughtBefore10 + Math.max(canBuy, 1))
+            : cost.times(Math.max(canBuy, 1))
         );
       }
-      if (tier < ((player.celestials.slabdrill.goodbyeTick >= 40000 || Slabdrill.isDestroyed) ? 9 : 8)) {
+      const maxDisplayed = canSeeNine ? 9 : 8;
+      if (tier < maxDisplayed) {
         this.rateOfChange.copyFrom(dimension.rateOfChange);
       }
-      this.isAffordable = dimension.isAffordable;
-      if (this.isContinuumActive) this.continuumValue.copyFrom(dimension.continuumValue);
-      this.isShown = (tier === 9 ? (player.celestials.slabdrill.goodbyeTick >= 40000 || Slabdrill.isDestroyed) :
-        ((DimBoost.totalBoosts.gt(0) && DimBoost.totalBoosts.plus(3).toNumber() >= tier) || PlayerProgress.infinityUnlocked()));
-      this.isCostsAD = NormalChallenge(6).isRunning && tier > 2 && (!this.isContinuumActive || this.tier === 9);
-      this.amountDisplay = (this.tier < ((player.celestials.slabdrill.goodbyeTick >= 40000 || Slabdrill.isDestroyed) ? 9 : 8)) &&
-        !Slabdrill.isCursed ? format(this.amount, 2) : formatHybridLarge(this.amount, 3);
       this.hasTutorial = (tier === 1 && Tutorial.isActive(TUTORIAL_STATE.DIM1)) ||
         (tier === 2 && Tutorial.isActive(TUTORIAL_STATE.DIM2));
+      this.isAffordable = (!this.isContinuumActive || tier === 9 || this.hasTutorial)
+        ? dimension.isAffordable
+        : false;
+      if (this.isContinuumActive) this.continuumValue.copyFrom(dimension.continuumValue);
+      this.isShown = (tier === 9 ? canSeeNine :
+        ((DimBoost.totalBoosts.gt(0) && DimBoost.totalBoosts.plus(3).toNumber() >= tier) || PlayerProgress.infinityUnlocked()));
+      this.isCostsAD = NormalChallenge(6).isRunning && tier > 2 && (!this.isContinuumActive || tier === 9);
+      this.amountDisplay = (tier < maxDisplayed) &&
+        !Slabdrill.isCursed ? format(this.amount, 2) : formatHybridLarge(this.amount, 3);
       this.isCursedCore = player.celestials.slabdrill.core.isActive;
     },
     buy() {

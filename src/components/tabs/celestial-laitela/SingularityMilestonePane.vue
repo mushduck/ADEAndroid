@@ -22,7 +22,11 @@ export default {
   },
   methods: {
     update() {
-      this.milestones = SingularityMilestones.nextMilestoneGroup;
+      const nextGroup = SingularityMilestones.nextMilestoneGroup;
+      if (this.milestones.length !== nextGroup.length ||
+        nextGroup.some((m, i) => m.id !== this.milestones[i].id)) {
+        this.milestones = nextGroup;
+      }
       this.hasNew = SingularityMilestones.unseenMilestones.length !== 0;
       this.shouldGlow = player.celestials.laitela.milestoneGlow;
     },

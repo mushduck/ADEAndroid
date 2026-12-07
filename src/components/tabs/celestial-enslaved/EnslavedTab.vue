@@ -141,19 +141,25 @@ export default {
       this.storedReal = player.celestials.enslaved.storedReal;
       this.storedRealEffiency = Enslaved.storedRealTimeEfficiency;
       this.storedRealCap = Enslaved.storedRealTimeCap;
-      this.unlocks = Array.from(player.celestials.enslaved.unlocks);
-      this.buyableUnlocks = Object.values(ENSLAVED_UNLOCKS).map(x => Enslaved.canBuy(x));
+      if (this.unlocks.length !== player.celestials.enslaved.unlocks.length) {
+        this.unlocks = Array.from(player.celestials.enslaved.unlocks);
+      }
+      const nextBuyables = Object.values(ENSLAVED_UNLOCKS).map(x => Enslaved.canBuy(x));
+      if (this.buyableUnlocks.length !== nextBuyables.length ||
+        nextBuyables.some((v, i) => v !== this.buyableUnlocks[i])) {
+        this.buyableUnlocks = nextBuyables;
+      }
       this.quote = Enslaved.quote;
       this.autoRelease = player.celestials.enslaved.isAutoReleasing;
-      this.autoReleaseSpeed = Enslaved.isAutoReleasing ? Enslaved.autoReleaseSpeed : new Decimal(0);
-      this.currentSpeedUp = Enslaved.currentBlackHoleStoreAmountPerMs;
+      this.autoReleaseSpeed.copyFrom(Enslaved.isAutoReleasing ? Enslaved.autoReleaseSpeed : DC.D0);
+      this.currentSpeedUp.copyFrom(Enslaved.currentBlackHoleStoreAmountPerMs);
       this.hintsUnlocked = EnslavedProgress.hintsUnlocked.hasProgress;
       this.canModifyGameTimeStorage = Enslaved.canModifyGameTimeStorage;
       this.canChangeStoreTime = Enslaved.canModifyGameTimeStorage;
       this.canChangeStoreRealTime = Enslaved.canModifyRealTimeStorage;
       this.canDischarge = Enslaved.canRelease(false);
       this.canAutoRelease = Enslaved.canRelease(true);
-      this.hasNoCharge = player.celestials.enslaved.stored === new Decimal(0);
+      this.hasNoCharge = player.celestials.enslaved.stored.eq(0);
       this.hasReachedCurrentCap = this.storedReal === this.storedRealCap;
     },
     toggleStoreBlackHole() {

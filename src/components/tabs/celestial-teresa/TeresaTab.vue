@@ -145,7 +145,7 @@ export default {
       }
       this.time = now;
       this.pouredAmount.copyFrom(player.celestials.teresa.pouredAmount);
-      this.isPouredAmountCapped = this.pouredAmount.eq(new Decimal(this.pouredAmountCap));
+      this.isPouredAmountCapped = this.pouredAmount.eq(this.pouredAmountCap);
       this.percentage = `${(Teresa.fill * 100).toFixed(2)}%`;
       this.possibleFillPercentage = `${(Teresa.possibleFill * 100).toFixed(2)}%`;
       this.rmMult.copyFrom(Teresa.rmMultiplier);
@@ -154,14 +154,19 @@ export default {
       this.hasPerkShop = TeresaUnlocks.shop.isUnlocked;
       this.raisedPerkShop = Ra.unlocks.perkShopIncrease.canBeApplied;
       this.bestAM.copyFrom(player.celestials.teresa.bestRunAM);
-      this.bestAMSet = cloneDeep(Glyphs.copyForRecords(player.celestials.teresa.bestAMSet));
+      const bestSet = player.celestials.teresa.bestAMSet;
+      const setSig = bestSet.map(g => (g ? `${g.id}|${g.type}|${g.level}|${g.strength}|${g.effects}` : "")).join(";");
+      if (this._bestAMSetSig !== setSig) {
+        this._bestAMSetSig = setSig;
+        this.bestAMSet = cloneDeep(Glyphs.copyForRecords(bestSet));
+      }
       this.lastMachines.copyFrom(player.celestials.teresa.lastRepeatedMachines);
       this.runReward.copyFrom(Teresa.runRewardMultiplier);
       this.perkPoints.copyFrom(Currency.perkPoints.value);
       this.rm.copyFrom(Currency.realityMachines);
       this.isRunning = Teresa.isRunning;
       this.canUnlockNextPour = TeresaUnlocks.all
-        .filter(unlock => this.rm.plus(this.pouredAmount).gte(unlock.price) && !unlock.isUnlocked).length > 0;
+        .some(unlock => this.rm.plus(this.pouredAmount).gte(unlock.price) && !unlock.isUnlocked);
       this.chargeUnlocked = ExpansionPack.teresaPack.isBought && !player.disablePostReality;
       this.totalCharges = Teresa.totalCharges;
       this.chargesUsed = Teresa.totalCharges - Teresa.chargesLeft;

@@ -92,7 +92,7 @@ export default {
       // in this case doesn't feel too bad. Other upgrades, including the cost scaling
       // rebuyables, should never hide their effect.
       this.isDisabled = upgrade.config.isDisabled && upgrade.config.isDisabled(upgrade.config.effect());
-      this.isUseless = Pelle.uselessInfinityUpgrades.includes(upgrade.id) && Pelle.isDoomed;
+      this.isUseless = Pelle.isDoomed && Pelle.uselessInfinityUpgradesSet.has(upgrade.id);
       this.hasTS31 = TimeStudy(31).canBeApplied;
       if (!this.isDisabled && this.isImprovedByTS31) this.ts31Effect = Decimal.pow(upgrade.config.effect(), 100);
       if (upgrade.id !== "challengeMult") return;

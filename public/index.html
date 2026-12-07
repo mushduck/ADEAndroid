@@ -13,7 +13,6 @@
   </script>
   <link rel="icon" type="image/png" href="icon.png">
   <meta name="Antimatter Dimensions: Endgame" content="A game about huge numbers and watching them go up... but with more stuff than vanilla." >
-  <link href="https://fonts.googleapis.com/css?family=PT+Mono" rel="stylesheet">
   <link rel="stylesheet" type="text/css" href="stylesheets/fontawesome/css/all.css">
   <link rel="stylesheet" type="text/css" href="stylesheets/codemirror/codemirror.css">
   <link rel="stylesheet" type="text/css" href="stylesheets/codemirror/show-hint.css">
@@ -42,14 +41,14 @@
   <div id="ui"></div>
   <div id="background-animations">
     <div class="videocontainer videocontainer--background">
-      <video autoplay muted loop id="stars">
+      <video preload="none" muted loop id="stars">
         <source src="images/stars-bg.webm" type="video/webm">
       </video>
     </div>
     <div id="snow" style="display: none;"></div>
   </div>
   <div class="videocontainer">
-    <video preload muted id="realityanimbg" style="opacity: 0; display: none;">
+    <video preload="none" muted id="realityanimbg" style="opacity: 0; display: none;">
       <source src="images/realityanimbg.webm" type="video/webm">
     </video>
   </div>

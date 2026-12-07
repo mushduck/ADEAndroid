@@ -73,8 +73,10 @@ export default {
       const pet = this.pet;
       this.isCapped = pet.level === Ra.levelCap;
       this.isUnlocked = pet.isUnlocked;
+      this.isExpanded = ExpansionPack.raPack.isBought && !player.disablePostReality;
       if (!this.isUnlocked) return;
       this.level = pet.level;
+      if (this.isCapped) return;
       this.memories.copyFrom(pet.memories);
       this.requiredMemories.copyFrom(pet.requiredMemories);
       this.memoryChunks.copyFrom(pet.memoryChunks);
@@ -88,10 +90,13 @@ export default {
       this.chunkUpgradeCapped = pet.chunkUpgradeCapped;
       this.currentMemoryMult.copyFrom(pet.memoryUpgradeCurrentMult);
       this.currentChunkMult.copyFrom(pet.chunkUpgradeCurrentMult);
-      this.isExpanded = ExpansionPack.raPack.isBought && !player.disablePostReality;
 
-      this.nextMemoryUpgradeEstimate = Ra.timeToGoalString(pet, this.memoryUpgradeCost.sub(this.memories));
-      this.nextMemoryChunkUpgradeEstimate = Ra.timeToGoalString(pet, this.chunkUpgradeCost.sub(this.memories));
+      if (!this.memoryUpgradeCapped && this.memories.lte(this.memoryUpgradeCost)) {
+        this.nextMemoryUpgradeEstimate = Ra.timeToGoalString(pet, this.memoryUpgradeCost.sub(this.memories));
+      }
+      if (!this.chunkUpgradeCapped && this.memories.lte(this.chunkUpgradeCost)) {
+        this.nextMemoryChunkUpgradeEstimate = Ra.timeToGoalString(pet, this.chunkUpgradeCost.sub(this.memories));
+      }
     },
     nextUnlockLevel() {
       const missingUpgrades = this.pet.unlocks

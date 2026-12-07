@@ -39,11 +39,22 @@ export default {
     update() {
       this.isAvailable = this.tab.isAvailable;
       this.isHidden = this.tab.isHidden;
-      this.subtabVisibilities = this.tab.subtabs.map(x => x.isAvailable);
+      const subtabs = this.tab.subtabs;
+      if (this.subtabVisibilities.length === subtabs.length) {
+        for (let i = 0; i < subtabs.length; i++) {
+          const avail = subtabs[i].isAvailable;
+          if (this.subtabVisibilities[i] !== avail) {
+            this.subtabVisibilities = subtabs.map(x => x.isAvailable);
+            break;
+          }
+        }
+      } else {
+        this.subtabVisibilities = subtabs.map(x => x.isAvailable);
+      }
       this.showSubtabs = this.isAvailable && this.subtabVisibilities.length >= 1;
       this.hasNotification = this.tab.hasNotification;
       this.uiClass = (typeof this.tab.config.UIClass === "function") ? this.tab.config.UIClass() : this.tab.config.UIClass;
-      if (this.tabPosition < Pelle.endTabNames.length) {
+      if (GameEnd.endState > 0 && this.tabPosition < Pelle.endTabNames.length) {
         this.tabName = Pelle.transitionText(
           this.tab.name,
           Pelle.endTabNames[this.tabPosition],

@@ -196,7 +196,6 @@ export default {
       // The GameUI code forces update() to be called upon its initialization, which may force this to be called
       // before created() on this component is actually called; this suppresses any initial errors on-creation
       if (!this.nodeState) return;
-      if (!this._throttleUpdate(10)) return;
       for (const key of Object.keys(this.db)) {
         const state = this.nodeState[key];
         if (!state) continue;

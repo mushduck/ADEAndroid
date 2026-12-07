@@ -73,6 +73,17 @@ export default {
         this.showDivine = DivinityMilestone.divineDimensions.isReached && !Slabdrill.isCursed;
         return;
       }
+      if (this.mode === "reality") {
+        this.isDoomed = Pelle.isDoomed;
+        this.hasGalaxyGenerator = PelleRifts.recursion.milestones[2].canBeApplied || GalaxyGenerator.spentGalaxies.gt(0);
+        this.hasRealityButton = PlayerProgress.realityUnlocked() || TimeStudy.reality.isBought;
+        if (!this.hasRealityButton && !this.inCursedCore) {
+          this.antimatterPerSec.copyFrom(Currency.antimatter.productionPerSecond);
+          this.isFlipped = player.universes.current === 2;
+        }
+        this.showEndgame = PlayerProgress.endgameUnlocked();
+        return;
+      }
 
       this.isModern = player.options.newUI;
       this.isDoomed = Pelle.isDoomed;

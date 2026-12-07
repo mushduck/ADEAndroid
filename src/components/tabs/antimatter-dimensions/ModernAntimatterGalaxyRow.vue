@@ -13,7 +13,7 @@ export default {
       },
       requirement: {
         tier: 1,
-        amount: 0
+        amount: new Decimal(0)
       },
       canBeBought: false,
       distantStart: 0,
@@ -48,24 +48,20 @@ export default {
         ? `Increase the power of Tickspeed upgrades`
         : `Reset your ${makeEnumeration(reset)} to increase the power of Tickspeed upgrades`;
     },
-    sumText() {
+    sumParts() {
       const parts = [Decimal.max(this.galaxies.normal, GalacticPowers.galacticAscension.isUnlocked ? 1 : 0)];
       if (this.galaxies.replicanti.gt(0)) parts.push(this.galaxies.replicanti);
       if (this.galaxies.dilation.gt(0)) parts.push(this.galaxies.dilation);
       if (this.galaxies.free.gt(0)) parts.push(this.galaxies.free);
-      let sum;
-      if (GalacticPowers.galacticAscension.isUnlocked) sum = parts.map(this.formatGalaxies).join(" × ");
-      if (!GalacticPowers.galacticAscension.isUnlocked) sum = parts.map(this.formatGalaxies).join(" + ");
-      let all;
+      const isMult = GalacticPowers.galacticAscension.isUnlocked;
+      const prefix = parts.map(this.formatGalaxies).join(isMult ? " × " : " + ");
+      let suffix = "";
       if (parts.length >= 2) {
-        if (GalacticPowers.galacticAscension.isUnlocked) {
-          all = ` = ${this.formatGalaxies(parts.reduce(Decimal.prodReducer).div(this.galaxies.unstable))}`;
-        }
-        else all = ` = ${this.formatGalaxies(parts.decimalSum().div(this.galaxies.unstable))}`;
+        const total = isMult ? parts.reduce(Decimal.prodReducer) : parts.decimalSum();
+        suffix = ` = ${this.formatGalaxies(total.div(this.galaxies.unstable))}`;
       }
-      else all = "";
       const instability = this.galaxies.unstable.gt(1) ? ` / ${this.formatGalaxies(this.galaxies.unstable)}` : "";
-      return `${sum}<span style="color: red">${instability}</span>${all}`;
+      return { prefix, instability, suffix };
     },
     typeName() {
       switch (this.type) {
@@ -112,7 +108,7 @@ export default {
       this.galaxies.free.copyFrom(GalacticPower.freeGalaxies);
       this.galaxies.unstable.copyFrom(galacticInstability());
       const requirement = Galaxy.requirement;
-      this.requirement.amount = requirement.amount;
+      this.requirement.amount.copyFrom(requirement.amount);
       this.requirement.tier = requirement.tier;
       this.canBeBought = requirement.isSatisfied && Galaxy.canBeBought;
       this.distantStart = EternityChallenge(5).isRunning ? 0 : Galaxy.costScalingStart;
@@ -120,12 +116,6 @@ export default {
       this.lockText = Galaxy.lockText;
       this.canBulkBuy = EternityMilestone.autobuyMaxGalaxies.isReached;
       this.creditsClosed = GameEnd.creditsEverClosed;
-      if (this.isDoomed) {
-        this.scalingText = {
-          distant: this.formatGalaxies(this.distantStart),
-          remote: this.formatGalaxies(Galaxy.remoteStart),
-        };
-      }
       this.hasTutorial = Tutorial.isActive(TUTORIAL_STATE.GALAXY);
       this.isFlipped = player.universes.current === 2;
     },
@@ -142,7 +132,7 @@ export default {
 
 <template>
   <div class="reset-container galaxy">
-    <h4>{{ typeName }} (<span v-html="sumText" />)</h4>
+    <h4>{{ typeName }} ({{ sumParts.prefix }}<span v-if="sumParts.instability" style="color: red">{{ sumParts.instability }}</span>{{ sumParts.suffix }})</h4>
     <span>Requires: {{ formatHybridLarge(requirement.amount, 3) }} {{ dimName }} {{ isFlipped ? "Matter" : "Antimatter" }} D</span>
     <span v-if="hasIncreasedScaling">{{ costScalingText }}</span>
     <button

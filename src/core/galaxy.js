@@ -21,11 +21,14 @@ export class Galaxy {
     return RealityUpgrade(21).effectOrDefault(800);
   }
   
-  static get remoteStart() {
-    if (!Galaxy._inRemoteStartCache) return Galaxy._remoteStartCache.value;
+  static _calcRemoteStart() {
     const extraDelay = GalacticPowers.remoteGalaxyScale.isUnlocked ? GalacticPowers.remoteGalaxyScale.reward : 0;
     return (this.baseRemoteStart + Effects.sum(BreakEternityUpgrade.galaxyScaleDelay) + extraDelay) *
       (player.disablePostReality ? 1 : AlphaUnlocks.powerGalaxies.effects.buff.effectOrDefault(1));
+  }
+
+  static get remoteStart() {
+    return Galaxy._remoteStartCache.value;
   }
 
   static get remoteGalaxyStrength() {
@@ -34,7 +37,21 @@ export class Galaxy {
   }
 
   static get requirement() {
-    return this.requirementAt(player.galaxies);
+    const g = player.galaxies;
+    const tick = Lazy._tickCounter;
+    if (this._reqCache &&
+      this._reqTick === tick &&
+      this._reqSign === g.sign &&
+      this._reqLayer === g.layer &&
+      this._reqMag === g.mag) {
+      return this._reqCache;
+    }
+    this._reqTick = tick;
+    this._reqSign = g.sign;
+    this._reqLayer = g.layer;
+    this._reqMag = g.mag;
+    this._reqCache = this.requirementAt(g);
+    return this._reqCache;
   }
 
   /**
@@ -158,10 +175,13 @@ export class Galaxy {
     return new GalaxyRequirement(tier, amount);
   }
 
-  static get costMult() {
-    if (!Galaxy._inCostMultCache) return Galaxy._costMultCache.value;
+  static _calcCostMult() {
     return Effects.min(NormalChallenge(10).isRunning ? 90 : 60, TimeStudy(42)) *
       (GalacticPowers.galaxyScaling.isUnlocked ? GalacticPowers.galaxyScaling.reward : 1) * (Slabdrill.isCursed ? 7.5 : 1);
+  }
+
+  static get costMult() {
+    return Galaxy._costMultCache.value;
   }
 
   static get baseCost() {
@@ -192,8 +212,7 @@ export class Galaxy {
     return null;
   }
 
-  static get costScalingStart() {
-    if (!Galaxy._inCostScalingStartCache) return Galaxy._costScalingStartCache.value;
+  static _calcCostScalingStart() {
     if (SlabdrillUnlocks.galaxy.isUnlocked) return GlyphSacrifice.power.effectValue.toNumber() +
       BreakEternityUpgrade.galaxyScaleDelay.effectOrDefault(0);
     const extraDelay = Alpha.isRunning ? 0 : BreakEternityUpgrade.galaxyScaleDelay.effectOrDefault(0);
@@ -203,6 +222,10 @@ export class Galaxy {
       TimeStudy(224),
       EternityChallenge(5).reward,
     ) + extraDelay) * (player.disablePostReality ? 1 : AlphaUnlocks.powerGalaxies.effects.buff.effectOrDefault(1));
+  }
+
+  static get costScalingStart() {
+    return Galaxy._costScalingStartCache.value;
   }
 
   static get type() {
@@ -220,47 +243,42 @@ export class Galaxy {
   }
 }
 
-Galaxy._inRemoteStartCache = false;
-Galaxy._remoteStartCache = new Lazy(() => {
-  Galaxy._inRemoteStartCache = true;
-  try { return Galaxy.remoteStart; } finally { Galaxy._inRemoteStartCache = false; }
-}).invalidateOn(
-  GAME_EVENT.GALAXY_RESET_AFTER,
-  GAME_EVENT.ETERNITY_RESET_AFTER,
-  GAME_EVENT.REALITY_RESET_AFTER,
-  GAME_EVENT.ENDGAME_RESET_AFTER,
-  GAME_EVENT.GAME_LOAD
-);
+Galaxy._remoteStartCache = new Lazy(() => Galaxy._calcRemoteStart())
+  .invalidateEveryTick()
+  .invalidateOn(
+    GAME_EVENT.GALAXY_RESET_AFTER,
+    GAME_EVENT.ETERNITY_RESET_AFTER,
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.GAME_LOAD
+  );
 
-Galaxy._inCostMultCache = false;
-Galaxy._costMultCache = new Lazy(() => {
-  Galaxy._inCostMultCache = true;
-  try { return Galaxy.costMult; } finally { Galaxy._inCostMultCache = false; }
-}).invalidateOn(
-  GAME_EVENT.GALAXY_RESET_AFTER,
-  GAME_EVENT.ETERNITY_RESET_AFTER,
-  GAME_EVENT.REALITY_RESET_AFTER,
-  GAME_EVENT.ENDGAME_RESET_AFTER,
-  GAME_EVENT.GAME_LOAD
-);
+Galaxy._costMultCache = new Lazy(() => Galaxy._calcCostMult())
+  .invalidateEveryTick()
+  .invalidateOn(
+    GAME_EVENT.GALAXY_RESET_AFTER,
+    GAME_EVENT.ETERNITY_RESET_AFTER,
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.GAME_LOAD
+  );
 
-Galaxy._inCostScalingStartCache = false;
-Galaxy._costScalingStartCache = new Lazy(() => {
-  Galaxy._inCostScalingStartCache = true;
-  try { return Galaxy.costScalingStart; } finally { Galaxy._inCostScalingStartCache = false; }
-}).invalidateOn(
-  GAME_EVENT.GALAXY_RESET_AFTER,
-  GAME_EVENT.ETERNITY_RESET_AFTER,
-  GAME_EVENT.REALITY_RESET_AFTER,
-  GAME_EVENT.ENDGAME_RESET_AFTER,
-  GAME_EVENT.GLYPH_SACRIFICED,
-  GAME_EVENT.GAME_LOAD
-);
+Galaxy._costScalingStartCache = new Lazy(() => Galaxy._calcCostScalingStart())
+  .invalidateEveryTick()
+  .invalidateOn(
+    GAME_EVENT.GALAXY_RESET_AFTER,
+    GAME_EVENT.ETERNITY_RESET_AFTER,
+    GAME_EVENT.REALITY_RESET_AFTER,
+    GAME_EVENT.ENDGAME_RESET_AFTER,
+    GAME_EVENT.GLYPH_SACRIFICED,
+    GAME_EVENT.GAME_LOAD
+  );
 
 Galaxy.invalidateCaches = function() {
   Galaxy._remoteStartCache.invalidate();
   Galaxy._costMultCache.invalidate();
   Galaxy._costScalingStartCache.invalidate();
+  Galaxy._reqCache = null;
 };
 
 function galaxyReset() {

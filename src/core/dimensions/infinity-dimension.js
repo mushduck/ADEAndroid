@@ -158,6 +158,7 @@ class InfinityDimensionState extends DimensionState {
       return DC.D0;
     }
     let production = this.totalAmount;
+    if (production.eq(0)) return DC.D0;
     if (EternityChallenge(11).isRunning) {
       return production;
     }
@@ -301,10 +302,25 @@ class InfinityDimensionState extends DimensionState {
     // Nameless limits dim purchases to 1 only
     // Continuum should be no different
     if (Enslaved.isRunning) return DC.D1;
-    // It's safe to use dimension.currencyAmount because this is
-    // a dimension-only method (so don't just copy it over to tickspeed).
-    // We need to use dimension.currencyAmount here because of different costs in NC6.
-    return this.getContinuumValue.times(Laitela.matterExtraPurchaseFactor);
+    const ip = Currency.infinityPoints.value;
+    const factor = Laitela.matterExtraPurchaseFactor;
+    const tick = Lazy._tickCounter;
+    if (this._contCache &&
+      this._contTick === tick &&
+      this._contSign === ip.sign &&
+      this._contLayer === ip.layer &&
+      this._contMag === ip.mag &&
+      this._contFactor === factor) {
+      return this._contCache;
+    }
+    const val = this.getContinuumValue.times(factor);
+    this._contTick = tick;
+    this._contSign = ip.sign;
+    this._contLayer = ip.layer;
+    this._contMag = ip.mag;
+    this._contFactor = factor;
+    this._contCache = val;
+    return val;
   }
 
   get getContinuumValue() {
@@ -489,25 +505,17 @@ export const InfinityDimensions = {
     }
   },
 
-  // Cache capIncrease to avoid recalculating Tesseracts.capIncrease() for ID caps and softcaps
-  _inCapCache: false,
-  _capIncreaseCache: new Lazy(() => {
-    InfinityDimensions._inCapCache = true;
-    try {
-      return InfinityDimensions.capIncrease;
-    } finally {
-      InfinityDimensions._inCapCache = false;
-    }
-  }).invalidateOn(
-    GAME_EVENT.REALITY_RESET_AFTER,
-    GAME_EVENT.ENDGAME_RESET_AFTER,
-    GAME_EVENT.SINGULARITY_RESET_AFTER,
-    GAME_EVENT.GAME_LOAD
-  ),
+  _capIncreaseCache: new Lazy(() => Decimal.floor(Tesseracts.capIncrease()))
+    .invalidateEveryTick()
+    .invalidateOn(
+      GAME_EVENT.REALITY_RESET_AFTER,
+      GAME_EVENT.ENDGAME_RESET_AFTER,
+      GAME_EVENT.SINGULARITY_RESET_AFTER,
+      GAME_EVENT.GAME_LOAD
+    ),
 
   get capIncrease() {
-    if (!this._inCapCache) return this._capIncreaseCache.value;
-    return Decimal.floor(Tesseracts.capIncrease());
+    return this._capIncreaseCache.value;
   },
 
   get totalDimCap() {

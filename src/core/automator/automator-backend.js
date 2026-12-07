@@ -209,18 +209,20 @@ export const AutomatorData = {
     return this.cachedErrors;
   },
   logCommandEvent(message, line) {
+    const maxEntries = player.options.automatorEvents.maxEntries;
+    if (maxEntries === 0) return;
     const currTime = Date.now();
     this.eventLog.push({
       // Messages often overflow the 120 col limit and extra spacing gets included in the message - remove it
-      message: message.replaceAll(/\s?\n\s+/gu, " "),
+      message: message.includes("\n") ? message.replaceAll(/\s?\n\s+/gu, " ") : message,
       line: AutomatorBackend.translateLineNumber(line),
-      thisReality: Time.thisRealityRealTime.totalSeconds.toNumber(),
+      thisReality: player.records.thisReality.realTime / 1000,
       timestamp: currTime,
       timegap: currTime - this.lastEvent
     });
     this.lastEvent = currTime;
     // Remove the oldest entry if the log is too large
-    if (this.eventLog.length > player.options.automatorEvents.maxEntries) this.eventLog.shift();
+    if (this.eventLog.length > maxEntries) this.eventLog.shift();
   },
   clearEventLog() {
     this.eventLog = [];

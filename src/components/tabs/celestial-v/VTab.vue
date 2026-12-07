@@ -101,8 +101,21 @@ export default {
       this.totalUnlocks = V.spaceTheorems;
       this.pp.copyFrom(Currency.perkPoints.value);
       this.showReduction = VUnlocks.shardReduction.isUnlocked;
-      this.runRecords = cloneDeep(player.celestials.v.runRecords);
-      this.runGlyphs = cloneDeep(player.celestials.v.runGlyphs.map(gList => Glyphs.copyForRecords(gList)));
+      const rawRecords = player.celestials.v.runRecords;
+      const recSig = rawRecords.map(r => (r instanceof Decimal ? `${r.sign}|${r.layer}|${r.mag}` : String(r)))
+        .join(",");
+      if (this._runRecSig !== recSig) {
+        this._runRecSig = recSig;
+        this.runRecords = cloneDeep(rawRecords);
+      }
+      const rawGlyphs = player.celestials.v.runGlyphs;
+      const glyphSig = rawGlyphs
+        .map(gl => gl.map(g => (g ? `${g.id}|${g.type}|${g.level}|${g.strength}|${g.effects}` : "")).join(","))
+        .join(";");
+      if (this._runGlyphSig !== glyphSig) {
+        this._runGlyphSig = glyphSig;
+        this.runGlyphs = cloneDeep(rawGlyphs.map(gList => Glyphs.copyForRecords(gList)));
+      }
       this.isFlipped = V.isFlipped;
       this.wantsFlipped = player.celestials.v.wantsFlipped;
       this.isRunning = V.isRunning;

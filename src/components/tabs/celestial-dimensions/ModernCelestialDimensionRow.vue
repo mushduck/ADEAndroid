@@ -86,11 +86,14 @@ export default {
       this.purchases.copyFrom(dimension.purchases);
       this.amount.copyFrom(dimension.amount);
       this.rateOfChange.copyFrom(dimension.rateOfChange);
-      this.cost.copyFrom(dimension.cost);
-      this.isAvailableForPurchase = dimension.isAvailableForPurchase;
-      this.isCapped = dimension.isCapped;
-      this.capCP.copyFrom(dimension.hardcapCPAmount);
-      this.hardcap.copyFrom(dimension.purchaseCap);
+      const cost = dimension.cost;
+      const purchaseCap = dimension.purchaseCap;
+      this.cost.copyFrom(cost);
+      this.isCapped = cost.gte(purchaseCap);
+      this.isAvailableForPurchase = CelestialDimensions.canBuy() && this.isUnlocked &&
+        Currency.celestialPoints.gte(cost) && !this.isCapped;
+      this.capCP.copyFrom(purchaseCap);
+      this.hardcap.copyFrom(purchaseCap);
       this.isAutobuyerUnlocked = Autobuyer.celestialDimension(tier).isUnlocked;
       this.isAutobuyerOn = Autobuyer.celestialDimension(tier).isActive;
     },

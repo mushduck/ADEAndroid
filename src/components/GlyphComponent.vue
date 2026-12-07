@@ -651,13 +651,25 @@ export default {
       this.realityColor = player.reality.glyphs.cosmetics.colorMap.reality
         ? null
         : GlyphAppearanceHandler.realityColor;
-      this.sacrificeReward = GlyphSacrificeHandler.glyphSacrificeGain(this.glyph);
-      this.uncappedRefineReward = ALCHEMY_BASIC_GLYPH_TYPES.includes(this.glyph.type)
-        ? GlyphSacrificeHandler.glyphRawRefinementGain(this.glyph)
-        : 0;
-      this.refineReward = ALCHEMY_BASIC_GLYPH_TYPES.includes(this.glyph.type)
-        ? GlyphSacrificeHandler.glyphRefinementGain(this.glyph)
-        : 0;
+      const options = player.options.showHintText;
+      const showInfo = this.isInventoryGlyph &&
+        (options.showGlyphInfoByDefault || this.$viewModel.shiftDown);
+      const infoType = options.glyphInfoType;
+      const isBasicAlchemy = ALCHEMY_BASIC_GLYPH_TYPES.includes(this.glyph.type);
+      if (this.tooltipLoaded || (showInfo && infoType === GlyphInfo.types.SAC_VALUE)) {
+        this.sacrificeReward = GlyphSacrificeHandler.glyphSacrificeGain(this.glyph);
+      }
+      if (isBasicAlchemy) {
+        if (this.tooltipLoaded || (showInfo && infoType === GlyphInfo.types.MAX_REFINE)) {
+          this.uncappedRefineReward = GlyphSacrificeHandler.glyphRawRefinementGain(this.glyph);
+        }
+        if (this.tooltipLoaded || (showInfo && infoType === GlyphInfo.types.CURRENT_REFINE)) {
+          this.refineReward = GlyphSacrificeHandler.glyphRefinementGain(this.glyph);
+        }
+      } else {
+        this.uncappedRefineReward = 0;
+        this.refineReward = 0;
+      }
       if (this.tooltipLoaded) this.updateDisplayLevel();
     },
     updateDisplayLevel() {
@@ -695,6 +707,14 @@ export default {
       Glyphs.removeVisualFlag("unseen", this.glyph);
       Glyphs.removeVisualFlag("unequipped", this.glyph);
       this.tooltipLoaded = true;
+      this.sacrificeReward = GlyphSacrificeHandler.glyphSacrificeGain(this.glyph);
+      const isBasicAlchemy = ALCHEMY_BASIC_GLYPH_TYPES.includes(this.glyph.type);
+      this.uncappedRefineReward = isBasicAlchemy
+        ? GlyphSacrificeHandler.glyphRawRefinementGain(this.glyph)
+        : 0;
+      this.refineReward = isBasicAlchemy
+        ? GlyphSacrificeHandler.glyphRefinementGain(this.glyph)
+        : 0;
       this.$viewModel.tabs.reality.mouseoverGlyphInfo.inInventory = !this.circular;
       const glyphInfo = this.$viewModel.tabs.reality.mouseoverGlyphInfo;
       glyphInfo.type = this.glyph.type;

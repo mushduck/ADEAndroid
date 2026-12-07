@@ -59,8 +59,10 @@ export default {
       if (this.id === 6) {
         this.showRequirement = !Pelle.isDoomed;
       }
-      this.currTT.copyFrom(Currency.timeTheorems.value);
-      this.ttGen.copyFrom(getTTPerSecond().times(Alpha.isRunning || Slabdrill.isCursed ? 1 : getGameSpeedupFactor()));
+      if (!this.study.isBought) {
+        this.currTT.copyFrom(Currency.timeTheorems.value);
+        this.ttGen.copyFrom(getTTPerSecond().times(Alpha.isRunning || Slabdrill.isCursed ? 1 : getGameSpeedupFactor()));
+      }
     },
     clickHandler() {
       switch (this.id) {

@@ -45,7 +45,7 @@ class AchievementState extends GameMechanicState {
   }
 
   get isDisabled() {
-    return Pelle.isDisabled("achievements") && Pelle.disabledAchievements.includes(this.id);
+    return Pelle.isDisabled("achievements") && Pelle.disabledAchievementsSet.has(this.id);
   }
 
   get isEffectActive() {

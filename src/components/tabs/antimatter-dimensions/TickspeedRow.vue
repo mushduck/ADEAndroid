@@ -57,13 +57,16 @@ export default {
       this.isVisible = Tickspeed.isUnlocked || this.isEC9 || this.isTransient;
       if (!this.isVisible) return;
       this.mult.copyFrom(Tickspeed.multiplier);
-      this.cost.copyFrom(Tickspeed.cost);
-      this.isAffordable = Tickspeed.isAvailableForPurchase && Tickspeed.isAffordable;
-      this.tickspeed.copyFrom(Tickspeed.perSecond);
-      this.gameSpeedMult.copyFrom(getGameSpeedupForDisplay());
-      this.galaxyCount.copyFrom(player.galaxies);
       this.isContinuumActive = Laitela.continuumActive;
-      if (this.isContinuumActive) this.continuumValue.copyFrom(Tickspeed.continuumValue);
+      if (this.isContinuumActive) {
+        this.continuumValue.copyFrom(Tickspeed.continuumValue);
+        this.isAffordable = false;
+      } else {
+        this.cost.copyFrom(Tickspeed.cost);
+        this.isAffordable = Tickspeed.isAvailableForPurchase && Tickspeed.isAffordable;
+      }
+      this.tickspeed.copyFrom(Tickspeed.perSecond);
+      this.galaxyCount.copyFrom(player.galaxies);
       this.hasTutorial = Tutorial.isActive(TUTORIAL_STATE.TICKSPEED);
       this.isFlipped = player.universes.current === 2;
     },

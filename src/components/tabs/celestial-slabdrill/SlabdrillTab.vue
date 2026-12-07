@@ -75,11 +75,22 @@ export default {
       this.isDestroyed = Slabdrill.isDestroyed;
       this.isCoreActive = Slabdrill.coreActive;
       this.cores = Slabdrill.cores;
-      let x = [];
+      if (!this._powerKeys) this._powerKeys = Object.keys(Slabdrill.slabPowers);
+      const nextPowers = [];
+      let changed = this.powers.length !== 12;
       for (let s = 0; s < 12; s++) {
-        x.push(Slabdrill.slabPowers[Object.keys(Slabdrill.slabPowers)[s]]());
+        const val = Slabdrill.slabPowers[this._powerKeys[s]]();
+        nextPowers.push(val);
+        if (!changed) {
+          const prev = this.powers[s];
+          if (val instanceof Decimal && prev instanceof Decimal) {
+            if (val.sign !== prev.sign || val.layer !== prev.layer || val.mag !== prev.mag) changed = true;
+          } else if (val !== prev) {
+            changed = true;
+          }
+        }
       }
-      this.powers = x;
+      if (changed) this.powers = nextPowers;
     },
     toggleCore() {
       if (this.isCoreActive) {

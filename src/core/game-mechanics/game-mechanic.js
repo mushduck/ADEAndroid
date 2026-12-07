@@ -50,7 +50,8 @@ export class GameMechanicState extends Effect {
       if (event === GAME_EVENT.GAME_TICK_AFTER) {
         EventHub.logic.on(event, args => {
           if (this.isUnlocked === true) return;
-          if (((window._tickCounter || 0) + (this.id || 0)) % 4 !== 0) return;
+          const phase = typeof this.id === "number" ? this.id : 0;
+          if ((Lazy._tickCounter + phase) % 4 !== 0) return;
           callback(args);
         }, this);
       } else {

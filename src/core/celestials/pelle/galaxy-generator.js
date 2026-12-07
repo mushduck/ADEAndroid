@@ -107,12 +107,25 @@ export const GalaxyGenerator = {
 
   gainPerSecondDisplay(neededCount) {
     // Equals to 1/gainPerSecond
+    const preCap = this.gainPerSecondPreCap;
+    const instab = this.galGenInstability;
+    const instabStart = this.instabilityStart;
+    const harshStart = this.harshInstabilityStart;
+    const extremePower = GalacticPowers.galGenInstability2.isUnlocked ? GalacticPowers.galGenInstability2.reward : 1;
+    const eu14 = Effects.product(EndgameUpgrade(14));
+    const hasGalGen = Pelle.hasGalaxyGenerator;
     function g(x) {
-      return new Decimal(GalaxyGenerator.gainPerSecondPostCapByGalaxies(x)).div(GalaxyGenerator.gainPerSecondPreCap);
+      if (!hasGalGen) return DC.D1.div(preCap);
+      const ratio = Decimal.clamp(Decimal.div(x, harshStart), 1, 1e50);
+      const logRatio = Decimal.log10(ratio);
+      const power = (logRatio.div(1000)).times(eu14).times(1 / extremePower).toNumber();
+      const harsh = Math.pow(1 + power, logRatio.toNumber());
+      const postCap = Decimal.max(1, Decimal.pow(Decimal.pow(instab, harsh), Decimal.log10(Decimal.max(Decimal.pow(Decimal.div(x, instabStart), 0.75), 1))));
+      return postCap.div(preCap);
     }
 
     const currGalaxies = player.galaxies.add(GalaxyGenerator.galaxies);
-    const N = 1000;
+    const N = 32;
     const h = new Decimal(neededCount).sub(currGalaxies).div(N);
     let s = g(currGalaxies).add(g(neededCount));
     for (let i = 1; i <= N - 1; i++) {
@@ -196,11 +209,15 @@ export const GalaxyGenerator = {
         Glyphs.refreshActive();
       }
     }
-    player.celestials.pelle.galaxyGenerator.generatedGalaxies = player.celestials.pelle.galaxyGenerator.generatedGalaxies.add(Decimal.max(this.gainPerSecond.times(diff).div(1000), 0));
+    const prevGen = player.celestials.pelle.galaxyGenerator.generatedGalaxies;
+    player.celestials.pelle.galaxyGenerator.generatedGalaxies = prevGen.add(Decimal.max(this.gainPerSecond.times(diff).div(1000), 0));
     player.celestials.pelle.galaxyGenerator.generatedGalaxies = Decimal.min(
       player.celestials.pelle.galaxyGenerator.generatedGalaxies,
       this.generationCap
     );
+    if (!player.celestials.pelle.galaxyGenerator.generatedGalaxies.eq(prevGen)) {
+      Tickspeed._multiplierCache.invalidate();
+    }
 
     if (!this.capRift) {
       PelleRifts.all.forEach(r => r.reducedTo = new Decimal(diff).div(player.disablePostReality ? 1e5 : (DivinityMilestone.ascendedSurge.isReached ? 0.01 : (DivinityMilestone.finalRebirth.isReached ? 10 : (DivinityMilestone.celestialSurge.isReached ? 1e3 : (DivinityMilestone.pelleQoL.isReached ? 1e4 : 1e5))))).times(3).add(r.reducedTo).clampMax(Alpha.isDestroyed ? Infinity : 2).toNumber());

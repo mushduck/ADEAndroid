@@ -48,8 +48,15 @@ export default {
       this.remnants.copyFrom(Pelle.cel.remnants);
       this.realityShards.copyFrom(Pelle.cel.realityShards);
       this.shardRate.copyFrom(Pelle.realityShardGainPerSecond);
-      this.upgrades = PelleUpgrade.singles.filter(u => !u.isBought);
-      this.boughtUpgrades = PelleUpgrade.singles.filter(u => u.isBought);
+      let sig = "";
+      for (let i = 0; i < PelleUpgrade.singles.length; i++) {
+        sig += PelleUpgrade.singles[i].isBought ? "1" : "0";
+      }
+      if (this._singlesSig !== sig) {
+        this._singlesSig = sig;
+        this.upgrades = PelleUpgrade.singles.filter(u => !u.isBought);
+        this.boughtUpgrades = PelleUpgrade.singles.filter(u => u.isBought);
+      }
     },
     toggleBought() {
       Pelle.cel.showBought = !Pelle.cel.showBought;

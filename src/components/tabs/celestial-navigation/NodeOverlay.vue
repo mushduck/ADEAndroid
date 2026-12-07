@@ -87,7 +87,13 @@ export default {
   },
   methods: {
     update() {
-      this.legendLines = this.getLines();
+      const lines = this.getLines();
+      if (!lines && this.legendLines) {
+        this.legendLines = null;
+      } else if (lines && (!this.legendLines || this.legendLines.length !== lines.length ||
+        lines.some((l, i) => l !== this.legendLines[i]))) {
+        this.legendLines = lines;
+      }
       this.hoverOverride = this.alwaysShowLegend || (this.forceLegend && this.forceLegend());
     },
     legendLineY(idx) {

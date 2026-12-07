@@ -84,6 +84,10 @@ export class AutobuyerState {
 }
 
 
+export const AutobuyerClock = {
+  ms: 0
+};
+
 /**
  * @abstract
  */
@@ -97,11 +101,19 @@ export class IntervaledAutobuyerState extends AutobuyerState {
   }
 
   get timeSinceLastTick() {
-    return player.records.realTimePlayed - this.data.lastTick;
+    const rt = player.records.realTimePlayed;
+    const dt = rt - this.data.lastTick;
+    if (rt < 1e15 && this.data.lastTick <= rt) return dt;
+    const clock = AutobuyerClock.ms;
+    if (this._safeLastTick === undefined || this.data.lastTick === 0 || this._safeLastTick > clock) {
+      return Math.max(dt, this.interval || 0, 1e9);
+    }
+    return Math.max(dt, clock - this._safeLastTick);
   }
 
   tick() {
     this.data.lastTick = player.records.realTimePlayed;
+    this._safeLastTick = AutobuyerClock.ms;
   }
 
   /**
@@ -110,7 +122,10 @@ export class IntervaledAutobuyerState extends AutobuyerState {
   get resetTickOn() { return undefined; }
 
   resetTick(prestigeEvent) {
-    if (prestigeEvent >= this.resetTickOn) this.data.lastTick = 0;
+    if (prestigeEvent >= this.resetTickOn) {
+      this.data.lastTick = 0;
+      this._safeLastTick = undefined;
+    }
   }
 
   // eslint-disable-next-line no-empty-function

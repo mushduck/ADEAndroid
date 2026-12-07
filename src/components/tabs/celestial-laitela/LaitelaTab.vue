@@ -64,14 +64,15 @@ export default {
         ? Laitela.matterExtraPurchaseFactor
         : Laitela.matterExtraPurchaseFactor.sub(1));
       this.autobuyersUnlocked = SingularityMilestone.darkDimensionAutobuyers.canBeApplied ||
-        SingularityMilestone.darkDimensionAutobuyers.canBeApplied ||
         SingularityMilestone.autoCondense.canBeApplied ||
         Laitela.darkMatterMult.gt(1);
       this.singularityPanelVisible = Currency.singularities.gt(0);
       this.singularitiesUnlocked = Singularity.capIsReached || this.singularityPanelVisible;
       this.singularityCap.copyFrom(Singularity.cap);
-      this.singularityWaitTime = TimeSpan.fromSeconds(new Decimal((this.singularityCap.sub(this.darkEnergy)).div(
-        Currency.darkEnergy.productionPerSecond))).toStringShort();
+      if (!this.singularitiesUnlocked) {
+        this.singularityWaitTime = TimeSpan.fromSeconds(new Decimal((this.singularityCap.sub(this.darkEnergy)).div(
+          Currency.darkEnergy.productionPerSecond))).toStringShort();
+      }
       this.showAnnihilation = Laitela.annihilationUnlocked;
       this.endgameUnlocked = PlayerProgress.endgameUnlocked();
       this.darkMatterCap.copyFrom(Laitela.darkMatterCap);
@@ -82,7 +83,7 @@ export default {
       this.isUncapped = Alpha.isDestroyed;
 
       const d1 = DarkMatterDimension(1);
-      this.darkMatterGain = d1.amount.times(d1.powerDM).divide(d1.interval).times(1000);
+      this.darkMatterGain.copyFrom(d1.amount.times(d1.powerDM).divide(d1.interval).times(1000));
     },
     maxAll() {
       Laitela.maxAllDMDimensions(8);

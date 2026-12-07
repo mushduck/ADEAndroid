@@ -58,7 +58,7 @@ export default {
       return this.config.canLock && !(this.isAvailableForPurchase || this.isBought);
     },
     isUseless() {
-      return Pelle.disabledRUPGs.includes(this.upgrade.id) && Pelle.isDoomed;
+      return Pelle.isDoomed && Pelle.disabledRUPGsSet.has(this.upgrade.id);
     },
   },
   watch: {

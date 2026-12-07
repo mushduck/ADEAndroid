@@ -360,13 +360,15 @@ class TimeDimensionState extends DimensionState {
     (Laitela.isRunning && this.tier > Laitela.maxAllowedDimension)) {
       return DC.D0;
     }
+    const amount = this.totalAmount;
+    if (amount.eq(0)) return DC.D0;
     if (EternityChallenge(11).isRunning) {
-      return this.totalAmount;
+      return amount;
     }
     if (Alpha.isRunning && Alpha.currentStage >= 14 && Alpha.currentStage < 23 && this.tier === this.highestProducingDimension) {
-      return this.totalAmount;
+      return amount;
     }
-    let production = this.totalAmount.times(this.multiplier);
+    let production = amount.times(this.multiplier);
     if (EternityChallenge(7).isRunning) {
       production = production.times(Tickspeed.perSecond);
     }
@@ -432,10 +434,25 @@ class TimeDimensionState extends DimensionState {
     // Nameless limits dim purchases to 1 only
     // Continuum should be no different
     if (Enslaved.isRunning) return DC.D1;
-    // It's safe to use dimension.currencyAmount because this is
-    // a dimension-only method (so don't just copy it over to tickspeed).
-    // We need to use dimension.currencyAmount here because of different costs in NC6.
-    return this.getContinuumValue.times(Laitela.matterExtraPurchaseFactor);
+    const ep = Currency.eternityPoints.value;
+    const factor = Laitela.matterExtraPurchaseFactor;
+    const tick = Lazy._tickCounter;
+    if (this._contCache &&
+      this._contTick === tick &&
+      this._contSign === ep.sign &&
+      this._contLayer === ep.layer &&
+      this._contMag === ep.mag &&
+      this._contFactor === factor) {
+      return this._contCache;
+    }
+    const val = this.getContinuumValue.times(factor);
+    this._contTick = tick;
+    this._contSign = ep.sign;
+    this._contLayer = ep.layer;
+    this._contMag = ep.mag;
+    this._contFactor = factor;
+    this._contCache = val;
+    return val;
   }
 
   get getContinuumValue() {
