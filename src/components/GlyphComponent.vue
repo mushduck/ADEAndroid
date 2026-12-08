@@ -602,6 +602,7 @@ export default {
   },
   beforeDestroy() {
     this._cleanupTouchDrag();
+    this._unbindTooltipDismiss();
     if (this.isCurrentTooltip) this.hideTooltip();
     if (this.$viewModel.draggingUIID === this.componentID) this.$viewModel.draggingUIID = -1;
   },
@@ -609,15 +610,61 @@ export default {
     getTooltipEl() {
       return this.$refs.tooltip?.$refs?.tooltipEl || null;
     },
+    _bindTooltipDismiss() {
+      if (this._tooltipDismissBound) return;
+      if (!(GameUI.touchDevice || window.innerWidth <= 768)) return;
+      this._tooltipDismissBound = true;
+      this._tooltipOpenedAt = Date.now();
+      this._dismissTouchStart = null;
+      this._onTooltipDismissTouchStart = ev => {
+        const t = ev.touches && ev.touches[0];
+        if (!t) return;
+        this._dismissTouchStart = { x: t.clientX, y: t.clientY };
+        const tooltipEl = this.getTooltipEl();
+        if (
+          ev.target &&
+          (!this.$el || !this.$el.contains(ev.target)) &&
+          (!tooltipEl || !tooltipEl.contains(ev.target))
+        ) {
+          this.hideTooltip();
+        }
+      };
+      this._onTooltipDismissTouchMove = ev => {
+        const t = ev.touches && ev.touches[0];
+        if (!t) return;
+        if (!this._dismissTouchStart) {
+          this.hideTooltip();
+          return;
+        }
+        if (Math.hypot(t.clientX - this._dismissTouchStart.x, t.clientY - this._dismissTouchStart.y) > 8) {
+          this.hideTooltip();
+        }
+      };
+      this._onTooltipDismissScroll = () => {
+        if (Date.now() - this._tooltipOpenedAt < 120) return;
+        this.hideTooltip();
+      };
+      window.addEventListener("touchstart", this._onTooltipDismissTouchStart, { capture: true, passive: true });
+      window.addEventListener("touchmove", this._onTooltipDismissTouchMove, { capture: true, passive: true });
+      window.addEventListener("scroll", this._onTooltipDismissScroll, { capture: true, passive: true });
+    },
+    _unbindTooltipDismiss() {
+      if (!this._tooltipDismissBound) return;
+      this._tooltipDismissBound = false;
+      this._dismissTouchStart = null;
+      window.removeEventListener("touchstart", this._onTooltipDismissTouchStart, true);
+      window.removeEventListener("touchmove", this._onTooltipDismissTouchMove, true);
+      window.removeEventListener("scroll", this._onTooltipDismissScroll, true);
+    },
     positionTooltipAtGlyph() {
       const tooltipEl = this.getTooltipEl();
       if (!tooltipEl || !this.$el) return;
       const targetRect = this.$el.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const tooltipWidth = Math.min(vw * 0.88, 320);
+      const tooltipWidth = tooltipEl.offsetWidth || Math.min(Math.max(260, vw * 0.76), 330);
       const glyphCenterX = targetRect.left + targetRect.width / 2;
-      const clampedX = Math.max(tooltipWidth / 2 + 10, Math.min(glyphCenterX, vw - tooltipWidth / 2 - 10));
+      const clampedX = Math.max(tooltipWidth / 2 + 8, Math.min(glyphCenterX, vw - tooltipWidth / 2 - 8));
       let topY = targetRect.top - 8;
       let transformY = "-100%";
       if (targetRect.top < vh * 0.45) {
@@ -627,7 +674,7 @@ export default {
       tooltipEl.style.position = "fixed";
       tooltipEl.style.pointerEvents = "auto";
       tooltipEl.style.left = `${clampedX}px`;
-      tooltipEl.style.top = `${Math.max(10, Math.min(topY, vh - 20))}px`;
+      tooltipEl.style.top = `${Math.max(10, Math.min(topY, vh - 16))}px`;
       tooltipEl.style.transform = `translate(-50%, ${transformY})`;
       tooltipEl.style.zIndex = "99999";
     },
@@ -697,6 +744,7 @@ export default {
       }
     },
     hideTooltip() {
+      this._unbindTooltipDismiss();
       this.tooltipLoaded = false;
       this.$viewModel.tabs.reality.mouseoverGlyphInfo.type = "";
       this.$viewModel.tabs.reality.mouseoverGlyphInfo.inInventory = false;
@@ -707,6 +755,7 @@ export default {
       Glyphs.removeVisualFlag("unseen", this.glyph);
       Glyphs.removeVisualFlag("unequipped", this.glyph);
       this.tooltipLoaded = true;
+      this._bindTooltipDismiss();
       this.sacrificeReward = GlyphSacrificeHandler.glyphSacrificeGain(this.glyph);
       const isBasicAlchemy = ALCHEMY_BASIC_GLYPH_TYPES.includes(this.glyph.type);
       this.uncappedRefineReward = isBasicAlchemy

@@ -1416,14 +1416,20 @@
 
 /* Lai'tela */
 
+.t-acrylic .l-laitela-mechanics-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 .t-acrylic .c-laitela-singularity-container,
 .t-acrylic .c-laitela-hadrons-container,
-.t-acrylic .l-laitela-mechanics-container,
 .t-acrylic .c-dark-matter-dimension-container,
 .t-acrylic .c-laitela-milestone {
-  background: linear-gradient(155deg, #0b0b12 0%, #191922 55%, #0b0b12 100%) !important;
-  border: 0.1rem solid #43435a !important;
-  color: #c9c9d4 !important;  border-radius: 0.5rem !important;
+  background: color-mix(in srgb, var(--color-base, #10121c) 66%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #e4e6f0 !important;
+  border-radius: 0.5rem !important;
 }
 
 .t-acrylic .c-laitela-singularity,
@@ -1432,60 +1438,99 @@
 .t-acrylic .c-laitela-automation-toggle,
 .t-acrylic .o-dark-matter-dimension-button,
 .t-acrylic .o-laitela-singularity-modal-button {
-  background: linear-gradient(155deg, #12121a 0%, #252535 55%, #12121a 100%) !important;
-  border: 0.1rem solid #5a5a78 !important;
-  color: #d4d4e0 !important;
+  background: rgba(20, 22, 34, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #e8eaf4 !important;
+}
+
+.t-acrylic .o-dark-matter-dimension-button * {
+  color: inherit !important;
+  background: transparent !important;
+  border: none !important;
 }
 
 .t-acrylic .c-laitela-singularity:hover,
 .t-acrylic .c-laitela-singularity__cap-control--available:hover,
 .t-acrylic .c-laitela-hadrons-assign--available:hover,
 .t-acrylic .o-dark-matter-dimension-button:hover {
-  background: linear-gradient(155deg, #1a1a25 0%, #303045 55%, #1a1a25 100%) !important;
-  border-color: #787896 !important;
+  background: rgba(34, 38, 56, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
 }
 
 .t-acrylic .c-laitela-singularity__cap-control--available,
-.t-acrylic .c-laitela-hadrons-assign--available {
-  border-color: #6b6b8a !important;
-  box-shadow: 0 0 8px rgba(100, 100, 150, 0.3) !important;
+.t-acrylic .c-laitela-hadrons-assign--available,
+.t-acrylic .o-dark-matter-dimension-button--available {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.82) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.16) inset !important;
+}
+
+.t-acrylic .o-dark-matter-dimension-button--ascend {
+  background: rgba(255, 209, 102, 0.18) !important;
+  border: 1.5px solid #ffd166 !important;
+  color: #ffe680 !important;
+  font-weight: 600 !important;
+  animation: none !important;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.22) inset !important;
 }
 
 .t-acrylic .o-laitela-run-button,
 .t-acrylic .l-laitela-hadronize-button {
-  background: linear-gradient(155deg, #151520 0%, #2a2a3a 55%, #151520 100%) !important;
-  border: 0.15rem solid #6b6b8a !important;
-  color: #e0e0f0 !important;}
+  background: color-mix(in srgb, var(--color-base, #151824) 68%, transparent) !important;
+  border: 0.15rem solid rgba(255, 255, 255, 0.42) !important;
+  color: #ebedf6 !important;
+}
 .t-acrylic .o-laitela-run-button:hover,
 .t-acrylic .l-laitela-hadronize-button:hover {
-  background: linear-gradient(155deg, #1f1f2e 0%, #3a3a50 55%, #1f1f2e 100%) !important;
+  background: rgba(42, 46, 68, 0.78) !important;
 }
 
 .t-acrylic .l-laitela-annihilation-container {
-  background: linear-gradient(155deg, #120b0b 0%, #221515 55%, #120b0b 100%) !important;
-  border: 0.1rem solid #5a4343 !important;
+  background: color-mix(in srgb, #180d12 68%, transparent) !important;
+  border: 1px solid rgba(255, 160, 160, 0.38) !important;
 }
 .t-acrylic .l-laitela-annihilation-button {
-  background: linear-gradient(155deg, #1a1212 0%, #352525 55%, #1a1212 100%) !important;
-  border: 0.1rem solid #785a5a !important;
-  color: #e0d4d4 !important;
+  background: rgba(34, 18, 22, 0.72) !important;
+  border: 1px solid rgba(255, 170, 170, 0.48) !important;
+  color: #f0dfe2 !important;
 }
 .t-acrylic .l-laitela-annihilation-button:hover {
-  background: linear-gradient(155deg, #251a1a 0%, #453030 55%, #251a1a 100%) !important;
-  border-color: #966b6b !important;
+  background: rgba(54, 28, 34, 0.82) !important;
+  border-color: rgba(255, 195, 195, 0.75) !important;
 }
 
 .t-acrylic .c-laitela-warning {
-  background: linear-gradient(155deg, #120b0b 0%, #221515 55%, #120b0b 100%) !important;
-  border: 0.1rem solid #5a4343 !important;
-  color: #d4c9c9 !important;
-  border-radius: 0.3rem !important;
+  background: rgba(28, 14, 18, 0.68) !important;
+  border: 1px solid rgba(255, 150, 150, 0.36) !important;
+  color: #e4d4d8 !important;
+  border-radius: 0 !important;
 }
 
 .t-acrylic .c-laitela-hadrons-row {
-  background: rgba(11, 11, 18, 0.6) !important;
-  border: 0.1rem solid #333344 !important;
-  border-radius: 0.3rem !important;
+  background: rgba(14, 16, 26, 0.56) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 0 !important;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .t-acrylic .c-laitela-singularity-container,
+  .t-acrylic .c-laitela-hadrons-container,
+  .t-acrylic .c-dark-matter-dimension-container,
+  .t-acrylic .c-laitela-milestone,
+  .t-acrylic .c-laitela-singularity,
+  .t-acrylic .c-laitela-singularity__cap-control,
+  .t-acrylic .c-laitela-hadrons-assign,
+  .t-acrylic .c-laitela-automation-toggle,
+  .t-acrylic .o-dark-matter-dimension-button,
+  .t-acrylic .o-laitela-singularity-modal-button,
+  .t-acrylic .o-laitela-run-button,
+  .t-acrylic .l-laitela-hadronize-button,
+  .t-acrylic .l-laitela-annihilation-container,
+  .t-acrylic .l-laitela-annihilation-button {
+    border-radius: 0 !important;
+  }
 }
 
 /* Pelle */

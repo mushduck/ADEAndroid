@@ -1130,6 +1130,15 @@ body.t-s12 {
   -webkit-text-fill-color: transparent;
 }
 
+.c-game-header__neb-amount {
+  display: inline-block;
+  background-image: linear-gradient(90deg, #00e5ff, #5c7cfa, #b197fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
 .t-normal .c-game-header__antimatter,
 .t-s12 .c-game-header__antimatter {
   color: var(--color-accent);
@@ -1661,8 +1670,8 @@ body.t-s12 {
     line-height: 1.35 !important;
     white-space: normal !important;
     text-align: center !important;
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
   }
 
   .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header .c-remnant-gain {
@@ -1671,14 +1680,18 @@ body.t-s12 {
 
   .c-production-text,
   .c-prevent-overflow {
-    font-size: 0.68rem !important;
-    line-height: 1.25 !important;
-    color: #aaaaaa !important;
+    font-size: clamp(8.8px, 2.45vw, 10.2px) !important;
+    font-weight: 400 !important;
+    line-height: 1.32 !important;
+    color: #9a9aa8 !important;
     margin: 0.1rem 0 !important;
-    padding: 0 0.4rem !important;
+    padding: 0 2px !important;
     text-align: center !important;
     width: 100% !important;
     box-sizing: border-box !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    text-wrap: balance;
   }
 
   .c-production-text {
@@ -1690,9 +1703,9 @@ body.t-s12 {
   /* Information Header & Challenge Shrink */
   .information-header,
   .information-header * {
-    font-size: 0.72rem !important;
-    line-height: 1.25 !important;
-    font-weight: normal !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    line-height: 1.28 !important;
+    font-weight: 400 !important;
   }
 
   .information-header {
@@ -1929,7 +1942,9 @@ body.t-s12 {
     line-height: 1.2 !important;
     font-weight: bold !important;
     color: #ffffff !important;
-    word-break: break-all !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    text-wrap: balance;
   }
 
   .reset-container h4 span {
@@ -2064,8 +2079,8 @@ body.t-s12 {
   .c-mobile-matrix-resources .dp-text,
   .c-mobile-matrix-resources .c-game-header__neb-amount,
   .c-mobile-matrix-resources .c-game-header__vs-amount {
-    font-size: 1.02rem !important;
-    font-weight: 600 !important;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
   }
   .c-mobile-matrix-resources .c-game-header__cip-amount,
   .c-mobile-matrix-resources .c-game-header__cep-amount,
@@ -2075,6 +2090,10 @@ body.t-s12 {
     -webkit-background-clip: text !important;
     background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
+    text-shadow: none !important;
+  }
+  .c-mobile-matrix-resources .c-game-header__neb-amount {
+    background-image: linear-gradient(90deg, #00e5ff, #5c7cfa, #b197fc) !important;
   }
 }
 
@@ -3383,7 +3402,7 @@ body.t-s12 {
     line-height: 1.85rem !important;
     font-size: 0.76rem !important;
     padding: 0 0.2rem !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     white-space: nowrap !important;
     box-sizing: border-box !important;
     text-align: center !important;
@@ -3398,7 +3417,7 @@ body.t-s12 {
     line-height: 1.85rem !important;
     font-size: 0.76rem !important;
     padding: 0 0.2rem !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     white-space: nowrap !important;
     box-sizing: border-box !important;
     text-align: center !important;
@@ -3529,7 +3548,7 @@ body.t-s12 {
     font-weight: 700 !important;
     padding: 0 !important;
     margin: 0.2rem auto 0.5rem auto !important;
-    border-radius: 8px !important;
+    border-radius: 0 !important;
     box-sizing: border-box !important;
     display: flex !important;
     justify-content: center !important;
@@ -3564,7 +3583,7 @@ body.t-s12 {
     padding: 0.3rem 0.2rem !important;
     margin: 0 !important;
     box-sizing: border-box !important;
-    border-radius: 8px !important;
+    border-radius: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
@@ -5685,7 +5704,8 @@ body.t-s12 {
     padding: 0.28rem 0.35rem !important;
     border-radius: 5px !important;
     box-sizing: border-box !important;
-    word-break: break-all !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -6656,14 +6676,16 @@ body.t-s12 {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    padding: 0.5rem 0.35rem !important;
-    margin: 0.35rem auto !important;
+    padding: 6px 5px !important;
+    margin: 4px auto !important;
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
     justify-content: space-between !important;
     align-items: center !important;
-    gap: 0.3rem !important;
+    gap: 5px !important;
+    border-radius: 0 !important;
+    border-width: 1px !important;
   }
   .c-laitela-singularity-container > div:first-child {
     width: 47% !important;
@@ -6673,41 +6695,49 @@ body.t-s12 {
     align-items: center !important;
   }
   .c-laitela-singularity-container > div:first-child > h2 {
-    font-size: 0.82rem !important;
-    margin: 0 0 0.3rem 0 !important;
-    line-height: 1.2 !important;
+    font-size: clamp(11px, 3.1vw, 12.5px) !important;
+    margin: 0 0 4px 0 !important;
+    line-height: 1.22 !important;
     text-align: center !important;
   }
   .c-laitela-singularity {
     width: 100% !important;
     height: auto !important;
-    min-height: 4.2rem !important;
-    padding: 0.45rem 0.25rem !important;
+    min-height: 4.1rem !important;
+    padding: 5px 4px !important;
     box-sizing: border-box !important;
+    border-radius: 0 !important;
+    border-width: 1px !important;
   }
   .c-laitela-singularity h2 {
-    font-size: 0.7rem !important;
+    font-size: clamp(9.5px, 2.65vw, 10.8px) !important;
     line-height: 1.25 !important;
     margin: 0 !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    text-wrap: balance;
   }
   .c-laitela-singularity br {
     display: none !important;
   }
   .c-laitela-singularity h2 + br + h2 {
-    margin-top: 0.25rem !important;
+    margin-top: 3px !important;
   }
   .c-laitela-singularity-container > div:nth-child(2) {
     width: 50% !important;
     flex: 0 0 50% !important;
-    font-size: 0.68rem !important;
-    line-height: 1.25 !important;
+    font-size: clamp(9.4px, 2.6vw, 10.6px) !important;
+    line-height: 1.26 !important;
     text-align: center !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    text-wrap: pretty;
   }
   .c-laitela-singularity-container > div:nth-child(2) .o-laitela-matter-amount {
-    font-size: 0.76rem !important;
+    font-size: clamp(10.5px, 2.95vw, 11.8px) !important;
     font-weight: bold !important;
-    margin-bottom: 0.25rem !important;
-    line-height: 1.2 !important;
+    margin-bottom: 3px !important;
+    line-height: 1.22 !important;
   }
   .c-laitela-singularity__cap-control {
     width: calc(50% - 0.25rem) !important;
@@ -6840,47 +6870,51 @@ body.t-s12 {
     width: 100% !important;
     height: auto !important;
     box-sizing: border-box !important;
-    padding: 0.45rem 0.35rem !important;
-    margin: 0 0 0.5rem 0 !important;
-    font-size: 0.72rem !important;
-    line-height: 1.25 !important;
+    padding: 6px 5px !important;
+    margin: 0 0 6px 0 !important;
+    font-size: clamp(10.5px, 2.95vw, 12px) !important;
+    line-height: 1.24 !important;
     text-align: center !important;
+    border-radius: 0 !important;
+    gap: 2px !important;
   }
   .o-dark-matter-dimension-amount {
-    font-size: 0.9rem !important;
-    font-weight: bold !important;
-    margin-bottom: 0.08rem !important;
+    font-size: clamp(13px, 3.65vw, 15px) !important;
+    font-weight: 700 !important;
+    line-height: 1.22 !important;
+    margin: 0 0 1px 0 !important;
   }
   .c-dark-matter-dimension-buttons {
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     align-items: stretch !important;
-    gap: 0.25rem !important;
+    gap: 3px !important;
     width: 100% !important;
     height: auto !important;
-    margin: 0.3rem 0 !important;
+    margin: 4px 0 !important;
   }
   .o-dark-matter-dimension-button {
-    flex: 1 1 0 !important;
-    width: 0 !important;
+    width: 100% !important;
     min-width: 0 !important;
+    max-width: 100% !important;
     height: auto !important;
-    min-height: 3.1rem !important;
-    padding: 0.3rem 0.12rem !important;
+    min-height: clamp(44px, 12vw, 52px) !important;
+    padding: 4px 2px !important;
     margin: 0 !important;
-    font-size: 0.7rem !important;
-    line-height: 1.2 !important;
+    font-size: clamp(9.2px, 2.55vw, 10.8px) !important;
+    line-height: 1.24 !important;
+    border-radius: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     align-items: center !important;
     box-sizing: border-box !important;
-    word-break: break-word !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
   }
   .l-dmd-interval-small-text, .l-dmd-dm-small-text, .l-dmd-de-small-text {
-    font-size: 0.68rem !important;
-    line-height: 1.18 !important;
+    font-size: clamp(8.3px, 2.3vw, 9.6px) !important;
+    line-height: 1.2 !important;
   }
   .l-laitela-annihilation-container, .l-laitela-annihilation-container--large {
     display: flex !important;
@@ -7110,13 +7144,12 @@ body.t-s12 {
   }
   .c-black-hole-header {
     display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-direction: column !important;
     justify-content: center !important;
     align-items: center !important;
-    gap: 0.18rem 0.2rem !important;
-    padding: 0.15rem 0.2rem !important;
-    margin: 0.15rem auto !important;
+    gap: 4px !important;
+    padding: 3px 4px !important;
+    margin: 2px auto !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
@@ -7125,36 +7158,90 @@ body.t-s12 {
   .c-black-hole-header::-webkit-scrollbar {
     display: none !important;
   }
-  .c-black-hole-header > span, .c-black-hole-header > span:first-child, .c-black-hole-header > span:last-child {
+  .c-black-hole-header > span,
+  .c-black-hole-header__primary-row,
+  .c-black-hole-header__secondary-row {
     display: inline-flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
     justify-content: center !important;
     align-items: center !important;
     flex: 0 1 auto !important;
+    width: 100% !important;
     max-width: 100% !important;
-    gap: 0.18rem 0.2rem !important;
+    gap: 4px 5px !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
-  .c-black-hole-header button, .c-black-hole-header .c-primary-btn--black-hole-header, .c-black-hole-header .o-toggle-btn, .c-black-hole-header .o-discharge-btn {
-    height: 1.8rem !important;
-    min-height: 1.8rem !important;
-    line-height: 1.8rem !important;
+  .c-black-hole-header button,
+  .c-black-hole-header .c-primary-btn--black-hole-header,
+  .c-black-hole-header .o-toggle-btn,
+  .c-black-hole-header .o-discharge-btn,
+  .c-black-hole-header .o-primary-btn--buy-max {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: clamp(26px, 7.2vw, 30px) !important;
+    min-height: clamp(26px, 7.2vw, 30px) !important;
+    line-height: 1.15 !important;
     min-width: 0 !important;
     width: auto !important;
     max-width: 100% !important;
-    padding: 0 0.34rem !important;
-    font-size: 0.68rem !important;
+    padding: 0 7px !important;
+    font-size: clamp(10.2px, 2.85vw, 11.5px) !important;
+    font-weight: 500 !important;
     white-space: nowrap !important;
     flex: 0 0 auto !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
+    border-width: 1.5px !important;
     margin: 0 !important;
     box-sizing: border-box !important;
   }
-  .c-black-hole-header .c-black-hole-status-text {
-    font-size: 0.7rem !important;
+  .c-black-hole-header button *,
+  .c-black-hole-header button span {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    font-weight: inherit !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: inherit !important;
+  }
+  body:not(.t-acrylic) .c-black-hole-header button {
+    background-color: var(--color-base, #181818) !important;
+    border: 1.5px solid var(--color-good, #127a20) !important;
+    color: var(--color-text, #e6e6ee) !important;
+  }
+  body.t-dark .c-black-hole-header button,
+  body.s-base--dark:not(.t-acrylic) .c-black-hole-header button {
+    background-color: #181818 !important;
+    color: #e6e6ee !important;
+  }
+  body:not(.t-acrylic) .c-black-hole-header button.o-bh-charge-disabled {
+    background-color: #272727 !important;
+    border-color: #6b6b78 !important;
+    color: #9a9aa8 !important;
+  }
+  body.t-acrylic .c-black-hole-header button {
+    background-color: color-mix(in srgb, var(--color-base, #141824) 68%, transparent) !important;
+    border: 1.5px solid color-mix(in srgb, var(--color-good, #4caf50) 72%, rgba(255, 255, 255, 0.24)) !important;
+    color: #f0f2f8 !important;
+    box-shadow: none !important;
+  }
+  body.t-acrylic .c-black-hole-header button.o-bh-charge-disabled {
+    background-color: rgba(20, 22, 30, 0.56) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    color: rgba(255, 255, 255, 0.52) !important;
+  }
+  .c-black-hole-header .c-black-hole-status-text,
+  .c-black-hole-header .c-black-hole-status-text * {
+    font-size: clamp(10.8px, 3vw, 12px) !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
-    margin: 0 0.1rem !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    color: var(--color-text, #e6e6ee) !important;
   }
   .l-antimatter-dim-tab {
     display: flex !important;
@@ -7186,29 +7273,37 @@ body.t-s12 {
   }
   .l-antimatter-dim-tab > .modes-container > .l-button-container {
     order: 1 !important;
-    flex: 0 1 42% !important;
-    min-width: 7.5rem !important;
-    height: 2.05rem !important;
-    min-height: 2.05rem !important;
-    font-size: 0.76rem !important;
-    border-radius: 4px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: clamp(104px, 30vw, 130px) !important;
+    max-width: 44% !important;
+    height: clamp(28px, 8.2vw, 34px) !important;
+    min-height: clamp(28px, 8.2vw, 34px) !important;
+    padding: 0 0.75rem !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
+    border-radius: 0 !important;
   }
   .l-antimatter-dim-tab > .modes-container > .o-primary-btn--sacrifice {
     order: 2 !important;
-    flex: 0 0 82% !important;
-    width: 82% !important;
-    max-width: 86% !important;
-    height: 2.1rem !important;
-    min-height: 2.1rem !important;
-    font-size: 0.76rem !important;
-    border-radius: 4px !important;
-    margin: 0.05rem auto 0 auto !important;
+    flex: 0 0 auto !important;
+    width: clamp(195px, 56vw, 240px) !important;
+    min-width: clamp(195px, 56vw, 240px) !important;
+    max-width: 72% !important;
+    height: clamp(28px, 8.2vw, 34px) !important;
+    min-height: clamp(28px, 8.2vw, 34px) !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
+    border-radius: 0 !important;
+    margin: 0.15rem 14% 0 14% !important;
   }
   .l-antimatter-dim-tab > span {
     order: 3 !important;
-    font-size: 0.7rem !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
     color: #9a9aa8 !important;
-    margin: 0.1rem 0 0.2rem 0 !important;
+    line-height: 1.28 !important;
+    margin: 0.18rem 0 0.22rem 0 !important;
     text-align: center !important;
     width: 100% !important;
   }
@@ -7231,30 +7326,38 @@ body.t-s12 {
     margin: 0.1rem 0 !important;
   }
   .tickspeed-buttons .tickspeed-btn {
-    flex: 0 1 auto !important;
-    min-width: 10.5rem !important;
-    height: 2.05rem !important;
-    min-height: 2.05rem !important;
-    font-size: 0.76rem !important;
-    padding: 0 0.65rem !important;
-    border-radius: 4px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: clamp(120px, 34vw, 146px) !important;
+    max-width: 58% !important;
+    height: clamp(28px, 8.2vw, 34px) !important;
+    min-height: clamp(28px, 8.2vw, 34px) !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
+    padding: 0 0.7rem !important;
+    border-radius: 0 !important;
     margin: 0 !important;
   }
   .tickspeed-buttons .tickspeed-max-btn {
     flex: 0 0 auto !important;
-    min-width: 7rem !important;
-    height: 2.05rem !important;
-    min-height: 2.05rem !important;
-    font-size: 0.76rem !important;
-    padding: 0 0.65rem !important;
-    border-radius: 4px !important;
+    width: auto !important;
+    min-width: clamp(86px, 25vw, 108px) !important;
+    max-width: 38% !important;
+    height: clamp(28px, 8.2vw, 34px) !important;
+    min-height: clamp(28px, 8.2vw, 34px) !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
+    padding: 0 0.7rem !important;
+    border-radius: 0 !important;
     margin: 0 !important;
   }
   .tickspeed-labels {
-    font-size: 0.7rem !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
     color: #9a9aa8 !important;
+    line-height: 1.28 !important;
     padding: 0 !important;
-    margin: 0.1rem 0 0 0 !important;
+    margin: 0.15rem 0 0 0 !important;
   }
   .l-dimensions-container {
     width: 100% !important;
@@ -7270,9 +7373,9 @@ body.t-s12 {
     justify-content: space-between !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-height: 2.65rem !important;
+    min-height: clamp(32px, 9.2vw, 37px) !important;
     height: auto !important;
-    padding: 0.14rem 0.3rem !important;
+    padding: 1px 4px !important;
     margin: 0.04rem 0 !important;
     border-radius: 0 !important;
     box-sizing: border-box !important;
@@ -7282,13 +7385,17 @@ body.t-s12 {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    flex: 1 1 63% !important;
-    width: 63% !important;
+    flex: 1 1 64% !important;
+    width: 64% !important;
     height: auto !important;
     min-height: 0 !important;
     min-width: 0 !important;
-    margin: 0 !important;
+    margin: 0 4px 0 0 !important;
     padding: 0 !important;
+  }
+  .l-dimension-row:has(> .l-dim-row-multi-button-container > button:nth-child(2)) .l-dimension-text-container {
+    flex: 1 1 60% !important;
+    width: 60% !important;
   }
   .l-dimension-text-container .c-dim-row__large, .l-dimension-text-container .c-dim-row__small {
     margin-right: 0 !important;
@@ -7300,17 +7407,18 @@ body.t-s12 {
     align-items: flex-start !important;
     justify-content: center !important;
     text-align: left !important;
-    flex: 0 0 43% !important;
-    width: 43% !important;
+    flex: 0 0 42% !important;
+    width: 42% !important;
     min-width: 0 !important;
+    gap: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
   }
   .l-dimension-text-container > :first-child .c-dim-row__large {
-    font-size: 0.86rem !important;
-    font-weight: 700 !important;
-    color: #ffffff !important;
-    line-height: 1.2 !important;
+    font-size: clamp(11px, 3.1vw, 12.2px) !important;
+    font-weight: 600 !important;
+    color: #e6e6ee !important;
+    line-height: 1.12 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -7318,9 +7426,11 @@ body.t-s12 {
     text-align: left !important;
   }
   .l-dimension-text-container > :first-child .c-dim-row__small {
-    font-size: 0.7rem !important;
-    color: #b8b8c8 !important;
-    line-height: 1.15 !important;
+    font-size: clamp(8.2px, 2.3vw, 9px) !important;
+    font-weight: 400 !important;
+    color: #9e9eae !important;
+    line-height: 1.08 !important;
+    margin-top: 1px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -7333,29 +7443,31 @@ body.t-s12 {
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    flex: 1 1 57% !important;
-    width: 57% !important;
+    flex: 1 1 58% !important;
+    width: 58% !important;
     min-width: 0 !important;
+    gap: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
   }
   .l-dimension-text-container > :last-child .c-dim-row__large {
-    font-size: 0.94rem !important;
+    font-size: clamp(13.5px, 3.85vw, 15px) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
-    line-height: 1.2 !important;
+    line-height: 1.08 !important;
     white-space: nowrap !important;
     text-align: center !important;
     width: 100% !important;
   }
   .l-dimension-text-container > :last-child .c-dim-row__small {
-    font-size: 0.62rem !important;
-    color: #a8a8b8 !important;
-    line-height: 1.12 !important;
+    font-size: clamp(7.8px, 2.15vw, 8.6px) !important;
+    font-weight: 400 !important;
+    color: #9e9eae !important;
+    line-height: 1.04 !important;
     white-space: nowrap !important;
     text-align: center !important;
     width: 100% !important;
-    margin-top: 0.02rem !important;
+    margin-top: 1px !important;
   }
   .l-dim-row-multi-button-container {
     display: flex !important;
@@ -7363,19 +7475,25 @@ body.t-s12 {
     justify-content: flex-end !important;
     align-items: center !important;
     gap: 0.2rem !important;
-    flex: 0 0 36% !important;
-    width: 36% !important;
+    flex: 0 0 38% !important;
+    width: 38% !important;
     min-width: 0 !important;
     margin: 0 !important;
   }
-  .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button {
+  .l-dim-row-multi-button-container:not(:has(> button:nth-child(2))) {
+    flex: 0 0 34% !important;
+    width: 34% !important;
+  }
+  .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button,
+  .l-dimensions-container .l-dim-row-multi-button-container button {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    height: 2.25rem !important;
+    height: clamp(29px, 8.4vw, 35px) !important;
+    min-height: clamp(29px, 8.4vw, 35px) !important;
     margin: 0 !important;
     padding: 0.1rem 0.25rem !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
   }
   .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button.o-continuum .l-modern-buy-ad-text {
     display: flex !important;
@@ -7385,31 +7503,34 @@ body.t-s12 {
     gap: 0.15rem !important;
   }
   .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button div, .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button span {
-    font-size: 0.72rem !important;
+    font-size: clamp(9.6px, 2.7vw, 11.2px) !important;
+    font-weight: 400 !important;
     line-height: 1.15 !important;
   }
   .l-dim-row-multi-button-container > button:first-of-type:not(:only-of-type) {
     flex: 1 1 63% !important;
     width: 63% !important;
     min-width: 0 !important;
-    height: 2.3rem !important;
+    height: clamp(29px, 8.4vw, 35px) !important;
+    min-height: clamp(29px, 8.4vw, 35px) !important;
     margin: 0 !important;
     padding: 0.1rem 0.15rem !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     white-space: normal !important;
-    font-size: 0.64rem !important;
+    font-size: clamp(9px, 2.5vw, 10.5px) !important;
     line-height: 1.1 !important;
   }
   .l-dim-row-multi-button-container > button:last-of-type:not(:only-of-type) {
     flex: 0 0 35% !important;
     width: 35% !important;
     min-width: 0 !important;
-    height: 2.3rem !important;
+    height: clamp(29px, 8.4vw, 35px) !important;
+    min-height: clamp(29px, 8.4vw, 35px) !important;
     margin: 0 !important;
     padding: 0.1rem 0.1rem !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     white-space: normal !important;
-    font-size: 0.62rem !important;
+    font-size: clamp(9px, 2.4vw, 10px) !important;
     line-height: 1.1 !important;
   }
   .resets-container {
@@ -7452,36 +7573,36 @@ body.t-s12 {
     margin: 0.04rem 0 !important;
   }
   .reset-container button, .reset-container button.o-primary-btn--dimension-reset {
-    flex: 0 0 3.2rem !important;
-    width: 95% !important;
-    height: 3.2rem !important;
-    min-height: 3.2rem !important;
-    max-height: 3.2rem !important;
+    flex: 0 0 clamp(48px, 14vw, 56px) !important;
+    width: 89% !important;
+    height: clamp(48px, 14vw, 56px) !important;
+    min-height: clamp(48px, 14vw, 56px) !important;
+    max-height: clamp(48px, 14vw, 56px) !important;
     margin-top: auto !important;
     margin-bottom: 0 !important;
     margin-left: auto !important;
     margin-right: auto !important;
     padding: 0.25rem 0.35rem !important;
-    font-size: 0.72rem !important;
-    font-weight: 700 !important;
-    line-height: 1.25 !important;
-    border-radius: 5px !important;
+    font-size: clamp(9.5px, 2.6vw, 10.5px) !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    border-radius: 0 !important;
   }
   .c-progress-bar {
     width: 96% !important;
-    height: 1.9rem !important;
-    line-height: 1.9rem !important;
+    height: clamp(22px, 6.2vw, 26px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
     margin: 0.25rem auto 0.1rem auto !important;
-    border-radius: 5px !important;
-    font-size: 0.82rem !important;
+    border-radius: 0 !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
   }
   .c-progress-bar span, .c-progress-bar div {
     color: #ffffff !important;
     font-weight: 700 !important;
-    font-size: 0.82rem !important;
-    line-height: 1.9rem !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
   }
   .c-modern-sidebar {
     position: fixed !important;
@@ -11176,7 +11297,8 @@ body.t-s12 {
     flex: 1 1 0 !important;
     width: auto !important;
     min-width: 0 !important;
-    word-break: break-all !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
     white-space: normal !important;
   }
   .c-row-container > span:first-child {
@@ -11268,50 +11390,56 @@ body.t-s12 {
 @media (max-width: 768px) and (orientation: portrait) {
   .l-glyph-tooltip,
   .c-glyph-tooltip {
-    width: 88vw !important;
-    max-width: 20rem !important;
+    width: clamp(260px, 76vw, 330px) !important;
+    max-width: 88vw !important;
     min-width: 0 !important;
     height: auto !important;
-    max-height: 60vh !important;
+    max-height: 70vh !important;
     overflow-y: auto !important;
     z-index: 99999 !important;
     box-sizing: border-box !important;
-    padding: 0.5rem 0.4rem !important;
-    border-radius: 8px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
     pointer-events: auto !important;
-    box-shadow: 0 0 1.2rem rgba(0, 0, 0, 0.95), 0 0 0.5rem var(--color-text) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.92) !important;
   }
   .c-glyph-tooltip__header {
     width: 100% !important;
-    padding: 0.35rem 0.25rem !important;
+    padding: 8px 10px !important;
     box-sizing: border-box !important;
-    border-radius: 6px !important;
+    border-radius: 0 !important;
   }
   .c-glyph-tooltip__description {
-    font-size: 0.88rem !important;
+    font-size: clamp(14.5px, 4.1vw, 17px) !important;
     font-weight: 700 !important;
-    line-height: 1.3 !important;
+    line-height: 1.25 !important;
     display: block !important;
     text-align: center !important;
   }
   .l-glyph-tooltip__info {
-    font-size: 0.76rem !important;
+    font-size: clamp(12px, 3.4vw, 14px) !important;
     line-height: 1.3 !important;
     display: flex !important;
     justify-content: center !important;
-    gap: 0.4rem !important;
-    margin: 0.2rem 0 !important;
+    gap: 0.5rem !important;
+    margin: 4px 0 !important;
+  }
+  .l-glyph-tooltip__effects {
+    padding: 6px 8px 8px 8px !important;
   }
   .c-glyph-tooltip__effect,
   .l-glyph-tooltip__effects {
-    font-size: 0.74rem !important;
-    line-height: 1.35 !important;
+    font-size: clamp(12px, 3.4vw, 14px) !important;
+    line-height: 1.42 !important;
     text-align: center !important;
-    padding: 0.15rem 0 !important;
+  }
+  .c-glyph-tooltip__effect {
+    padding: 2px 4px !important;
   }
   .c-glyph-tooltip__sacrifice {
-    font-size: 0.72rem !important;
-    margin-top: 0.15rem !important;
+    font-size: clamp(11px, 3.1vw, 13px) !important;
+    line-height: 1.3 !important;
+    margin-top: 2px !important;
     display: block !important;
     text-align: center !important;
   }
@@ -11665,22 +11793,26 @@ body.t-s12 {
 
 /* === MOBILE HIDDEN TABS MODAL ADAPTATION === */
 @media (max-width: 768px) and (orientation: portrait) {
-  .c-modal-options.l-wrapper {
-    width: 95vw !important;
-    max-width: 95vw !important;
-    padding: 0.5rem 0.35rem !important;
+  .c-modal-options.l-wrapper,
+  .t-s12 .c-modal-options.l-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
     box-sizing: border-box !important;
   }
 
   .c-modal-options .c-modal--short {
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
     max-height: 72vh !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    font-size: 0.76rem !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
     line-height: 1.35 !important;
-    padding: 0 0.2rem !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
   }
 
@@ -11695,8 +11827,9 @@ body.t-s12 {
   .l-hide-modal-subtab-container {
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
     margin: 0.35rem 0 !important;
-    padding: 0.3rem 1.35rem 0.3rem 0.3rem !important;
+    padding: 0.3rem 1.45rem 0.3rem 0.3rem !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-wrap: wrap !important;
@@ -11708,36 +11841,42 @@ body.t-s12 {
     width: 1.3rem !important;
     font-size: 0.85rem !important;
     top: 0.15rem !important;
-    right: 0.05rem !important;
+    right: 0.08rem !important;
     padding: 0.1rem !important;
   }
 
   .c-hide-modal-tab-button {
-    width: calc(33.333% - 0.25rem) !important;
-    min-width: 5.6rem !important;
+    flex: 0 0 calc((100% - 0.5rem) / 3) !important;
+    width: calc((100% - 0.5rem) / 3) !important;
+    max-width: calc((100% - 0.5rem) / 3) !important;
+    min-width: 0 !important;
     height: 2.3rem !important;
     margin: 0 !important;
-    padding: 0.15rem 0.25rem !important;
-    font-size: 0.72rem !important;
+    padding: 0.15rem 0.2rem !important;
+    font-size: clamp(9.5px, 2.6vw, 11px) !important;
     box-sizing: border-box !important;
   }
 
   .l-hide-modal-button {
     width: 100% !important;
+    min-width: 0 !important;
     justify-content: center !important;
   }
 
   .l-hide-modal-button__subtab-icon {
     font-size: 0.95rem !important;
-    width: 1.15rem !important;
-    margin: 0 0.15rem 0 0 !important;
+    width: 1.1rem !important;
+    margin: 0 0.12rem 0 0 !important;
     flex-shrink: 0 !important;
   }
 
   .l-hide-modal-button__subtab-name {
     width: auto !important;
+    min-width: 0 !important;
     flex: 0 1 auto !important;
     line-height: 1.1 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     word-break: break-word !important;
   }
 }
@@ -12769,8 +12908,8 @@ body.t-s5 .c-modern-sidebar .subtabs {
     margin: 0 !important;
     padding: 0.7rem 0.6rem !important;
     box-sizing: border-box !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
     line-height: 1.45 !important;
   }
   .l-glyph-set-entry .l-glyph-set-preview {
@@ -12878,21 +13017,23 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
   .l-antimatter-dim-tab .tickspeed-buttons .tickspeed-btn,
   .l-antimatter-dim-tab .tickspeed-buttons .tickspeed-max-btn {
-    height: 1.95rem !important;
-    min-height: 1.95rem !important;
-    border-radius: 4px !important;
-    font-size: 0.72rem !important;
+    height: clamp(28px, 8.2vw, 34px) !important;
+    min-height: clamp(28px, 8.2vw, 34px) !important;
+    border-radius: 0 !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
   }
   .l-antimatter-dim-tab > .modes-container {
     padding: 0.1rem 0.4rem !important;
-    gap: 0.22rem 0.3rem !important;
+    gap: 0.22rem 0.35rem !important;
   }
   .l-antimatter-dim-tab > .modes-container > .l-button-container,
   .l-antimatter-dim-tab > .modes-container > .o-primary-btn--sacrifice {
-    height: 1.95rem !important;
-    min-height: 1.95rem !important;
-    border-radius: 4px !important;
-    font-size: 0.72rem !important;
+    height: clamp(28px, 8.2vw, 34px) !important;
+    min-height: clamp(28px, 8.2vw, 34px) !important;
+    border-radius: 0 !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 400 !important;
   }
   .l-antimatter-dim-tab .l-dimensions-container {
     margin: 0.05rem 0 !important;
@@ -12903,15 +13044,16 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
   .l-antimatter-dim-tab .l-dimension-single-row,
   .l-antimatter-dim-tab .c-dimension-row {
-    min-height: 2.55rem !important;
-    padding: 0.12rem 0.35rem !important;
+    min-height: clamp(32px, 9.2vw, 37px) !important;
+    padding: 1px 4px !important;
     margin: 0 !important;
     border-radius: 0 !important;
     border-bottom: 1px solid color-mix(in srgb, var(--color-text, #ffffff) 8%, transparent) !important;
   }
   .l-antimatter-dim-tab .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button {
-    height: 2.15rem !important;
-    border-radius: 4px !important;
+    height: clamp(29px, 8.4vw, 35px) !important;
+    min-height: clamp(29px, 8.4vw, 35px) !important;
+    border-radius: 0 !important;
   }
   .l-antimatter-dim-tab .reset-container {
     padding: 0.15rem 0.1rem !important;
@@ -12921,25 +13063,27 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
   .l-antimatter-dim-tab .reset-container button,
   .l-antimatter-dim-tab .reset-container button.o-primary-btn--dimension-reset {
-    flex: 0 0 2.75rem !important;
-    height: 2.75rem !important;
-    min-height: 2.75rem !important;
-    max-height: 2.75rem !important;
-    border-radius: 4px !important;
-    font-size: 0.69rem !important;
+    flex: 0 0 clamp(48px, 14vw, 56px) !important;
+    width: 89% !important;
+    height: clamp(48px, 14vw, 56px) !important;
+    min-height: clamp(48px, 14vw, 56px) !important;
+    max-height: clamp(48px, 14vw, 56px) !important;
+    border-radius: 0 !important;
+    font-size: clamp(9.5px, 2.6vw, 10.5px) !important;
+    font-weight: 500 !important;
     padding: 0.2rem 0.3rem !important;
   }
   .l-antimatter-dim-tab .c-progress-bar {
     width: 96% !important;
-    height: 1.55rem !important;
-    line-height: 1.55rem !important;
-    border-radius: 4px !important;
-    font-size: 0.75rem !important;
+    height: clamp(22px, 6.2vw, 26px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
+    border-radius: 0 !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
   }
   .l-antimatter-dim-tab .c-progress-bar span,
   .l-antimatter-dim-tab .c-progress-bar div {
-    font-size: 0.75rem !important;
-    line-height: 1.55rem !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
   }
 
   .l-replicanti-tab {
@@ -13000,7 +13144,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     font-size: 0.68rem !important;
     line-height: 1.24 !important;
     border-width: 1px !important;
-    border-radius: 5px !important;
+    border-radius: 0 !important;
     white-space: normal !important;
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
@@ -13024,7 +13168,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     padding: 0 0.15rem !important;
     font-size: 0.7rem !important;
     border-width: 1px !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     align-self: stretch !important;
     box-sizing: border-box !important;
   }
@@ -13046,7 +13190,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     max-width: 16.5rem !important;
     margin: 0 auto !important;
     border-width: 1px !important;
-    border-radius: 5px !important;
+    border-radius: 0 !important;
     box-sizing: border-box !important;
     align-self: center !important;
   }
@@ -13159,47 +13303,47 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .c-mobile-prestige-matrix .c-reality-button,
   .c-mobile-prestige-matrix .c-endgame-button,
   .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header {
-    border-radius: 2px !important;
-    border-width: 1.5px !important;
-    height: 5.0rem !important;
-    min-height: 5.0rem !important;
-    max-height: 5.0rem !important;
-    padding: 0.22rem 0.35rem !important;
+    border-radius: 0 !important;
+    border-width: 2px !important;
+    height: clamp(62px, 18vw, 74px) !important;
+    min-height: clamp(62px, 18vw, 74px) !important;
+    max-height: clamp(62px, 18vw, 74px) !important;
+    padding: 0.28rem 0.4rem !important;
     margin: 0 !important;
     background-color: #000000 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 0.06rem !important;
+    gap: 0.12rem !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
     text-align: center !important;
-    line-height: 1.15 !important;
-    font-size: 0.78rem !important;
+    line-height: 1.18 !important;
+    font-size: clamp(11px, 3vw, 12.5px) !important;
   }
 
   .c-mobile-prestige-matrix .o-prestige-button > .c-prestige-gain-line,
   .c-mobile-prestige-matrix .o-prestige-button .c-prestige-gain-line {
-    font-size: clamp(0.64rem, 1.9vw, 0.78rem) !important;
+    font-size: clamp(10.5px, 2.9vw, 12.5px) !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
-    white-space: nowrap !important;
+    white-space: normal !important;
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
     max-width: 100% !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
   }
 
   .c-mobile-prestige-matrix .o-prestige-button > .c-prestige-rate-line {
     flex-basis: auto !important;
     width: 100% !important;
-    font-size: clamp(0.58rem, 1.75vw, 0.68rem) !important;
+    font-size: clamp(8.5px, 2.4vw, 10px) !important;
     font-weight: 400 !important;
     line-height: 1.12 !important;
     opacity: 0.9 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
   }
 
   .c-mobile-prestige-matrix .c-prestige-gain-line *,
@@ -13210,8 +13354,8 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
 
   .c-mobile-prestige-matrix .o-prestige-button > div:not(.c-prestige-gain-line):not(.c-prestige-rate-line) {
-    font-size: clamp(0.64rem, 1.9vw, 0.76rem) !important;
-    line-height: 1.15 !important;
+    font-size: clamp(10.5px, 2.9vw, 12.5px) !important;
+    line-height: 1.16 !important;
     max-width: 100% !important;
   }
 
@@ -13222,25 +13366,25 @@ body.t-s5 .c-modern-sidebar .subtabs {
 
   .c-mobile-prestige-matrix .c-reality-button__header,
   .c-mobile-prestige-matrix .c-endgame-button__header {
-    font-size: 0.84rem !important;
+    font-size: clamp(11.5px, 3.2vw, 13.5px) !important;
     font-weight: 700 !important;
-    line-height: 1.15 !important;
+    line-height: 1.18 !important;
     margin-bottom: 0 !important;
   }
 
   .c-mobile-prestige-matrix .c-reality-button .l-reality-button__contents > div:not(.c-reality-button__header):not(.infotooltiptext),
   .c-mobile-prestige-matrix .c-endgame-button .l-endgame-button__contents > div:not(.c-endgame-button__header):not(.infotooltiptext) {
-    font-size: clamp(0.64rem, 2vw, 0.74rem) !important;
-    line-height: 1.14 !important;
+    font-size: clamp(10px, 2.75vw, 11.5px) !important;
+    line-height: 1.16 !important;
   }
 
   .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header {
-    font-size: clamp(0.64rem, 2vw, 0.74rem) !important;
-    line-height: 1.15 !important;
+    font-size: clamp(10px, 2.75vw, 11.5px) !important;
+    line-height: 1.18 !important;
   }
 
   .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header .c-remnant-gain {
-    font-size: 0.86rem !important;
+    font-size: clamp(11.5px, 3.2vw, 13.5px) !important;
   }
 
   .c-mobile-matrix-resources {
@@ -13264,9 +13408,27 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .information-header {
     border-bottom: none !important;
     margin: 0 !important;
-    padding: 0 4px 2px 4px !important;
-    font-size: 1.08rem !important;
+    padding: 0 3px 2px 3px !important;
+    font-size: clamp(9.4px, 2.6vw, 10.6px) !important;
+    font-weight: 400 !important;
     line-height: 1.3 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .information-header > div:not(.c-black-hole-header),
+  .information-header .c-production-text,
+  .information-header .c-production-text > span,
+  .information-header .c-prevent-overflow {
+    border-bottom: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: clamp(8.8px, 2.45vw, 10.2px) !important;
+    font-weight: 400 !important;
+    line-height: 1.32 !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    text-wrap: balance;
   }
 
   .information-header br {
@@ -13277,7 +13439,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-dimensions-container .o-primary-btn,
   .l-infinity-dim-tab .o-primary-btn,
   .l-time-dim-tab .o-primary-btn {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
   }
 
@@ -13307,8 +13469,8 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-infinity-dim-tab .c-dimension-row,
   .l-time-dim-tab .c-dimension-row {
     border-bottom: none !important;
-    border-radius: 1px !important;
-    min-height: 2.5rem !important;
+    border-radius: 0 !important;
+    min-height: clamp(33px, 9.5vw, 39px) !important;
   }
 
   .l-antimatter-dim-tab .l-dimensions-container .c-dimension-row:nth-child(even) {
@@ -13324,10 +13486,10 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
 
   .l-antimatter-dim-tab .c-progress-bar {
-    width: 100% !important;
-    height: 1.85rem !important;
-    line-height: 1.85rem !important;
-    border-radius: 2px !important;
+    width: 96% !important;
+    height: clamp(22px, 6.2vw, 26px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
+    border-radius: 0 !important;
     border: none !important;
     background-color: #393939 !important;
     overflow: hidden !important;
@@ -13342,8 +13504,8 @@ body.t-s5 .c-modern-sidebar .subtabs {
     position: static !important;
     color: #ffffff !important;
     font-weight: 700 !important;
-    font-size: 0.85rem !important;
-    line-height: 1.85rem !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
   }
 
   .o-challenge-btn,
@@ -13373,7 +13535,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .o-slabdrill-milestone__reward,
   .l-alpha-run,
   .l-alpha-unlocks {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
   }
 
   /* Autobuyers native alignment (Screenshots 4-5) */
@@ -13402,7 +13564,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     white-space: normal !important;
     word-break: break-word !important;
     font-size: 0.72rem !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     border: 1.5px solid #b67f33 !important;
     background-color: #161618 !important;
     color: #e6e6ee !important;
@@ -13415,7 +13577,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
 
   .c-autobuyer-box-row .o-autobuyer-toggle-checkbox__label {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     border: 1.5px solid #e0e0e8 !important;
     background-color: transparent !important;
     color: #ffffff !important;
@@ -13453,7 +13615,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
 
   .c-challenge-box button.o-challenge-btn,
   .o-challenge-btn {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
   }
 
   .o-challenge-btn--completed {
@@ -13462,23 +13624,65 @@ body.t-s5 .c-modern-sidebar .subtabs {
     color: #d8f2dc !important;
   }
 
-  /* Infinity / Reality / Imaginary / Endgame upgrade cards (Screenshots 9 & 16) */
-  .l-infinity-upgrades-tab .o-primary-btn--subtab-option,
-  .l-infinity-upgrades-tab .o-primary-btn--small-spoon {
-    border-radius: 2px !important;
+  /* Infinity / Break Infinity upgrade cards (ad-mobile-remake / ADXML colors; preserve Acrylic translucency) */
+  body:not(.t-acrylic) .l-infinity-upgrades-tab .o-primary-btn--subtab-option:not(.o-primary-btn--charged-respec-active),
+  body:not(.t-acrylic) .l-infinity-upgrades-tab .o-primary-btn--small-spoon {
+    border-radius: 0 !important;
     border: 1.5px solid #127a20 !important;
     background-color: #161618 !important;
   }
+  body:not(.t-acrylic) .l-infinity-upgrades-tab .o-primary-btn--charged-respec-active,
+  body:not(.t-acrylic) .l-break-infinity-tab .o-primary-btn--charged-respec-active {
+    border-radius: 0 !important;
+    background-color: var(--color-teresa--base, #5151ec) !important;
+    border-color: var(--color-teresa--base, #5151ec) !important;
+    color: var(--color-teresa--accent, #000000) !important;
+  }
 
-  .o-infinity-upgrade-btn--bought {
-    background-color: #ff9800 !important;
-    border-color: #ff9800 !important;
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought:not(.o-infinity-upgrade-btn--charged):not(.o-infinity-upgrade-btn--chargeable):not(.o-infinity-upgrade-btn--useless) {
+    background-color: var(--color-infinity, #b67f33) !important;
+    border-color: #000000 !important;
     color: #000000 !important;
   }
 
-  .o-infinity-upgrade-btn--bought *,
-  .o-infinity-upgrade-btn--bought span {
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought:not(.o-infinity-upgrade-btn--charged):not(.o-infinity-upgrade-btn--chargeable):not(.o-infinity-upgrade-btn--useless) *,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought:not(.o-infinity-upgrade-btn--charged):not(.o-infinity-upgrade-btn--chargeable):not(.o-infinity-upgrade-btn--useless) span {
     color: #000000 !important;
+  }
+
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--charged,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought.o-infinity-upgrade-btn--charged {
+    background-color: var(--color-teresa--base, #5151ec) !important;
+    border-color: var(--color-teresa--base, #5151ec) !important;
+    color: var(--color-teresa--accent, #000000) !important;
+  }
+
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--charged *,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--charged span,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought.o-infinity-upgrade-btn--charged *,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought.o-infinity-upgrade-btn--charged span {
+    color: var(--color-teresa--accent, #000000) !important;
+  }
+
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--chargeable,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought.o-infinity-upgrade-btn--chargeable {
+    background-color: var(--color-teresa--accent, #000000) !important;
+    border-color: var(--color-teresa--base, #5151ec) !important;
+    color: var(--color-teresa--base, #5151ec) !important;
+  }
+
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--chargeable *,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--chargeable span,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought.o-infinity-upgrade-btn--chargeable *,
+  body:not(.t-acrylic) .o-infinity-upgrade-btn--bought.o-infinity-upgrade-btn--chargeable span {
+    color: var(--color-teresa--base, #5151ec) !important;
+  }
+
+  /* Ensure Acrylic Infinity / Break Infinity buttons keep Acrylic white text inside child spans */
+  body.t-acrylic .o-infinity-upgrade-btn--bought *,
+  body.t-acrylic .o-infinity-upgrade-btn--charged *,
+  body.t-acrylic .o-infinity-upgrade-btn--chargeable * {
+    color: inherit !important;
   }
 
   .l-reality-upgrade-grid__row {
@@ -13542,13 +13746,13 @@ body.t-s5 .c-modern-sidebar .subtabs {
     grid-row: 3 !important;
     width: 100% !important;
     margin-top: 0.35rem !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     border: 1.5px solid #dc143c !important;
   }
 
   .c-pelle-strike,
   .c-pelle-strike-container .l-expanding-control-box__container {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     padding: 0 !important;
   }
 
@@ -13566,7 +13770,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
 
   .l-antimatter-dim-tab .reset-container {
-    min-height: 8.8rem !important;
+    min-height: clamp(86px, 24.5vw, 102px) !important;
     justify-content: flex-start !important;
     box-sizing: border-box !important;
   }
@@ -13592,55 +13796,70 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
 
   .l-antimatter-dim-tab .reset-container h4 {
-    font-size: 0.72rem !important;
-    line-height: 1.18 !important;
+    font-size: clamp(10.5px, 2.9vw, 11.8px) !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
   }
 
   .l-antimatter-dim-tab .reset-container span {
-    font-size: 0.6rem !important;
-    line-height: 1.16 !important;
+    font-size: clamp(8.5px, 2.35vw, 9.8px) !important;
+    font-weight: 400 !important;
+    color: #9a9aa8 !important;
+    line-height: 1.18 !important;
   }
 
-  /* Laitela DMD crisp cards & high-contrast text across all themes (incl. Normal) */
-  .c-dark-matter-dimension-container {
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  /* Laitela Android cards & buttons (Dark / Light / Acrylic compatibility) */
+  body.t-dark .c-dark-matter-dimension-container,
+  body.s-base--dark:not(.t-acrylic) .c-dark-matter-dimension-container {
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
     background-color: #050507 !important;
-    color: #e6e6ee !important;
+    color: #e8e8f2 !important;
+    border-radius: 0 !important;
   }
 
-  .o-dark-matter-dimension-button,
-  .o-dark-matter-dimension-button * {
-    border: 1px solid rgba(255, 255, 255, 0.4) !important;
-    background-color: #101014 !important;
-    color: #d4d4e0 !important;
+  body.t-dark .o-dark-matter-dimension-button,
+  body.s-base--dark:not(.t-acrylic) .o-dark-matter-dimension-button {
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    background-color: #121216 !important;
+    color: #e8e8f2 !important;
+    border-radius: 0 !important;
   }
 
-  .o-dark-matter-dimension-button * {
+  body:not(.t-acrylic) .o-dark-matter-dimension-button * {
     border: none !important;
     background-color: transparent !important;
+    color: inherit !important;
   }
 
-  .o-dark-matter-dimension-button--available {
-    border-color: #ffffff !important;
-    background-color: #20202a !important;
+  body.t-dark .o-dark-matter-dimension-button--available,
+  body.s-base--dark:not(.t-acrylic) .o-dark-matter-dimension-button--available {
+    border: 1.5px solid #ffffff !important;
+    background-color: #242430 !important;
     color: #ffffff !important;
-    box-shadow: 0 0 0.4rem 0 inset rgba(255, 255, 255, 0.35) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 0 0.35rem 0 inset rgba(255, 255, 255, 0.32) !important;
   }
 
-  .o-dark-matter-dimension-button--available * {
-    color: #ffffff !important;
-  }
-
-  .o-dark-matter-dimension-button--ascend {
-    border-color: #ffd166 !important;
-    background-color: #232018 !important;
+  body.t-dark .o-dark-matter-dimension-button--ascend,
+  body.s-base--dark:not(.t-acrylic) .o-dark-matter-dimension-button--ascend {
+    border: 1.5px solid #ffd166 !important;
+    background-color: #262012 !important;
     color: #ffe680 !important;
+    font-weight: 600 !important;
     animation: none !important;
-    box-shadow: 0 0 0.4rem 0 inset rgba(255, 209, 102, 0.45) !important;
+    box-shadow: 0 0 0.35rem 0 inset rgba(255, 209, 102, 0.4) !important;
   }
 
-  .o-dark-matter-dimension-button--ascend * {
-    color: #ffe680 !important;
+  .c-laitela-singularity,
+  .c-laitela-singularity__cap-control,
+  .c-laitela-automation-toggle,
+  .c-laitela-hadrons-assign,
+  .o-laitela-singularity-modal-button,
+  .l-laitela-annihilation-button,
+  .l-laitela-hadronize-button,
+  .c-laitela-hadrons-row,
+  .c-laitela-warning {
+    border-radius: 0 !important;
   }
 
   /* Glyph square inventory grid & action buttons (keep equipped ring glyphs circular) */
@@ -13651,7 +13870,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-glyph-inventory__slot .l-glyph-component,
   .c-glyph-choice-single-glyph .c-glyph-component,
   .c-glyph-choice-single-glyph .l-glyph-component {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
   }
   .c-equipped-glyph,
   .c-equipped-glyph.l-glyph-component {
@@ -13665,7 +13884,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-divine-dim-tab .o-primary-btn,
   .l-alpha-celestial-tab .o-primary-btn,
   .l-slabdrill-celestial-tab .o-primary-btn {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
   }
 
   /* Native Android-style mobile portrait Modal & RealityModal polish */
@@ -13728,7 +13947,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     justify-content: center !important;
     font-size: 1.65rem !important;
     line-height: 1 !important;
-    border-radius: 6px !important;
+    border-radius: 0 !important;
     z-index: 5 !important;
   }
 
@@ -13752,7 +13971,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     height: 1.8rem !important;
     min-width: 1.8rem !important;
     border-width: 1.5px !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     font-size: 1.1rem !important;
   }
 
@@ -13791,7 +14010,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     font-size: 1.45rem !important;
     font-weight: 700 !important;
     line-height: 1 !important;
-    border-radius: 6px !important;
+    border-radius: 0 !important;
     white-space: nowrap !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -13908,7 +14127,11 @@ body.t-s5 .c-modern-sidebar .subtabs {
     color: #ffffff !important;
   }
 
-  /* Unified Android crisp corners (2px-4px) across all action, toggle & upgrade buttons */
+  /* Unified Android crisp 0px square Metro corners across all rectangular buttons & cards */
+  html body .c-subtab-option-container,
+  html body.t-acrylic .c-subtab-option-container,
+  html body .l-break-infinity-tab button.l-break-infinity-tab__break-btn,
+  html body.t-acrylic .l-break-infinity-tab button.l-break-infinity-tab__break-btn,
   .o-primary-btn,
   .o-primary-btn--subtab-option,
   .o-primary-btn--option,
@@ -13920,6 +14143,10 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .o-primary-btn--replicanti-upgrade-toggle,
   .o-primary-btn--replicanti-galaxy,
   .o-primary-btn--replicanti-galaxy-toggle,
+  .l-replicanti-tab .o-primary-btn--replicanti-upgrade,
+  .l-replicanti-tab .l-replicanti-upgrade-button .o-primary-btn--replicanti-upgrade-toggle,
+  .l-replicanti-tab .o-primary-btn--replicanti-galaxy,
+  .l-replicanti-tab .o-primary-btn--replicanti-galaxy-toggle,
   .o-primary-btn--dilation-upgrade-toggle,
   .o-primary-btn--reality-upgrade-toggle,
   .o-primary-btn--endgame-upgrade-toggle,
@@ -13930,22 +14157,34 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-time-dim-tab .o-primary-btn,
   .l-antimatter-dim-tab .reset-container button,
   .l-antimatter-dim-tab .reset-container button.o-primary-btn--dimension-reset,
+  .celestial-tickspeed-buttons button,
+  .celestial-tickspeed-buttons .celestial-tickspeed-max-btn,
   .c-challenge-box,
   .l-challenge-box,
+  .l-challenges-tab button:not(.o-challenge-btn),
   .o-challenge-btn,
   .c-autobuyer-box-row,
+  .l-autobuyer-singlet-group .c-autobuyer-box-row,
   .c-autobuyer-box,
+  .c-autobuyer-box-slot,
   .o-autobuyer-toggle-checkbox__label,
   .o-autobuyer-toggle-checkbox__label-modal,
   .c-autobuyer-box__mode-select,
   .o-autobuyer-input,
   .o-autobuyer-btn,
+  .c-mobile-ts-btn-auto,
+  .c-mobile-ts-tt-btn,
   .c-mobile-ts-btn-green,
   .c-mobile-ts-row-presets .l-tt-save-load-btn,
+  .c-mobile-ts-row-presets .l-es-save-load-btn,
   .c-mobile-ts-row-actions > .o-primary-btn--subtab-option,
   .o-time-study,
   .c-study-btn,
   .o-endgame-mastery,
+  .perk-settings > button,
+  .l-black-hole-tab .o-primary-btn--subtab-option,
+  .l-black-hole-upgrade-permanent .c-reality-upgrade-btn,
+  .l-black-hole-upgrade-permanent .o-primary-btn--reality-upgrade-toggle,
   .c-mobile-alchemy-reality-btn,
   .c-mobile-alchemy-info-btn,
   .c-mobile-alchemy-toggle-all-btn,
@@ -13964,6 +14203,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-enslaved-celestial-tab .o-enslaved-mechanic-button,
   .c-enslaved-run-button,
   .l-enslaved-celestial-tab .o-enslaved-shop-button,
+  .l-enslaved-celestial-tab .o-enslaved-shop-button--available,
   .c-mobile-v-top-btns .o-primary-btn--subtab-option,
   .c-mobile-v-top-btns .l-cursed-glyph-creation,
   .o-v-upgrade,
@@ -13982,8 +14222,13 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .o-star__container .o-reset-btn,
   .o-transient-universe-btn,
   .o-tangible-universe-btn,
+  .o-cool-ethereal-button,
+  .l-ethereal-tab > div:first-child,
+  .l-star-grid > div:first-child,
+  .l-ethereal-tab > .l-star-grid:last-child,
   .c-h2p-search-bar,
   .o-h2p-tab-button,
+  .o-achievement,
   .progress-bar-modal .c-modal,
   .modal-progress-bar__bg,
   .modal-progress-bar__buttons button,
@@ -13991,6 +14236,9 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-confirm-padding button,
   .l-confirm-padding .o-primary-btn,
   .c-hide-modal-tab-button,
+  .c-hide-modal-all-subtab-container button,
+  .c-modal-options .o-primary-btn--option-wide,
+  .c-bordered-entry .o-primary-btn--width-medium,
   .c-modal-message .l-modal-buttons .o-primary-btn--width-medium,
   .l-modal .l-modal-buttons .o-primary-btn--width-medium,
   .c-modal-message__OK-btn,
@@ -13998,6 +14246,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .c-reality-modal__details,
   .c-pelle-strike,
   .c-pelle-strike-container .l-expanding-control-box__container,
+  .l-pelle-panel-container,
   .c-pelle-panel-container,
   .c-pelle-rift,
   .c-pelle-upgrade,
@@ -14008,52 +14257,97 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .c-increase-cap,
   .o-infinity-upgrade-btn,
   .o-infinity-upgrade-btn--multiplier,
+  .l-infinity-upgrades-tab .l-spoon-btn-group > .o-primary-btn--small-spoon:not(:last-child),
+  .l-infinity-upgrades-tab .l-spoon-btn-group > .o-primary-btn--small-spoon:last-child,
+  .l-infinity-upgrades-tab .l-spoon-btn-group > button:nth-child(2),
+  .l-infinity-upgrades-tab .l-spoon-btn-group > button:nth-child(3),
+  .l-break-infinity-tab .o-infinity-upgrade-btn,
+  .l-break-infinity-tab .o-infinity-upgrade-btn--unclickable,
+  .l-break-infinity-upgrade-grid .o-infinity-upgrade-btn--multiplier,
   .o-eternity-upgrade,
+  .l-eternity-upgrades-grid > .c-subtab-option-container > button,
+  .l-eternity-upgrades-grid > .c-subtab-option-container > .o-primary-btn--subtab-option,
+  .l-eternity-upgrades-grid > .l-spoon-btn-group > *:first-child,
+  .l-eternity-upgrades-grid .l-spoon-btn-group > .o-primary-btn--small-spoon,
+  .l-eternity-upgrades-grid .l-spoon-btn-group > .o-primary-btn--small-spoon:not(:last-child),
+  .l-eternity-upgrades-grid .l-spoon-btn-group > .o-primary-btn--small-spoon:last-child,
+  .l-eternity-upgrades-grid .l-spoon-btn-group > button:nth-child(3),
+  .l-eternity-upgrades-grid .l-spoon-btn-group > button.o-eternity-upgrade,
   .o-eternity-milestone__reward,
   .o-dilation-btn,
   .o-dilation-upgrade,
   .c-reality-upgrade-btn,
   .l-reality-upgrade-btn,
+  .l-resurgence-upgrade-grid .l-resurgence-upgrade-btn.c-resurgence-upgrade-btn,
   .c-resurgence-upgrade-btn,
   .l-resurgence-upgrade-btn,
   .l-break-infinity-tab .l-break-infinity-tab__break-btn,
   .l-break-eternity-tab .l-break-eternity-tab__break-btn,
+  .l-break-eternity-tab .o-break-eternity-upgrade-btn--unclickable,
+  .l-break-eternity-upgrade-grid .o-break-eternity-upgrade,
   .o-break-eternity-upgrade,
   .l-break-eternity-upgrade-btn,
+  .l-ascension-tab .c-subtab-option-container .o-primary-btn--subtab-option,
   .c-endgame-upgrade-btn,
+  .l-endgame-upgrade-btn,
   .o-endgame-milestone__reward,
   .o-celestial-infinity-upgrade,
+  .l-celestial-infinity-upgrades-grid .l-spoon-btn-group > button,
+  .l-celestial-infinity-upgrades-grid .l-spoon-btn-group > button:nth-of-type(2),
+  .l-celestial-infinity-upgrades-grid .l-spoon-btn-group > button:nth-of-type(3),
+  .l-celestial-infinity-upgrades-grid .l-spoon-btn-group > button.o-celestial-infinity-upgrade,
+  .l-break-celestial-infinity-upgrade-grid .o-celestial-infinity-upgrade,
   .o-celestial-eternity-upgrade,
+  .l-celestial-eternity-upgrades-grid .l-spoon-btn-group > .o-primary-btn--small-spoon,
+  .l-celestial-eternity-upgrades-grid .l-spoon-btn-group > button.o-celestial-eternity-upgrade,
+  .l-break-celestial-infinity-tab__break-btn,
+  .l-break-celestial-infinity-tab button.l-break-celestial-infinity-tab__break-btn,
   .o-break-celestial-infinity-upgrade-btn,
+  .l-mobile-drawer-manage-btn,
+  .c-mobile-drawer-manage-btn,
+  .c-mobile-drawer-footer-btn,
+  .c-mobile-drawer-checkbox,
+  .c-mobile-drawer-badge,
   .o-divinity-upgrade-btn,
+  .l-divinity-upgrade-btn.c-divinity-upgrade-btn,
   .o-divinity-milestone__reward,
+  .o-slabdrill-milestone__reward,
+  .l-reset-endgame-button,
+  .c-primary-btn--expansion-packs-unlock,
+  .o-expansion-pack,
   .l-hypercubes-button,
+  .l-hypercubes-btn .c-octeract-button,
   .o-primary-btn--tesseract-toggle,
   .c-infinity-dim-tab__tesseract-button,
   .o-compression-btn,
   .o-compression-upgrade {
-    border-radius: 3px !important;
+    border-radius: 0 !important;
   }
 
   /* Android dimension boost / galaxy & progress bar proportions */
   .l-antimatter-dim-tab .reset-container button,
   .l-antimatter-dim-tab .reset-container button.o-primary-btn--dimension-reset {
-    flex: 0 0 3.1rem !important;
-    height: 3.1rem !important;
-    min-height: 3.1rem !important;
-    max-height: 3.1rem !important;
-    font-size: 0.72rem !important;
+    flex: 0 0 clamp(48px, 14vw, 56px) !important;
+    width: 89% !important;
+    height: clamp(48px, 14vw, 56px) !important;
+    min-height: clamp(48px, 14vw, 56px) !important;
+    max-height: clamp(48px, 14vw, 56px) !important;
+    font-size: clamp(9.5px, 2.6vw, 10.5px) !important;
+    font-weight: 500 !important;
     border-width: 1.5px !important;
+    border-radius: 0 !important;
   }
   .l-antimatter-dim-tab .c-progress-bar {
-    height: 1.75rem !important;
-    line-height: 1.75rem !important;
-    border-radius: 3px !important;
+    width: 96% !important;
+    height: clamp(22px, 6.2vw, 26px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
+    border-radius: 0 !important;
   }
   .l-antimatter-dim-tab .c-progress-bar .c-progress-bar__percents,
   .l-antimatter-dim-tab .c-progress-bar span,
   .l-antimatter-dim-tab .c-progress-bar div {
-    line-height: 1.75rem !important;
+    font-size: clamp(10.5px, 2.9vw, 12px) !important;
+    line-height: clamp(22px, 6.2vw, 26px) !important;
   }
 
   /* Infinity Upgrades: preserve 2-column vertical progression chain (Col 1 | Col 2, then Col 3 | Col 4) */
@@ -14076,13 +14370,13 @@ body.t-s5 .c-modern-sidebar .subtabs {
     min-height: 5.4rem !important;
     height: 5.4rem !important;
     border-width: 1.5px !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
   }
   .l-infinity-upgrades-bottom-row .o-infinity-upgrade-btn--multiplier,
   .l-infinity-upgrades-bottom-row > .o-infinity-upgrade-btn {
     min-height: 5.4rem !important;
     border-width: 1.5px !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
   }
 
   /* Symmetrical Android Options Grid (removes bulky wrapper box & uneven row button sizes) */
@@ -14123,7 +14417,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     min-height: 3.7rem !important;
     padding: 0.3rem 0.25rem !important;
     margin: 0 !important;
-    border-radius: 3px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
     font-size: 0.72rem !important;
     line-height: 1.24 !important;
@@ -14135,7 +14429,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     min-width: 0 !important;
     height: 100% !important;
     min-height: 3.7rem !important;
-    border-radius: 3px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
   }
   .l-options-tab .c-bg-uploader {
@@ -14148,7 +14442,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     min-height: 2.3rem !important;
     padding: 0.3rem 0.9rem !important;
     margin: 0.45rem auto 0 auto !important;
-    border-radius: 3px !important;
+    border-radius: 0 !important;
     font-size: 0.74rem !important;
   }
 
@@ -14168,7 +14462,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     min-width: 0 !important;
     height: 2.3rem !important;
     line-height: 2.3rem !important;
-    border-radius: 3px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
   }
 
@@ -14182,7 +14476,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     height: auto !important;
     min-height: 5.2rem !important;
     max-height: none !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
   }
   .l-eternity-upgrades-grid .l-eternity-upgrades-grid__row .o-eternity-upgrade,
@@ -14239,7 +14533,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .o-glyph-color-checkbox {
     width: 2.05rem !important;
     height: 2.05rem !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
     font-size: 0.95rem !important;
   }
@@ -14262,7 +14556,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     padding: 0 0.3rem !important;
     border-width: 1.5px !important;
     border-bottom: none !important;
-    border-radius: 2px 2px 0 0 !important;
+    border-radius: 0 !important;
     margin: 0 !important;
   }
   .c-current-glyph-effects,
@@ -14278,11 +14572,11 @@ body.t-s5 .c-modern-sidebar .subtabs {
     font-size: 0.78rem !important;
     line-height: 1.35 !important;
     border-width: 1.5px !important;
-    border-radius: 0 0 2px 2px !important;
+    border-radius: 0 !important;
     box-sizing: border-box !important;
   }
   .c-current-glyph-effects-with-top-border {
-    border-radius: 2px !important;
+    border-radius: 0 !important;
   }
 
   /* Row 2: GlyphPeek (Left) + RealityReminder (Right) side-by-side 50/50 */
@@ -14298,7 +14592,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     margin: 0 !important;
     padding: 0.35rem 0.3rem !important;
     border-width: 1.5px !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -14319,7 +14613,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     margin: 0 !important;
     padding: 0.35rem 0.3rem !important;
     border-width: 1.5px !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -14380,7 +14674,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     min-height: 2.75rem !important;
     padding: 0.3rem 0.35rem !important;
     margin: 0 !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
     font-size: 0.76rem !important;
     font-weight: 700 !important;
@@ -14419,7 +14713,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
     min-height: 2.75rem !important;
     padding: 0.3rem 0.35rem !important;
     margin: 0 !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
     font-size: 0.76rem !important;
     font-weight: 700 !important;
@@ -14473,7 +14767,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   }
   .l-glyph-sidebar-button,
   .c-glyph-sidebar-button {
-    border-radius: 2px 2px 0 0 !important;
+    border-radius: 0 !important;
     border-width: 1.5px !important;
     height: 2.4rem !important;
     font-size: 0.76rem !important;

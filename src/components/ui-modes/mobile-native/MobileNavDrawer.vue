@@ -351,7 +351,7 @@ export default {
   width: 15px;
   height: 15px;
   border: 1.5px solid #ffffff;
-  border-radius: 2px;
+  border-radius: 0;
   background: transparent;
   box-sizing: border-box;
 }
@@ -364,7 +364,7 @@ export default {
 .c-mobile-drawer-manage-btn {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 3px;
+  border-radius: 0;
   color: #dcdce6;
   font-size: 11px;
   padding: 3px 7px;
@@ -469,7 +469,7 @@ export default {
   font-weight: 700;
   color: #ffffff;
   background: #2e7d32;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .c-mobile-drawer-footer {
@@ -484,7 +484,7 @@ export default {
   padding: 8px 6px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 4px;
+  border-radius: 0;
   color: #dcdce6;
   font-size: 12px;
   text-align: center;
