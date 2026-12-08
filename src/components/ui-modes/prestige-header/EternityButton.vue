@@ -182,15 +182,15 @@ const EP_BUTTON_DISPLAY_TYPE = {
 
     <!-- Normal -->
     <template v-else-if="type === 1">
-      Eternity for
-      <span :style="amountStyle">{{ format(gainedEP, 2) }}</span>
-      <span v-if="showEPRate"> EP</span>
-      <span v-else> Eternity {{ pluralize("Point", gainedEP) }}</span>
-      <br>
+      <div class="c-prestige-gain-line">
+        Eternity for
+        <span :style="amountStyle">{{ format(gainedEP, 2) }}</span>
+        <span v-if="showEPRate"> EP</span>
+        <span v-else> Eternity {{ pluralize("Point", gainedEP) }}</span>
+      </div>
       <template v-if="showEPRate">
-        <div class="c-prestige-rate-line">Current: {{ format(currentEPRate, 2, 2) }} EP/min</div>
-        <div class="c-prestige-rate-line">Peak: {{ format(peakEPRate, 2, 2) }} EP/min</div>
-        <div class="c-prestige-rate-line">at {{ format(peakEPRateVal, 2, 2) }} EP</div>
+        <div class="c-prestige-rate-line">Curr: {{ format(currentEPRate, 2, 2) }}/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakEPRate, 2, 2) }}/min ({{ format(peakEPRateVal, 2, 2) }})</div>
       </template>
     </template>
 
@@ -207,14 +207,13 @@ const EP_BUTTON_DISPLAY_TYPE = {
 
     <!-- New content available -->
     <template v-else-if="type === 4 || type === 5">
-      <template v-if="type === 4">
+      <div v-if="type === 4" class="c-prestige-gain-line">
         Eternity for <span :style="amountStyle">{{ format(gainedEP, 2, 2) }}</span> EP
-      </template>
-      <template v-else>
+      </div>
+      <div v-else class="c-prestige-gain-line">
         Eternity for <span :style="tachyonAmountStyle">{{ format(gainedTachyons, 2, 1) }}</span> TP
-      </template>
-      <br>
-      You should explore a bit and look at new content before clicking me!
+      </div>
+      <div>You should explore a bit and look at new content before clicking me!</div>
     </template>
 
     <!-- Challenge with multiple completions -->

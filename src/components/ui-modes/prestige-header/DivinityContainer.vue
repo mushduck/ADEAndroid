@@ -70,10 +70,10 @@ export default {
       class="c-mobile-resource-item"
     >
       <div v-if="showContainer && hasSupernova">
-        You have <span class="c-game-header__neb-amount">{{ format(nebulae, 2) }}</span> {{ pluralize("Nebula", nebulae) }}.
+        You have <span class="c-game-header__neb-amount">{{ format(nebulae, 2) }}</span> <span class="c-currency-unit">{{ pluralize("Nebula", nebulae) }}.</span>
       </div>
       <div v-if="showContainer">
-        You have <span class="c-game-header__vs-amount">{{ format(divineStars, 2) }}</span> {{ pluralize("Divine Star", divineStars) }}.
+        You have <span class="c-game-header__vs-amount">{{ format(divineStars, 2) }}</span> <span class="c-currency-unit">{{ pluralize("Divine Star", divineStars) }}.</span>
       </div>
     </div>
   </div>

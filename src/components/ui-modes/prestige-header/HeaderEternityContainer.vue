@@ -110,7 +110,7 @@ export default {
       class="c-mobile-resource-item"
     >
       <div v-if="hasCelestial">
-        You have <span class="c-game-header__cep-amount">{{ format(celEternityPoints, 2) }}</span> {{ pluralize("Celestial Eternity Point", celEternityPoints) }}.
+        You have <span class="c-game-header__cep-amount">{{ format(celEternityPoints, 2) }}</span> <span class="c-currency-unit">{{ pluralize("Celestial Eternity Point", celEternityPoints) }}.</span>
       </div>
     </div>
     <div
@@ -118,7 +118,7 @@ export default {
       class="c-mobile-resource-item"
     >
       <div v-if="showEP">
-        You have <span class="c-game-header__ep-amount">{{ format(eternityPoints, 2) }}</span> {{ pluralize("Eternity Point", eternityPoints) }}.
+        You have <span class="c-game-header__ep-amount">{{ format(eternityPoints, 2) }}</span> <span class="c-currency-unit">{{ pluralize("Eternity Point", eternityPoints) }}.</span>
       </div>
     </div>
   </div>

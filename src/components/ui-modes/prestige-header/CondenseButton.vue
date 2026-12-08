@@ -79,19 +79,16 @@ export default {
 
     <!-- Can Condense -->
     <template v-else>
-      <div v-if="!showVSRate" />
-      <b>
+      <div class="c-prestige-gain-line">
         Condense for
         <span :style="amountStyle">{{ format(gainedVS, 2) }}</span>
         <span v-if="showVSRate"> VS</span>
         <span v-else> Divine {{ pluralize("Star", gainedVS) }}</span>
-      </b>
+      </div>
       <template v-if="showVSRate">
-        <div class="c-prestige-rate-line">Current: {{ format(currentVSRate, 2) }} VS/min</div>
-        <div class="c-prestige-rate-line">Peak: {{ format(peakVSRate, 2) }} VS/min</div>
-        <div class="c-prestige-rate-line">at {{ format(peakVSRateVal, 2) }} VS</div>
+        <div class="c-prestige-rate-line">Curr: {{ format(currentVSRate, 2) }}/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakVSRate, 2) }}/min ({{ format(peakVSRateVal, 2) }})</div>
       </template>
-      <div v-else />
     </template>
   </button>
 </template>

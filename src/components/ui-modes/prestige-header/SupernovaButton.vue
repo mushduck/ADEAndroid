@@ -79,19 +79,16 @@ export default {
 
     <!-- Can Supernova -->
     <template v-else>
-      <div v-if="!showNebRate" />
-      <b>
+      <div class="c-prestige-gain-line">
         Supernova for
         <span :style="amountStyle">{{ format(gainedNeb, 2) }}</span>
         <span v-if="showNebRate"> Neb</span>
         <span v-else> {{ pluralize("Nebula", gainedNeb) }}</span>
-      </b>
+      </div>
       <template v-if="showNebRate">
-        <div class="c-prestige-rate-line">Current: {{ format(currentNebRate, 2) }} Neb/min</div>
-        <div class="c-prestige-rate-line">Peak: {{ format(peakNebRate, 2) }} Neb/min</div>
-        <div class="c-prestige-rate-line">at {{ format(peakNebRateVal, 2) }} Neb</div>
+        <div class="c-prestige-rate-line">Curr: {{ format(currentNebRate, 2) }}/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakNebRate, 2) }}/min ({{ format(peakNebRateVal, 2) }})</div>
       </template>
-      <div v-else />
     </template>
   </button>
 </template>

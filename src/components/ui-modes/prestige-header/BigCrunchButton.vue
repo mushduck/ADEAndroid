@@ -97,19 +97,16 @@ export default {
 
     <!-- Can Crunch -->
     <template v-else>
-      <div v-if="!showIPRate" />
-      <b>
+      <div class="c-prestige-gain-line">
         Big Crunch for
         <span :style="amountStyle">{{ format(gainedIP, 2) }}</span>
         <span v-if="showIPRate"> IP</span>
         <span v-else> Infinity {{ pluralize("Point", gainedIP) }}</span>
-      </b>
+      </div>
       <template v-if="showIPRate">
-        <div class="c-prestige-rate-line">Current: {{ format(currentIPRate, 2) }} IP/min</div>
-        <div class="c-prestige-rate-line">Peak: {{ format(peakIPRate, 2) }} IP/min</div>
-        <div class="c-prestige-rate-line">at {{ format(peakIPRateVal, 2) }} IP</div>
+        <div class="c-prestige-rate-line">Curr: {{ format(currentIPRate, 2) }}/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakIPRate, 2) }}/min ({{ format(peakIPRateVal, 2) }})</div>
       </template>
-      <div v-else />
     </template>
   </button>
 

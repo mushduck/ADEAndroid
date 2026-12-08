@@ -1100,9 +1100,11 @@ body.t-s12 {
 }
 
 .c-game-header__cip-amount {
-  background: linear-gradient(var(--color-infinity), var(--color-celestials));
+  display: inline-block;
+  background-image: linear-gradient(var(--color-infinity), var(--color-celestials));
+  -webkit-background-clip: text;
   background-clip: text;
-
+  color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
@@ -1111,16 +1113,20 @@ body.t-s12 {
 }
 
 .c-game-header__cep-amount {
-  background: linear-gradient(var(--color-eternity), var(--color-celestials));
+  display: inline-block;
+  background-image: linear-gradient(var(--color-eternity), var(--color-celestials));
+  -webkit-background-clip: text;
   background-clip: text;
-
+  color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
 .c-game-header__vs-amount {
-  background: linear-gradient(red, yellow, cyan);
+  display: inline-block;
+  background-image: linear-gradient(red, yellow, cyan);
+  -webkit-background-clip: text;
   background-clip: text;
-
+  color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
@@ -1443,13 +1449,20 @@ body.t-s12 {
   }
 
   .c-prestige-row > .c-prestige-button-container,
-  .c-prestige-row > div {
+  .c-prestige-row > div:not(.c-mobile-resource-item) {
     flex: 1 1 48% !important;
     width: 48% !important;
     max-width: 49% !important;
     margin: 0 !important;
     padding: 0 !important;
     box-sizing: border-box !important;
+  }
+
+  .c-mobile-matrix-resources .c-prestige-row > div,
+  .c-mobile-matrix-resources .c-prestige-row > .c-mobile-resource-item {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   /* Consolidated Resources Dashboard Stack (No Extra Box Border) */
@@ -2030,11 +2043,22 @@ body.t-s12 {
   }
   .c-mobile-matrix-resources .c-mobile-rm-row,
   .c-mobile-matrix-resources .c-reality-currency,
+  .c-reality-currency {
+    font-size: clamp(0.76rem, 2.75vw, 0.96rem) !important;
+    line-height: 1.3 !important;
+    width: 100% !important;
+  }
   .c-mobile-matrix-resources .c-reality-currency *,
-  .c-reality-currency,
   .c-reality-currency * {
-    font-size: 1.1rem !important;
-    line-height: 1.35 !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+  .c-mobile-matrix-resources .c-reality-tab__reality-machines {
+    font-size: clamp(0.8rem, 2.95vw, 1.04rem) !important;
+    font-weight: 700 !important;
+  }
+  .c-currency-unit {
+    white-space: nowrap !important;
   }
   .c-mobile-matrix-resources .cp-text,
   .c-mobile-matrix-resources .dp-text,
@@ -2042,6 +2066,15 @@ body.t-s12 {
   .c-mobile-matrix-resources .c-game-header__vs-amount {
     font-size: 1.02rem !important;
     font-weight: 600 !important;
+  }
+  .c-mobile-matrix-resources .c-game-header__cip-amount,
+  .c-mobile-matrix-resources .c-game-header__cep-amount,
+  .c-mobile-matrix-resources .c-game-header__vs-amount,
+  .c-mobile-matrix-resources .c-game-header__neb-amount {
+    display: inline-block !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
   }
 }
 
@@ -7078,19 +7111,16 @@ body.t-s12 {
   .c-black-hole-header {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: safe center !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
     align-items: center !important;
-    gap: 0.16rem !important;
+    gap: 0.18rem 0.2rem !important;
     padding: 0.15rem 0.2rem !important;
     margin: 0.15rem auto !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
+    overflow: visible !important;
   }
   .c-black-hole-header::-webkit-scrollbar {
     display: none !important;
@@ -7098,23 +7128,27 @@ body.t-s12 {
   .c-black-hole-header > span, .c-black-hole-header > span:first-child, .c-black-hole-header > span:last-child {
     display: inline-flex !important;
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     justify-content: center !important;
     align-items: center !important;
-    flex-shrink: 0 !important;
-    gap: 0.16rem !important;
+    flex: 0 1 auto !important;
+    max-width: 100% !important;
+    gap: 0.18rem 0.2rem !important;
   }
   .c-black-hole-header button, .c-black-hole-header .c-primary-btn--black-hole-header, .c-black-hole-header .o-toggle-btn, .c-black-hole-header .o-discharge-btn {
     height: 1.8rem !important;
+    min-height: 1.8rem !important;
     line-height: 1.8rem !important;
     min-width: 0 !important;
     width: auto !important;
+    max-width: 100% !important;
     padding: 0 0.34rem !important;
     font-size: 0.68rem !important;
     white-space: nowrap !important;
-    flex-shrink: 0 !important;
+    flex: 0 0 auto !important;
     border-radius: 4px !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
   }
   .c-black-hole-header .c-black-hole-status-text {
     font-size: 0.7rem !important;
@@ -13123,11 +13157,90 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .c-mobile-prestige-matrix .o-condense-button,
   .c-mobile-prestige-matrix .o-supernova-button,
   .c-mobile-prestige-matrix .c-reality-button,
-  .c-mobile-prestige-matrix .c-armageddon-button {
+  .c-mobile-prestige-matrix .c-endgame-button,
+  .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header {
     border-radius: 2px !important;
     border-width: 1.5px !important;
-    min-height: 3.85rem !important;
+    height: 5.0rem !important;
+    min-height: 5.0rem !important;
+    max-height: 5.0rem !important;
+    padding: 0.22rem 0.35rem !important;
+    margin: 0 !important;
     background-color: #000000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.06rem !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    line-height: 1.15 !important;
+    font-size: 0.78rem !important;
+  }
+
+  .c-mobile-prestige-matrix .o-prestige-button > .c-prestige-gain-line,
+  .c-mobile-prestige-matrix .o-prestige-button .c-prestige-gain-line {
+    font-size: clamp(0.64rem, 1.9vw, 0.78rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .c-mobile-prestige-matrix .o-prestige-button > .c-prestige-rate-line {
+    flex-basis: auto !important;
+    width: 100% !important;
+    font-size: clamp(0.58rem, 1.75vw, 0.68rem) !important;
+    font-weight: 400 !important;
+    line-height: 1.12 !important;
+    opacity: 0.9 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .c-mobile-prestige-matrix .c-prestige-gain-line *,
+  .c-mobile-prestige-matrix .c-prestige-rate-line * {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    white-space: inherit !important;
+  }
+
+  .c-mobile-prestige-matrix .o-prestige-button > div:not(.c-prestige-gain-line):not(.c-prestige-rate-line) {
+    font-size: clamp(0.64rem, 1.9vw, 0.76rem) !important;
+    line-height: 1.15 !important;
+    max-width: 100% !important;
+  }
+
+  .c-mobile-prestige-matrix .o-prestige-button > div:not(.c-prestige-gain-line):not(.c-prestige-rate-line) * {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+
+  .c-mobile-prestige-matrix .c-reality-button__header,
+  .c-mobile-prestige-matrix .c-endgame-button__header {
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .c-mobile-prestige-matrix .c-reality-button .l-reality-button__contents > div:not(.c-reality-button__header):not(.infotooltiptext),
+  .c-mobile-prestige-matrix .c-endgame-button .l-endgame-button__contents > div:not(.c-endgame-button__header):not(.infotooltiptext) {
+    font-size: clamp(0.64rem, 2vw, 0.74rem) !important;
+    line-height: 1.14 !important;
+  }
+
+  .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header {
+    font-size: clamp(0.64rem, 2vw, 0.74rem) !important;
+    line-height: 1.15 !important;
+  }
+
+  .c-mobile-prestige-matrix .c-prestige-button-container .c-armageddon-button.l-armageddon-button--header .c-remnant-gain {
+    font-size: 0.86rem !important;
   }
 
   .c-mobile-matrix-resources {

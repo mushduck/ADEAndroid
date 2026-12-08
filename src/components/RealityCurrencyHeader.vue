@@ -37,7 +37,7 @@ export default {
     <b :class="resourceClass()">
       {{ currencyValue }}
     </b>
-    {{ currencyName }}.
+    <span class="c-currency-unit">{{ currencyName }}.</span>
   </div>
 </template>
 

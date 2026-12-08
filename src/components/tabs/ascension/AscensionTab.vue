@@ -166,9 +166,8 @@ export default {
         />
       </div>
       <div>
-        <span class="c-ascension-description-text">{{ nextAtDisplay }}</span>
-        <br>
-        <span class="c-ascension-description-text">{{ nextHintDisplay }}</span>
+        <div><span class="c-ascension-description-text">{{ nextAtDisplay }}</span></div>
+        <div><span class="c-ascension-description-text">{{ nextHintDisplay }}</span></div>
       </div>
     </div>
     <br>

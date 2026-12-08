@@ -79,20 +79,17 @@ export default {
 
     <!-- Can Crunch -->
     <template v-else>
-      <div v-if="!showCIPRate" />
-      <b>
+      <div class="c-prestige-gain-line">
         <span v-if="showCIPRate">Cel Crunch for </span>
         <span v-else>Celestial Crunch for </span>
         <span :style="amountStyle">{{ format(gainedCIP, 2) }}</span>
         <span v-if="showCIPRate"> CIP</span>
         <span v-else> Celestial {{ pluralize("Point", gainedCIP) }} of Infinity</span>
-      </b>
+      </div>
       <template v-if="showCIPRate">
-        <div class="c-prestige-rate-line">Current: {{ format(currentCIPRate, 2) }} CIP/min</div>
-        <div class="c-prestige-rate-line">Peak: {{ format(peakCIPRate, 2) }} CIP/min</div>
-        <div class="c-prestige-rate-line">at {{ format(peakCIPRateVal, 2) }} CIP</div>
+        <div class="c-prestige-rate-line">Curr: {{ format(currentCIPRate, 2) }}/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakCIPRate, 2) }}/min ({{ format(peakCIPRateVal, 2) }})</div>
       </template>
-      <div v-else />
     </template>
   </button>
 </template>

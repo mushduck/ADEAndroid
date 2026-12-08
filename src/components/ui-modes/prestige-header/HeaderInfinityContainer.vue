@@ -96,7 +96,7 @@ export default {
       class="c-mobile-resource-item"
     >
       <div v-if="hasCelestial">
-        You have <span class="c-game-header__cip-amount">{{ format(celInfinityPoints, 2) }}</span> {{ pluralize("Celestial Infinity Point", celInfinityPoints) }}.
+        You have <span class="c-game-header__cip-amount">{{ format(celInfinityPoints, 2) }}</span> <span class="c-currency-unit">{{ pluralize("Celestial Infinity Point", celInfinityPoints) }}.</span>
       </div>
     </div>
     <div
@@ -104,7 +104,7 @@ export default {
       class="c-mobile-resource-item"
     >
       <div>
-        You have <span class="c-game-header__ip-amount">{{ format(infinityPoints, 2) }}</span> {{ pluralize("Infinity Point", infinityPoints) }}.
+        You have <span class="c-game-header__ip-amount">{{ format(infinityPoints, 2) }}</span> <span class="c-currency-unit">{{ pluralize("Infinity Point", infinityPoints) }}.</span>
       </div>
     </div>
   </div>

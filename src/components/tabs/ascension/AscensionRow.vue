@@ -25,11 +25,12 @@ export default {
         position: "relative",
         "font-size": "3rem",
         "font-weight": "bold",
-        background: this.currGrad,
-        "background-clip": "text",
+        "background-image": this.currGrad,
         "background-size": "300% 100%",
+        "-webkit-background-clip": "text",
+        "background-clip": "text",
         animation: "a-ascension-shift 10s infinite",
-
+        color: "transparent",
         "-webkit-text-fill-color": "transparent",
       };
     },

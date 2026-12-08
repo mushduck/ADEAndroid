@@ -106,26 +106,25 @@ const CEP_BUTTON_DISPLAY_TYPE = {
 
     <!-- Normal -->
     <template v-else-if="type === 1">
-      <span v-if="showCEPRate">Cel Eternity for </span>
-      <span v-else>Celestial Eternity for </span>
-      <span :style="amountStyle">{{ format(gainedCEP, 2) }}</span>
-      <span v-if="showCEPRate"> CEP</span>
-      <span v-else> Celestial Eternity {{ pluralize("Point", gainedCEP) }}</span>
-      <br>
+      <div class="c-prestige-gain-line">
+        <span v-if="showCEPRate">Cel Eternity for </span>
+        <span v-else>Celestial Eternity for </span>
+        <span :style="amountStyle">{{ format(gainedCEP, 2) }}</span>
+        <span v-if="showCEPRate"> CEP</span>
+        <span v-else> Celestial Eternity {{ pluralize("Point", gainedCEP) }}</span>
+      </div>
       <template v-if="showCEPRate">
-        <div class="c-prestige-rate-line">Current: {{ format(currentCEPRate, 2, 2) }} CEP/min</div>
-        <div class="c-prestige-rate-line">Peak: {{ format(peakCEPRate, 2, 2) }} CEP/min</div>
-        <div class="c-prestige-rate-line">at {{ format(peakCEPRateVal, 2, 2) }} CEP</div>
+        <div class="c-prestige-rate-line">Curr: {{ format(currentCEPRate, 2, 2) }}/min</div>
+        <div class="c-prestige-rate-line">Peak: {{ format(peakCEPRate, 2, 2) }}/min ({{ format(peakCEPRateVal, 2, 2) }})</div>
       </template>
     </template>
 
     <!-- New content available -->
     <template v-else-if="type === 2">
-      <template>
+      <div class="c-prestige-gain-line">
         Celestial Eternity for <span :style="amountStyle">{{ format(gainedCEP, 2, 2) }}</span> CEP
-      </template>
-      <br>
-      Someone waits for you. Do not keep them waiting.
+      </div>
+      <div>Someone waits for you. Do not keep them waiting.</div>
     </template>
   </button>
 </template>
