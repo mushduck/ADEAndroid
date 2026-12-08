@@ -1,6 +1,6 @@
 import { openExternalLink } from "@/utility/open-external-link";
 
-export const APP_VERSION = "2.0.7.6";
+export const APP_VERSION = "2.0.7.7";
 export const UPDATE_RELEASES_URL = "https://github.com/mushduck/ADECheckUpdate/releases/latest";
 const PAGES_BASE_URL = "https://mushduck.github.io/ADECheckUpdate";
 const GITHUB_API_LATEST_URL = "https://api.github.com/repos/mushduck/ADECheckUpdate/releases/latest";
