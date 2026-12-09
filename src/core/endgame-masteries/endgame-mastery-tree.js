@@ -53,11 +53,18 @@ export class EndgameMasteryTree {
   // Note that this only checks pure formatting, not whether or not a mastery exists, but verifying correct
   // formatting separately from verifying existence allows us to produce more useful in-game error messages for
   // import strings which are formatted correctly but aren't entirely valid
+  static normalizeImportInput(input) {
+    return String(input ?? "")
+      .replaceAll("，", ",")
+      .replaceAll("｜", "|")
+      .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/gu, "");
+  }
+
   static isValidImportString(input) {
-    if (input.trim() === "") {
+    let test = EndgameMasteryTree.normalizeImportInput(input);
+    if (test === "") {
       return false;
     }
-    let test = input.replaceAll(/ +/gu, "");
     EndgameMasteryTree.sets.forEach((_, x) => test = test.replaceAll(new RegExp(`${x},?`, "gu"), ""));
     return /^,?((\d{2,3}(-\d{2,3})?)\b,?)*(\|\d{1,2}!?)?$/iu.test(test);
   }
@@ -97,19 +104,18 @@ export class EndgameMasteryTree {
   }
 
   static truncateInput(input) {
-    let internal = input.toLowerCase();
+    let internal = EndgameMasteryTree.normalizeImportInput(input).toLowerCase();
     // Convert every name into the ids it is a shorthand for
     this.sets.forEach((ids, name) => (internal = internal.replace(name, ids.join())));
     return internal
-      .replace(/[|,]$/u, "")
-      .replaceAll(" ", "")
       // Allows 11,,21 to be parsed as 11,21 and 11,|1 to be parsed as 11|1
       .replace(/,{2,}/gu, ",")
-      .replace(/,\|/gu, "|");
+      .replace(/,\|/gu, "|")
+      .replace(/[|,]$/u, "");
   }
 
   static formatMasteryList(input) {
-    const internal = input.toLowerCase().replaceAll(" ", "");
+    const internal = EndgameMasteryTree.normalizeImportInput(input).toLowerCase();
     return internal.replaceAll(",", ", ").replace("|", " | ");
   }
 

@@ -2057,9 +2057,17 @@ body.t-s12 {
     margin: 0.15rem 0 0.25rem 0 !important;
   }
   .c-mobile-matrix-resources .c-mobile-rm-row,
-  .c-mobile-matrix-resources .c-reality-currency,
+  .c-mobile-matrix-resources .c-reality-currency {
+    font-size: clamp(8.2px, 2.38vw, 12.6px) !important;
+    line-height: 1.3 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
   .c-reality-currency {
-    font-size: clamp(0.76rem, 2.75vw, 0.96rem) !important;
+    font-size: clamp(9.2px, 2.75vw, 13.5px) !important;
     line-height: 1.3 !important;
     width: 100% !important;
   }
@@ -2069,7 +2077,7 @@ body.t-s12 {
     line-height: inherit !important;
   }
   .c-mobile-matrix-resources .c-reality-tab__reality-machines {
-    font-size: clamp(0.8rem, 2.95vw, 1.04rem) !important;
+    font-size: inherit !important;
     font-weight: 700 !important;
   }
   .c-currency-unit {
@@ -2255,6 +2263,8 @@ body.t-s12 {
   }
 
   .l-infinity-dim-tab__enslaved-reward-container {
+    width: 100% !important;
+    max-width: 100% !important;
     margin: 0.25rem auto !important;
     display: flex !important;
     flex-direction: column !important;
@@ -2264,20 +2274,32 @@ body.t-s12 {
     display: none !important;
   }
   .c-infinity-dim-tab__tesseract-button {
-    width: 92% !important;
-    max-width: 26rem !important;
-    padding: 0.35rem 0.6rem !important;
+    width: min(92vw, 26rem) !important;
+    min-width: min(92vw, 26rem) !important;
+    max-width: min(92vw, 26rem) !important;
+    padding: 0.35rem 0.5rem !important;
     margin: 0.2rem auto !important;
     border-radius: 6px !important;
     box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    font-variant-numeric: tabular-nums !important;
   }
   .c-infinity-dim-tab__tesseract-button p {
-    font-size: 0.8rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: clamp(9.5px, 2.75vw, 12px) !important;
     line-height: 1.25 !important;
     margin: 0.08rem 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
   .c-infinity-dim-tab__tesseract-button b {
-    font-size: 0.84rem !important;
+    font-size: clamp(9.8px, 2.85vw, 12.4px) !important;
   }
   .o-primary-btn--tesseract-toggle {
     font-size: 0.8rem !important;
@@ -9665,9 +9687,9 @@ body.t-s12 {
   .l-hypercubes-btn .c-hexeract-button,
   .l-hypercubes-btn .c-hepteract-button,
   .l-hypercubes-btn .c-octeract-button {
-    width: 96% !important;
-    max-width: 96% !important;
-    min-width: 0 !important;
+    width: min(92vw, 26rem) !important;
+    min-width: min(92vw, 26rem) !important;
+    max-width: min(92vw, 26rem) !important;
     height: auto !important;
     min-height: 5.6rem !important;
     padding: 0.5rem 0.4rem !important;
@@ -9679,6 +9701,16 @@ body.t-s12 {
     justify-content: center !important;
     align-items: center !important;
     text-align: center !important;
+    overflow: hidden !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .l-hypercubes-button p,
+  .l-hypercubes-btn .c-infinity-dim-tab__tesseract-button p {
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
   .l-hypercubes-button p {
     margin: 0.12rem 0 !important;
@@ -13443,15 +13475,24 @@ body.t-s5 .c-modern-sidebar .subtabs {
     border-width: 1.5px !important;
   }
 
-  .l-antimatter-dim-tab .o-primary-btn--new,
-  .l-dimensions-container .o-primary-btn--new,
-  .l-antimatter-dim-tab .tickspeed-btn,
+  .l-antimatter-dim-tab .o-primary-btn--new:not(.o-continuum),
+  .l-dimensions-container .o-primary-btn--new:not(.o-continuum),
+  .l-antimatter-dim-tab .tickspeed-btn:not(.o-continuum),
   .l-antimatter-dim-tab .tickspeed-max-btn,
   .l-antimatter-dim-tab .o-primary-btn--sacrifice,
-  .l-antimatter-dim-tab .l-button-container {
+  .l-antimatter-dim-tab .l-button-container:not(.o-continuum) {
     background-color: #181818 !important;
     border-color: #127a20 !important;
     color: #e6e6ee !important;
+  }
+
+  body:not(.t-acrylic) .l-antimatter-dim-tab button.o-continuum,
+  body:not(.t-acrylic) .l-dimensions-container button.o-continuum,
+  body:not(.t-acrylic) .l-antimatter-dim-tab .tickspeed-btn.o-continuum,
+  body:not(.t-acrylic) .l-dimension-row-antimatter-dim .l-dim-row-multi-button-container button.o-continuum {
+    background-color: #000000 !important;
+    border-color: #ffffff !important;
+    color: #ffffff !important;
   }
 
   .l-antimatter-dim-tab .o-primary-btn--disabled,
@@ -14336,6 +14377,24 @@ body.t-s5 .c-modern-sidebar .subtabs {
     font-weight: 500 !important;
     border-width: 1.5px !important;
     border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 1px !important;
+    line-height: 1.12 !important;
+    overflow: hidden !important;
+  }
+  .l-antimatter-dim-tab .reset-container button:not(.o-primary-btn--disabled) {
+    color: #ffffff !important;
+  }
+  .l-antimatter-dim-tab .reset-container button .o-galaxy-cost-scaling-in-btn {
+    font-size: clamp(7.2px, 1.95vw, 8.2px) !important;
+    line-height: 1.08 !important;
+    font-weight: 400 !important;
+    color: inherit !important;
+    opacity: 0.92 !important;
+    max-width: 100% !important;
   }
   .l-antimatter-dim-tab .c-progress-bar {
     width: 96% !important;
@@ -14395,6 +14454,7 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-options-tab .l-options-grid__row {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(3.85rem, auto) !important;
     gap: 0.32rem !important;
     width: 100% !important;
     align-items: stretch !important;
@@ -14405,32 +14465,68 @@ body.t-s5 .c-modern-sidebar .subtabs {
   .l-options-tab .l-options-grid__row:has(> :nth-child(2):last-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
-  .l-options-tab .o-primary-btn--option,
-  .l-options-tab .o-primary-btn--option-wide,
-  .l-options-tab .l-options-grid__button,
-  .l-options-tab .c-options-grid__notations,
-  .l-options-tab .l-options-grid__notations-header {
+  .l-options-tab .l-options-grid__row > * {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     height: 100% !important;
-    min-height: 3.7rem !important;
-    padding: 0.3rem 0.25rem !important;
     margin: 0 !important;
-    border-radius: 0 !important;
-    border-width: 1.5px !important;
-    font-size: 0.72rem !important;
-    line-height: 1.24 !important;
+    box-sizing: border-box !important;
   }
+  .l-options-tab .l-expanding-control-box,
+  .l-options-tab .l-expanding-control-box__container,
+  .l-options-tab .c-options-grid__notations {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 3.85rem !important;
+    min-height: 3.85rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+  }
+  .l-options-tab .l-expanding-control-box__container {
+    height: auto !important;
+  }
+  .l-options-tab .c-bg-uploader {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    gap: 0.32rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+  .l-options-tab .c-bg-uploader > button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+  .l-options-tab .o-primary-btn--option,
+  .l-options-tab .o-primary-btn--option-wide,
+  .l-options-tab .l-options-grid__button:not(.l-expanding-control-box):not(.c-bg-uploader),
+  .l-options-tab .l-options-grid__notations-header,
   .l-options-tab .c-background-uploader-btn,
   .l-options-tab .l-options-grid__button > button,
   .l-options-tab .l-options-grid__button > .o-primary-btn {
     width: 100% !important;
     min-width: 0 !important;
-    height: 100% !important;
-    min-height: 3.7rem !important;
+    max-width: 100% !important;
+    height: 3.85rem !important;
+    min-height: 3.85rem !important;
+    padding: 0.3rem 0.25rem !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
     border-radius: 0 !important;
     border-width: 1.5px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.72rem !important;
+    line-height: 1.24 !important;
   }
   .l-options-tab .c-bg-uploader {
     display: contents !important;
@@ -14771,5 +14867,52 @@ body.t-s5 .c-modern-sidebar .subtabs {
     border-width: 1.5px !important;
     height: 2.4rem !important;
     font-size: 0.76rem !important;
+  }
+
+  /* Study & Mastery Import Modal mobile portrait layout (prevents right preview clipping) */
+  .c-modal-import-tree {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .c-modal-import-tree__input {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0.4rem 0 !important;
+    box-sizing: border-box !important;
+  }
+  .c-modal-import-tree .c-two-column {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.55rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .c-modal-import-tree .c-study-info,
+  .c-modal-import-tree .c-mastery-info {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 0.25rem !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+  }
+  .c-modal-import-tree .c-study-preview,
+  .c-modal-import-tree .c-mastery-preview {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .c-modal-import-tree .l-study-string-preview__tree--wrapper,
+  .c-modal-import-tree .l-mastery-string-preview__tree--wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 7.5rem !important;
+    max-height: 30vh !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    overflow: auto !important;
   }
 }

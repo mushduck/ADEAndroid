@@ -211,6 +211,15 @@ export default {
       player.timestudy.presets[this.id].name = "";
       GameUI.notify.eternity(`${presetName} deleted from slot ${this.id + 1}`);
     },
+    syncInput(event) {
+      const value = event?.target?.value ?? this.$refs.input?.value ?? "";
+      this.input = value;
+    },
+    syncInputSoon() {
+      this.$nextTick(() => {
+        if (this.$refs.input) this.input = this.$refs.input.value;
+      });
+    },
     studyString(study) {
       return study instanceof ECTimeStudyState ? `EC${study.id}` : `${study.id}`;
     }
@@ -236,8 +245,12 @@ export default {
       class="c-modal-input c-modal-import-tree__input"
       :class="{ 'l-delete-input' : deleting }"
       :disabled="deleting"
-      @input="input = $event.target.value"
-      @compositionend="input = $event.target.value"
+      @input="syncInput"
+      @change="syncInput"
+      @paste="syncInputSoon"
+      @compositionupdate="syncInputSoon"
+      @compositionend="syncInput"
+      @keyup="syncInput"
       @keyup.enter="confirm"
       @keyup.esc="emitClose"
     >

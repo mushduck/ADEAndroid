@@ -194,6 +194,15 @@ export default {
       player.endgameMasteries.presets[this.id].name = "";
       GameUI.notify.endgame(`${presetName} deleted from slot ${this.id + 1}`);
     },
+    syncInput(event) {
+      const value = event?.target?.value ?? this.$refs.input?.value ?? "";
+      this.input = value;
+    },
+    syncInputSoon() {
+      this.$nextTick(() => {
+        if (this.$refs.input) this.input = this.$refs.input.value;
+      });
+    },
     masteryString(mastery) {
       return `${mastery.id}`;
     }
@@ -219,8 +228,12 @@ export default {
       class="c-modal-input c-modal-import-tree__input"
       :class="{ 'l-delete-input' : deleting }"
       :disabled="deleting"
-      @input="input = $event.target.value"
-      @compositionend="input = $event.target.value"
+      @input="syncInput"
+      @change="syncInput"
+      @paste="syncInputSoon"
+      @compositionupdate="syncInputSoon"
+      @compositionend="syncInput"
+      @keyup="syncInput"
       @keyup.enter="confirm"
       @keyup.esc="emitClose"
     >

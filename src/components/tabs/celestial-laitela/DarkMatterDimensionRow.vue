@@ -126,7 +126,7 @@ export default {
         this.timerPercent = this.timer / interval.toNumber();
       }
       if (this.isIntervalCapped) {
-        this.intervalAscensionBump.copyFrom(SingularityMilestone.ascensionIntervalScaling.effectOrDefault(1200));
+        this.intervalAscensionBump.copyFrom(SingularityMilestone.ascensionIntervalScaling.effectOrDefault(new Decimal(1200)));
         this.intervalAfterAscension.copyFrom(dim.intervalAfterAscension);
       } else {
         this.hoverOverAscension = false;

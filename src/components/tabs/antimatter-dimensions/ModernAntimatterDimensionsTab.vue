@@ -132,17 +132,10 @@ export default {
 <template>
   <div class="l-antimatter-dim-tab">
     <div
-      v-if="!inCursedCore"
+      v-if="!inCursedCore && isSacrificeUnlocked"
       class="modes-container"
     >
-      <button
-        class="o-primary-btn l-button-container"
-        @click="changeBuyMode"
-      >
-        {{ getUntil10Display() }}
-      </button>
       <PrimaryButton
-        v-show="isSacrificeUnlocked"
         v-tooltip="sacrificeTooltip"
         :enabled="isSacrificeAffordable"
         class="o-primary-btn--sacrifice"
@@ -154,12 +147,6 @@ export default {
         </span>
         <span v-else>Dimensional Sacrifice Disabled ({{ disabledCondition }})</span>
       </PrimaryButton>
-      <button
-        class="o-primary-btn l-button-container"
-        @click="maxAll"
-      >
-        Max All (M)
-      </button>
     </div>
     <span v-if="!inCursedCore">{{ multiplierText }}</span>
     <TickspeedRow v-if="!inCursedCore" />

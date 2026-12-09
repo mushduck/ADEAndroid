@@ -16,6 +16,9 @@ export default {
       disableContinuum: false,
       allAutobuyersDisabled: false,
       antimatterAutobuyersBuyMax: false,
+      buyUntil10: true,
+      hasContinuumUnlocked: false,
+      isContinuumActive: false,
       isFlipped: false
     };
   },
@@ -45,6 +48,9 @@ export default {
       this.antimatterAutobuyersBuyMax = Autobuyer.antimatterDimension.zeroIndexed.every(
         autobuyer => autobuyer.mode === AUTOBUYER_MODE.BUY_10
       );
+      this.buyUntil10 = player.buyUntil10;
+      this.hasContinuumUnlocked = Laitela.continuumUnlocked;
+      this.isContinuumActive = Laitela.continuumActive;
       this.isFlipped = player.universes.current === 2;
     },
     toggleAllAutobuyers() {
@@ -56,6 +62,35 @@ export default {
       for (const autobuyer of Autobuyer.antimatterDimension.zeroIndexed) {
         autobuyer.mode = this.antimatterAutobuyersBuyMax ? AUTOBUYER_MODE.BUY_SINGLE : AUTOBUYER_MODE.BUY_10;
       }
+    },
+    maxAll() {
+      maxAll();
+    },
+    changeBuyMode() {
+      if (!this.hasContinuumUnlocked) {
+        player.buyUntil10 = !player.buyUntil10;
+        return;
+      }
+      if (this.isContinuumActive) {
+        Laitela.setContinuum(false);
+        player.buyUntil10 = true;
+      } else if (player.buyUntil10) {
+        player.buyUntil10 = false;
+      } else {
+        if (ImaginaryUpgrade(21).isLockingMechanics && player.auto.disableContinuum) {
+          ImaginaryUpgrade(21).tryShowWarningModal();
+          return;
+        }
+        if (DualityUpgrade(21).isLockingMechanics && player.auto.disableContinuum) {
+          DualityUpgrade(21).tryShowWarningModal();
+          return;
+        }
+        Laitela.setContinuum(true);
+      }
+    },
+    getUntil10Display() {
+      if (this.isContinuumActive) return "Continuum";
+      return this.buyUntil10 ? "Buy until 10" : "Buy 1";
     }
   },
 };
@@ -80,6 +115,18 @@ export default {
       @click="toggleAntimatterSingles()"
     >
       Set {{ isFlipped ? "MD" : "AD" }} autobuyers to buy {{ antimatterAutobuyersBuyMax ? "singles" : "max" }}
+    </PrimaryButton>
+    <PrimaryButton
+      class="o-primary-btn--subtab-option"
+      @click="changeBuyMode()"
+    >
+      {{ getUntil10Display() }}
+    </PrimaryButton>
+    <PrimaryButton
+      class="o-primary-btn--subtab-option"
+      @click="maxAll()"
+    >
+      Max All (M)
     </PrimaryButton>
     <span v-if="false">
       <PrimaryButton

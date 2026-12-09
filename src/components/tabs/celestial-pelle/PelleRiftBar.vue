@@ -30,6 +30,12 @@ export default {
     };
   },
   computed: {
+    tooltipContentStyle() {
+      const req = Math.min(1, Math.max(0, this.selectedHoverMilestone?.requirement ?? 0.5));
+      return {
+        transform: `translate(-${Math.round(req * 100)}%, -100%)`
+      };
+    },
     tooltipArrowStyle() {
       return {
         borderTop: "0.55rem solid var(--color-pelle--base)"
@@ -169,6 +175,7 @@ export default {
     <CustomizeableTooltip
       class="o-pelle-rift-bar-milestone-hover-container"
       :tooltip-class="tooltipContentClass()"
+      :tooltip-content-style="tooltipContentStyle"
       :tooltip-arrow-style="tooltipArrowStyle"
       :left="`calc(${selectedHoverMilestone.requirement * 100}% - 0.1rem)`"
       content-class="o-pelle-rift-bar-milestone-hover-area"

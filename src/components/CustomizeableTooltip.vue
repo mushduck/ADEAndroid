@@ -151,14 +151,14 @@ export default {
     <div
       class="c-tooltip-content"
       :class="tooltipContentClass"
-      :style="[tooltipContentStyle, positionStyle, { transform: tooltipTransform }]"
+      :style="[positionStyle, { transform: tooltipTransform }, tooltipContentStyle]"
     >
       <slot name="tooltipContent" />
     </div>
     <div
       class="c-tooltip-arrow"
       :class="tooltipArrowClass"
-      :style="[tooltipArrowStyle, positionStyle, { transform: tooltipTransform }]"
+      :style="[positionStyle, { transform: tooltipTransform }, tooltipArrowStyle]"
     />
   </div>
 </template>

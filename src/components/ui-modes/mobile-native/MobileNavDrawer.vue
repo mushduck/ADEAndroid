@@ -111,48 +111,11 @@ export default {
     >
       <div class="c-mobile-drawer-header">
         <div class="c-mobile-drawer-logo">
-          <svg
-            viewBox="0 0 64 64"
-            width="58"
-            height="58"
-            aria-hidden="true"
+          <img
+            src="icon.png"
+            alt="Antimatter Dimensions: Endgame"
+            class="c-mobile-drawer-logo-img"
           >
-            <circle
-              cx="32"
-              cy="32"
-              r="7"
-              fill="#e4e4ec"
-            />
-            <ellipse
-              cx="32"
-              cy="32"
-              rx="26"
-              ry="10"
-              fill="none"
-              stroke="#df5050"
-              stroke-width="2.6"
-            />
-            <ellipse
-              cx="32"
-              cy="32"
-              rx="26"
-              ry="10"
-              transform="rotate(60 32 32)"
-              fill="none"
-              stroke="#df5050"
-              stroke-width="2.6"
-            />
-            <ellipse
-              cx="32"
-              cy="32"
-              rx="26"
-              ry="10"
-              transform="rotate(120 32 32)"
-              fill="none"
-              stroke="#df5050"
-              stroke-width="2.6"
-            />
-          </svg>
         </div>
         <div class="c-mobile-drawer-title">
           Antimatter Dimensions: Endgame
@@ -264,6 +227,13 @@ export default {
   z-index: 200;
   pointer-events: none;
   visibility: hidden;
+}
+
+.c-mobile-drawer-logo-img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
 }
 
 .c-mobile-drawer-root--open {

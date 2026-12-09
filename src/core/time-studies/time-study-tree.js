@@ -55,11 +55,18 @@ export class TimeStudyTree {
   // Note that this only checks pure formatting, not whether or not a study/EC actually exists, but verifying correct
   // formatting separately from verifying existence allows us to produce more useful in-game error messages for
   // import strings which are formatted correctly but aren't entirely valid
+  static normalizeImportInput(input) {
+    return String(input ?? "")
+      .replaceAll("，", ",")
+      .replaceAll("｜", "|")
+      .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/gu, "");
+  }
+
   static isValidImportString(input) {
-    if (input.trim() === "") {
+    let test = TimeStudyTree.normalizeImportInput(input);
+    if (test === "") {
       return false;
     }
-    let test = input.replaceAll(/ +/gu, "");
     TimeStudyTree.sets.forEach((_, x) => test = test.replaceAll(new RegExp(`${x},?`, "gu"), ""));
     return /^,?((\d{2,3}(-\d{2,3})?)\b,?)*(\|\d{1,2}!?)?$/iu.test(test);
   }
@@ -76,8 +83,8 @@ export class TimeStudyTree {
   // Parses out the EC number from an import string (returns 0 for invalid or nonexistent EC ids)
   static getECFromString(input) {
     if (!this.isValidImportString(input)) return 0;
-    const parts = input.split("|");
-    if (parts.length < 1) return 0;
+    const parts = TimeStudyTree.normalizeImportInput(input).split("|");
+    if (parts.length < 2) return 0;
     // Note: parseInt() seems to silently ignore the presence of "!"
     return parseInt(parts[1], 10);
   }
@@ -117,19 +124,18 @@ export class TimeStudyTree {
   }
 
   static truncateInput(input) {
-    let internal = input.toLowerCase();
+    let internal = TimeStudyTree.normalizeImportInput(input).toLowerCase();
     // Convert every name into the ids it is a shorthand for
     this.sets.forEach((ids, name) => (internal = internal.replace(name, ids.join())));
     return internal
-      .replace(/[|,]$/u, "")
-      .replaceAll(" ", "")
       // Allows 11,,21 to be parsed as 11,21 and 11,|1 to be parsed as 11|1
       .replace(/,{2,}/gu, ",")
-      .replace(/,\|/gu, "|");
+      .replace(/,\|/gu, "|")
+      .replace(/[|,]$/u, "");
   }
 
   static formatStudyList(input) {
-    const internal = input.toLowerCase().replaceAll(" ", "");
+    const internal = TimeStudyTree.normalizeImportInput(input).toLowerCase();
     return internal.replaceAll(",", ", ").replace("|", " | ");
   }
 
@@ -163,8 +169,8 @@ export class TimeStudyTree {
     }
 
     // If the string has an EC indicated in it, append that to the end of the study array
-    const ecString = input.split("|")[1];
-    this.startEC = input.endsWith("!");
+    const ecString = TimeStudyTree.normalizeImportInput(input).split("|")[1];
+    this.startEC = TimeStudyTree.normalizeImportInput(input).endsWith("!");
     if (!ecString) {
       // Study strings without an ending "|##" are still valid, but will result in ecString being undefined
       return output;

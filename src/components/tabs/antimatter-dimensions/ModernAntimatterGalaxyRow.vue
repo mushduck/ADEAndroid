@@ -134,13 +134,16 @@ export default {
   <div class="reset-container galaxy">
     <h4>{{ typeName }} ({{ sumParts.prefix }}<span v-if="sumParts.instability" style="color: red">{{ sumParts.instability }}</span>{{ sumParts.suffix }})</h4>
     <span>Requires: {{ formatHybridLarge(requirement.amount, 3) }} {{ dimName }} {{ isFlipped ? "Matter" : "Antimatter" }} D</span>
-    <span v-if="hasIncreasedScaling">{{ costScalingText }}</span>
     <button
       :class="classObject"
       @click.exact="buyGalaxy(true)"
       @click.shift.exact="buyGalaxy(false)"
     >
-      {{ buttonText }}
+      <span>{{ buttonText }}</span>
+      <span
+        v-if="hasIncreasedScaling"
+        class="o-galaxy-cost-scaling-in-btn"
+      >{{ costScalingText }}</span>
       <div
         v-if="hasTutorial"
         class="fas fa-circle-exclamation l-notification-icon"
