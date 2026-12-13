@@ -317,13 +317,10 @@ export const normalAchievements = [
     checkRequirement: () => AchievementTimers.marathon1
       .check(Currency.antimatter.productionPerSecond.gt(Currency.antimatter.value), 30),
     checkEvent: GAME_EVENT.GAME_TICK_AFTER,
-    progress: () => {
-      //This is a rough estimate that should work but we'll see
-      let sec = 0;
-      if (AchievementTimers.marathon1.check(Currency.antimatter.productionPerSecond.gt(Currency.antimatter.value), 1)) sec++;
-      else sec = 0;
-      return Achievement(44).isUnlocked ? DC.D1 : Decimal.clamp(new Decimal(sec).div(30), 0, 1);
-    }
+    noTickThrottle: true,
+    progress: () => (Achievement(44).isUnlocked
+      ? DC.D1
+      : Decimal.clamp(AchievementTimers.marathon1.time.div(30), 0, 1))
   },
   {
     id: 45,
@@ -1051,13 +1048,10 @@ export const normalAchievements = [
         60
       ),
     checkEvent: GAME_EVENT.GAME_TICK_AFTER,
-    progress: () => {
-      //This is a rough estimate that should work but we'll see
-      let isec = 0;
-      if (AchievementTimers.marathon2.check(!EternityChallenge(7).isRunning && InfinityDimension(1).productionPerSecond.gt(Currency.infinityPower.value), 1)) isec++;
-      else isec = 0;
-      return Achievement(124).isUnlocked ? DC.D1 : Decimal.clamp(new Decimal(isec).div(60), 0, 1);
-    }
+    noTickThrottle: true,
+    progress: () => (Achievement(124).isUnlocked
+      ? DC.D1
+      : Decimal.clamp(AchievementTimers.marathon2.time.div(60), 0, 1))
   },
   {
     id: 125,

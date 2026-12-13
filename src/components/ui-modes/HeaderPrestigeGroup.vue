@@ -62,13 +62,16 @@ export default {
         if (NormalChallenge(3).isRunning) basePerSec = basePerSec.times(player.chall3Pow);
         this.antimatterPerSecBeforeAlter.copyFrom(basePerSec);
         if (this.hasSeenAlterations) {
-          this.antimatterPerSecAfterAlter.copyFrom(
-            this.locallyDilate(basePerSec.pow(Accelerators.potency.effectValue1).powEffectOf(ResurgenceUpgrade.synergy5))
-          );
+          let afterAlter = basePerSec;
+          if (afterAlter.gt(1)) {
+            afterAlter = afterAlter.pow(Accelerators.potency.effectValue1).powEffectOf(ResurgenceUpgrade.synergy5);
+          }
+          this.antimatterPerSecAfterAlter.copyFrom(this.locallyDilate(afterAlter));
         }
       }
     },
     locallyDilate(multiplier) {
+      if (multiplier.lte(10)) return multiplier;
       const log10 = multiplier.log10();
       const uiGroup = GameUI._uiTick >> 2;
       if (this._dilateExpGroup !== uiGroup) {
