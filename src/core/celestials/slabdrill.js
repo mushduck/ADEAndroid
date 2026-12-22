@@ -62,18 +62,28 @@ export const Slabdrill = {
   },
   realityWarp() {
     if (player.endgame.largeHadronCollider.void.isRunning) return;
-    player.disablePostReality = true;
-    Endgame.resetNoReward();
+    clearCelestialRuns();
+    player.endgame.overcharge.isRunning = false;
+    player.compression.active = false;
+    player.universes.current = 0;
+    player.celestials.slabdrill.isCursed = true;
+    syncPostRealityLock();
+    Endgame.resetNoReward(true);
+    player.breakEternityRebuyables = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     disChargeAllPerkUpgrades();
     disChargeAll();
     disChargeAllBreakUpgrades();
     disChargeAllEternityUpgrades();
     player.endgame.overcharge.allowComplex = false;
     AutomatorBackend.stop();
-    clearCelestialRuns();
-    player.celestials.slabdrill.isCursed = true;
     syncPostRealityLock();
     recalculateAllGlyphs();
+    Lazy.invalidateAll();
+    AntimatterDimensions.invalidateCaches();
+    InfinityDimensions.invalidateCaches();
+    TimeDimensions.invalidateCaches();
+    DimBoost.invalidateCaches();
+    Galaxy.invalidateCaches();
     Tab.dimensions.antimatter.show(false);
   },
   warpToPelleDomain() {

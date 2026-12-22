@@ -31,14 +31,14 @@ export function effectiveBaseGalaxies() {
   freeGalaxies = freeGalaxies.times(alternation);
   let extraGalaxies = GalacticPower.freeGalaxies;
   if (!player.disablePostReality && Alpha.currentStage >= 3) extraGalaxies = extraGalaxies.times(alternation);
-  return GalacticPowers.galacticAscension.isUnlocked ?
+  return GalacticPowers.galacticAscension.isUnlocked && !player.disablePostReality ?
     Decimal.max(galaxies.max(1).times(generatedGalaxies.max(1)).times(replicantiGalaxies.max(1)).times(
     freeGalaxies.max(1)).times(extraGalaxies.max(1)), 0).div(galacticInstability()) : Decimal.max(
       galaxies.add(generatedGalaxies).add(replicantiGalaxies).add(freeGalaxies).add(extraGalaxies), 0).div(
       galacticInstability());
 }
 export function actualBaseGalaxiesBeforeOverflow() {
-  return GalacticPowers.galacticAscension.isUnlocked
+  return GalacticPowers.galacticAscension.isUnlocked && !player.disablePostReality
     ? Replicanti.galaxies.total.max(1).times(player.galaxies.max(1)).times(player.dilation.totalTachyonGalaxies.max(1)).times(
       GalaxyGenerator.galaxies.max(1)).times(GalacticPower.freeGalaxies.max(1))
     : Replicanti.galaxies.total.add(player.galaxies).add(player.dilation.totalTachyonGalaxies).add(GalaxyGenerator.galaxies).add(
@@ -46,7 +46,7 @@ export function actualBaseGalaxiesBeforeOverflow() {
 }
 
 function calcGalacticInstability() {
-  const withoutGeneration = GalacticPowers.galacticAscension.isUnlocked
+  const withoutGeneration = GalacticPowers.galacticAscension.isUnlocked && !player.disablePostReality
     ? Replicanti.galaxies.total.max(1).times(player.galaxies.max(1)).times(player.dilation.totalTachyonGalaxies.max(1)).times(
       GalacticPower.freeGalaxies.max(1))
     : Replicanti.galaxies.total.add(player.galaxies).add(player.dilation.totalTachyonGalaxies).add(GalacticPower.freeGalaxies);
@@ -62,7 +62,7 @@ export function actualBaseGalaxies() {
 }
 
 export function actualBaseGalaxiesWithoutGeneration() {
-  return GalacticPowers.galacticAscension.isUnlocked
+  return GalacticPowers.galacticAscension.isUnlocked && !player.disablePostReality
     ? actualBaseGalaxies().div(GalaxyGenerator.galaxies.max(1))
     : actualBaseGalaxies().sub(GalaxyGenerator.galaxies);
 }

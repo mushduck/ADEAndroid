@@ -154,6 +154,7 @@ export function requestManualReality() {
 
 export function requestRealityWarp() {
   if (!CelestialEternityPlusUpgrade.oldStoneSlabAndSteelDrill.isBought) return;
+  if (LHC.voidRunning) return;
   if (GameEnd.creditsEverClosed) return;
   Modal.realityWarp.show();
 }

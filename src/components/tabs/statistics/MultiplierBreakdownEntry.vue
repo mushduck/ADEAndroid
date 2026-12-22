@@ -218,6 +218,9 @@ export default {
     expandIcon(index) {
       return this.showGroup[index] ? "far fa-minus-square" : "far fa-plus-square";
     },
+    toggleGroup(index) {
+      this.$set(this.showGroup, index, !this.showGroup[index]);
+    },
     expandIconStyle(index) {
       return {
         opacity: this.hasChildEntries(index) ? 1 : 0
@@ -366,7 +369,7 @@ export default {
         :class="{ 'c-bar-highlight' : mouseoverIndex === index }"
         @mouseover="mouseoverIndex = index"
         @mouseleave="mouseoverIndex = -1"
-        @click="showGroup[index] = !showGroup[index]"
+        @click="toggleGroup(index)"
       >
         <span
           class="c-bar-overlay"
@@ -417,7 +420,7 @@ export default {
           v-if="shouldShowEntry(entry)"
           :class="singleEntryClass(index)"
         >
-          <div @click="showGroup[index] = !showGroup[index]">
+          <div @click="toggleGroup(index)">
             <span
               :class="expandIcon(index)"
               :style="expandIconStyle(index)"

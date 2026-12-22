@@ -76,7 +76,7 @@ export const galacticPowerRewards = {
     id: 12,
     galacticPower: new Decimal("1e25000"),
     reward: "Gain free Galaxies",
-    effect: () => player.disablePostReality ? DC.D1 : Decimal.pow(Currency.galacticPower.value.div("1e25000"), 0.001).pow(GalacticPowers.galaxyEmpowerment2.isUnlocked ? GalacticPowers.galaxyEmpowerment2.reward : 1),
+    effect: () => player.disablePostReality ? DC.D0 : Decimal.pow(Currency.galacticPower.value.div("1e25000"), 0.001).pow(GalacticPowers.galaxyEmpowerment2.isUnlocked ? GalacticPowers.galaxyEmpowerment2.reward : 1),
     formatEffect: value => `${formatHybridLarge(value, 3)} free Galaxies`
   },
   galaxyScaling: {

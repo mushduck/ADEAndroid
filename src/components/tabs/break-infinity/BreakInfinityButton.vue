@@ -6,6 +6,7 @@ export default {
       isBroken: false,
       isUnlocked: false,
       isEnslaved: false,
+      needsSlabdrillBreak: false,
     };
   },
   computed: {
@@ -16,7 +17,7 @@ export default {
         "o-infinity-upgrade-btn--available": this.isUnlocked,
         "o-infinity-upgrade-btn--unavailable": !this.isUnlocked,
         "o-infinity-upgrade-btn--feel-eternity": this.isEnslaved,
-        "o-infinity-upgrade-btn--unclickable": this.isBroken && !this.isEnslaved,
+        "o-infinity-upgrade-btn--unclickable": this.isBroken && !this.isEnslaved && !this.needsSlabdrillBreak,
       };
     },
     tooltip() {
@@ -25,7 +26,7 @@ export default {
     },
     text() {
       if (this.isEnslaved) return "FEEL ETERNITY";
-      return this.isBroken ? "INFINITY IS BROKEN" : "BREAK INFINITY";
+      return (this.isBroken && !this.needsSlabdrillBreak) ? "INFINITY IS BROKEN" : "BREAK INFINITY";
     }
   },
   methods: {
@@ -33,10 +34,11 @@ export default {
       this.isBroken = player.break;
       this.isUnlocked = Autobuyer.bigCrunch.hasMaxedInterval;
       this.isEnslaved = Enslaved.isRunning;
+      this.needsSlabdrillBreak = Slabdrill.isCursed && Slabdrill.currentStage === 3;
     },
     clicked() {
       if (this.isEnslaved) Enslaved.feelEternity();
-      else if (!this.isBroken && this.isUnlocked) Modal.breakInfinity.show();
+      else if ((!this.isBroken || this.needsSlabdrillBreak) && this.isUnlocked) Modal.breakInfinity.show();
     }
   }
 };

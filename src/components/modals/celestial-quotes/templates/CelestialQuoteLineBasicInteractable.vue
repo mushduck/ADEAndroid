@@ -89,8 +89,10 @@ export default {
         player.introFrozen = false;
       }
       if (ui.$viewModel.quotes.current === Quotes.slabdrill.curse) {
-        Slabdrill.realityWarp();
-        player.celestials.slabdrill.warpTick = 3000;
+        if (!Slabdrill.isCursed && !Slabdrill.isDestroyed) {
+          Slabdrill.realityWarp();
+          player.celestials.slabdrill.warpTick = 3000;
+        }
       }
       if (ui.$viewModel.quotes.current === Quotes.slabdrill.reality) {
         player.celestials.slabdrill.goodbyeTick = 3000;
